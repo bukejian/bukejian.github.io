@@ -1,0 +1,29 @@
+{
+  "room": "courtyard",
+  "groups": {
+    "architecture": {
+      "file": "architecture.glb",
+      "texture": "architecture.jpg",
+      "bytes": 6436
+    },
+    "furniture": {
+      "file": "furniture.glb",
+      "texture": "furniture.jpg",
+      "bytes": 42664
+    }
+  },
+  "direct": "direct.glb",
+  "camera": {
+    "position": [
+      2.45,
+      1.68,
+      -14.1
+    ],
+    "target": [
+      9.6,
+      1.46,
+      -16.8
+    ],
+    "fov": 56
+  }
+}

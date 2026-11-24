@@ -1,0 +1,34 @@
+{
+  "room": "about",
+  "groups": {
+    "architecture": {
+      "file": "architecture.glb",
+      "texture": "architecture.jpg",
+      "bytes": 171040
+    },
+    "furniture": {
+      "file": "furniture.glb",
+      "texture": "furniture.jpg",
+      "bytes": 92032
+    },
+    "roof": {
+      "file": "roof.glb",
+      "texture": "roof.jpg",
+      "bytes": 17048
+    }
+  },
+  "direct": "direct.glb",
+  "camera": {
+    "position": [
+      -2.65,
+      1.52,
+      -28.0
+    ],
+    "target": [
+      -6.85,
+      1.5,
+      -28.0
+    ],
+    "fov": 56
+  }
+}

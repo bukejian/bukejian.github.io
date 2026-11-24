@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>rizet ngan. — The Illustrated Design House</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="overview">
+  <canvas id="view" aria-label="rizet ngan. 插画式设计事务所三维空间" tabindex="0"></canvas>
+
+  <header class="topbar">
+    <button id="home" class="brand" type="button" aria-label="返回长廊入口">
+      rizet ngan<span>.</span>
+    </button>
+    <nav id="topNav" class="top-nav" aria-label="空间导航"></nav>
+  </header>
+
+  <main id="intro" class="intro">
+    <p class="intro-sub">The Illustrated Design House</p>
+    <h1 class="intro-title">rizet ngan<span>.</span></h1>
+    <button id="enter" class="intro-enter" type="button">
+      进入长廊 <span aria-hidden="true">→</span>
+    </button>
+  </main>
+
+  <div id="roomActions" class="room-actions" hidden>
+    <button id="roomBack" type="button" aria-label="返回无限长廊">← 返回长廊</button>
+    <span class="sep" aria-hidden="true">·</span>
+    <span id="roomTitle">Lab</span>
+    <button id="roomRead" type="button">查看档案 ↗</button>
+  </div>
+
+  <div id="statusHint" class="status-hint" aria-live="polite">
+    <span id="hint">滚动穿行 · WASD 自由漫游</span>
+  </div>
+
+  <nav id="dock" class="dock" aria-label="空间导览">
+    <div id="map" class="map-drawer" aria-hidden="true" inert>
+      <div id="plan" class="plan-grid"></div>
+    </div>
+    <div id="quiet" class="quiet-row"></div>
+    <button id="mapBtn" class="map-toggle" type="button" aria-expanded="false" aria-label="展开空间导览">⌃</button>
+  </nav>
+
+  <button id="doorCue" class="sr-door-cue" type="button" aria-hidden="true" tabindex="-1" inert>
+    <span id="doorCueTitle"></span>
+  </button>
+
+  <div id="veil" aria-hidden="true"></div>
+
+  <dialog id="reading" class="reading-dialog">
+    <button id="readClose" class="read-close" type="button" aria-label="关闭内容">×</button>
+    <article id="readContent" class="read-content"></article>
+  </dialog>
+
+  <div id="loader" class="loader" aria-live="polite">
+    <span class="loader-mark">rizet ngan<span>.</span></span>
+  </div>
+
+  <div id="fallback" hidden>
+    当前浏览器暂不支持 WebGL 三维渲染。
+  </div>
+
+  <script src="vendor/three-r128.min.js"></script>
+  <script src="vendor/GLTFLoader-r128.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

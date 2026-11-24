@@ -1,0 +1,27 @@
+{
+  "period": 30,
+  "groups": {
+    "floor": {
+      "file": "floor.glb",
+      "texture": "floor.jpg",
+      "bytes": 947616
+    },
+    "walls": {
+      "file": "walls.glb",
+      "texture": "walls.jpg",
+      "bytes": 688960
+    },
+    "roof": {
+      "file": "roof.glb",
+      "texture": "roof.jpg",
+      "bytes": 470152
+    },
+    "props": {
+      "file": "props.glb",
+      "texture": "props.jpg",
+      "bytes": 694516
+    }
+  },
+  "foliage": "foliage.glb",
+  "water": "water.glb"
+}
