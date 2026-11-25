@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="1400" viewBox="0 0 760 1400">
+  <rect width="760" height="1400" fill="#F2F0EB"/>
+  <rect x="0" y="0" width="760" height="106" fill="#202321"/>
+  <text x="48" y="48" font-family="Instrument Sans" font-size="15" letter-spacing="2.6" fill="#AC8B5C">LAB 02 · LOCAL REALTIME MIRROR</text>
+  <text x="48" y="84" font-family="Microsoft YaHei" font-size="26" font-weight="700" fill="#F8F6F1">表达结构与节奏练习镜</text>
+
+  <!-- 指标三联卡 -->
+  <rect x="44" y="142" width="210" height="156" rx="12" fill="#F8F6F1" stroke="#E4E0D7" stroke-width="2"/>
+  <text x="68" y="182" font-family="Microsoft YaHei" font-size="15" fill="#656159">结论前置度</text>
+  <text x="68" y="246" font-family="Instrument Serif" font-size="58" fill="#515E48">92%</text>
+  <text x="68" y="278" font-family="Microsoft YaHei" font-size="14" fill="#849176">首句清晰给结论</text>
+
+  <rect x="275" y="142" width="210" height="156" rx="12" fill="#F8F6F1" stroke="#E4E0D7" stroke-width="2"/>
+  <text x="299" y="182" font-family="Microsoft YaHei" font-size="15" fill="#656159">空泛词检出</text>
+  <text x="299" y="246" font-family="Instrument Serif" font-size="58" fill="#A04D3E">2 处</text>
+  <text x="299" y="278" font-family="Microsoft YaHei" font-size="14" fill="#A04D3E">建议改具体动作</text>
+
+  <rect x="506" y="142" width="210" height="156" rx="12" fill="#F8F6F1" stroke="#E4E0D7" stroke-width="2"/>
+  <text x="530" y="182" font-family="Microsoft YaHei" font-size="15" fill="#656159">平均句长节奏</text>
+  <text x="530" y="246" font-family="Instrument Serif" font-size="58" fill="#202321">24 字</text>
+  <text x="530" y="278" font-family="Microsoft YaHei" font-size="14" fill="#8E715F">长短错落适中</text>
+
+  <!-- 文本实时诊断卡 -->
+  <rect x="44" y="330" width="672" height="516" rx="14" fill="#F8F6F1" stroke="#E4E0D7" stroke-width="2"/>
+  <text x="76" y="378" font-family="Instrument Sans" font-size="14" letter-spacing="2" fill="#AC8B5C">LIVE DIAGNOSTIC · 汇报草稿实时标色</text>
+  <line x1="76" y1="398" x2="684" y2="398" stroke="#E4E0D7" stroke-width="1.5"/>
+
+  <rect x="76" y="426" width="608" height="72" rx="8" fill="#EBF0E6"/>
+  <text x="96" y="458" font-family="Microsoft YaHei" font-size="19" font-weight="700" fill="#515E48">[首句结论] 本次版本收敛为线性工作流，把首次</text>
+  <text x="96" y="486" font-family="Microsoft YaHei" font-size="19" font-weight="700" fill="#515E48">跑通耗时压缩至 60 秒以内。</text>
+
+  <text x="76" y="544" font-family="Microsoft YaHei" font-size="19" fill="#202321">我们在调研中发现，团队成员并不缺提示词技巧，</text>
+  <text x="76" y="582" font-family="Microsoft YaHei" font-size="19" fill="#202321">而是缺乏可复核的中间状态，导致</text>
+  <rect x="380" y="556" width="108" height="34" rx="6" fill="#F5DFDA"/>
+  <text x="392" y="581" font-family="Microsoft YaHei" font-size="19" font-weight="700" fill="#A04D3E">全面赋能</text>
+  <text x="498" y="582" font-family="Microsoft YaHei" font-size="19" fill="#202321">变成口号。</text>
+
+  <text x="76" y="636" font-family="Microsoft YaHei" font-size="19" fill="#202321">下周通过三个真实业务样本做对照验收，用清晰</text>
+  <text x="76" y="674" font-family="Microsoft YaHei" font-size="19" fill="#202321">的回退边界替代</text>
+  <rect x="232" y="648" width="106" height="34" rx="6" fill="#F5DFDA"/>
+  <text x="244" y="673" font-family="Microsoft YaHei" font-size="19" font-weight="700" fill="#A04D3E">丝滑闭环</text>
+  <text x="348" y="674" font-family="Microsoft YaHei" font-size="19" fill="#202321">这类模糊表述。</text>
+
+  <!-- 改写建议 -->
+  <rect x="76" y="722" width="608" height="94" rx="10" fill="#F2F0EB" stroke="#AC8B5C" stroke-width="1.5"/>
+  <text x="100" y="756" font-family="Microsoft YaHei" font-size="16" font-weight="700" fill="#5A4438">局部改写建议</text>
+  <text x="100" y="790" font-family="Microsoft YaHei" font-size="16" fill="#656159">“全面赋能” → 写明具体减少的返工步骤或核查动作</text>
+
+  <!-- 句长节奏波形 -->
+  <rect x="44" y="878" width="672" height="476" rx="14" fill="#F8F6F1" stroke="#E4E0D7" stroke-width="2"/>
+  <text x="76" y="926" font-family="Instrument Sans" font-size="14" letter-spacing="2" fill="#8E715F">CADENCE RHYTHM · 句长节奏柱图</text>
+  <g transform="translate(88, 976)">
+    <rect x="0" y="90" width="54" height="170" rx="6" fill="#849176"/>
+    <rect x="78" y="40" width="54" height="220" rx="6" fill="#8E715F"/>
+    <rect x="156" y="128" width="54" height="132" rx="6" fill="#AC8B5C"/>
+    <rect x="234" y="16" width="54" height="244" rx="6" fill="#A04D3E"/>
+    <rect x="312" y="106" width="54" height="154" rx="6" fill="#849176"/>
+    <rect x="390" y="70" width="54" height="190" rx="6" fill="#8E715F"/>
+    <rect x="468" y="138" width="54" height="122" rx="6" fill="#AC8B5C"/>
+    <line x1="0" y1="262" x2="554" y2="262" stroke="#202321" stroke-width="2"/>
+    <text x="0" y="294" font-family="Instrument Sans" font-size="15" fill="#656159">S1       S2       S3       S4       S5       S6       S7</text>
+  </g>
+  <text x="76" y="1316" font-family="Microsoft YaHei" font-size="16" fill="#656159">纯本地运行 · 无云端上传 · 面向产品评审与跨部门汇报</text>
+</svg>

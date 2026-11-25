@@ -64,7 +64,7 @@
   <!-- 首页底部克制进入提示（操作后淡出，不常驻） -->
   <div id="overviewHint" class="overview-hint" aria-live="polite">
     <span class="hint-line" aria-hidden="true"></span>
-    <span id="overviewHintText">拖动环绕建筑 · 滚动进入长廊</span>
+    <span id="overviewHintText">移动鼠标观察建筑 · 滚动进入长廊 · 按 WASD 自由探索</span>
   </div>
 
   <!-- 首页五个建筑图纸式长引线标签层（1px 暖灰引线 + 独立标签框 + 实时 3D 锚点投影 + 自动避让） -->
@@ -119,14 +119,14 @@
     <span id="crosshairLabel" class="crosshair-label" hidden></span>
   </div>
 
-  <!-- 第一人称 Explore 主动门控提示（用户明确点击「开始探索 / 继续探索」后才捕获鼠标） -->
-  <div id="exploreGate" class="explore-gate" role="region" aria-label="第一人称探索启动" hidden>
+  <!-- 第一人称 Explore 轻量鼠标锁定接管条（仅 Pointer Lock 不可用或主动 Esc 释放时轻柔显现，绝不阻断 WASD 行走） -->
+  <div id="exploreGate" class="explore-gate" role="region" aria-label="第一人称视角控制" hidden>
     <div class="explore-gate-meta">
-      <span class="explore-gate-badge">Explore · 第一人称探索</span>
-      <span id="exploreGateKeys" class="explore-gate-keys">WASD 行走 · Shift 跑步 · Space 跳跃 · 鼠标观察 · 左键交互 · Esc 释放鼠标</span>
+      <span class="explore-gate-badge">Explore · 第一人称</span>
+      <span id="exploreGateKeys" class="explore-gate-keys">WASD 移动 · Shift 跑步 · Space 跳跃 · 滚轮切回导览</span>
     </div>
     <div class="explore-gate-actions">
-      <button id="exploreStartBtn" class="explore-start-btn" type="button">开始探索</button>
+      <button id="exploreStartBtn" class="explore-start-btn" type="button">锁定鼠标 360°</button>
       <button id="exploreBackGuided" class="explore-back-btn" type="button">切回导览</button>
     </div>
   </div>
@@ -259,24 +259,51 @@
     </div>
   </nav>
 
-  <!-- 统一宽适编辑出版物级内容阅读器（仅显示当前房间关联内容，五大专属结构） -->
-  <div id="readerOverlay" class="reader-overlay" role="dialog" aria-modal="true" aria-labelledby="readerTitle" hidden>
+  <!-- 3D 到 2D 共享元素过渡封面浮层（Shared Element FLIP Transition） -->
+  <div id="sharedElementLayer" class="shared-element-layer" aria-hidden="true" hidden>
+    <img id="sharedElementImg" class="shared-element-img" src="" alt="">
+  </div>
+
+  <!-- 统一阅读系统（D1 空间侧边 + D3 专注编辑 + D2 出版物视觉 · 任意入口连续浏览） -->
+  <div id="readerOverlay" class="reader-overlay" data-layout="d3" role="dialog" aria-modal="true" aria-labelledby="readerTitle" hidden>
     <div id="readerBackdrop" class="reader-backdrop"></div>
-    <div class="reader-shell">
+    <div id="readerShell" class="reader-shell">
       <div class="reader-progress-track" aria-hidden="true">
         <div id="readerProgress" class="reader-progress-bar"></div>
       </div>
       <div class="reader-topbar">
-        <div class="reader-crumb">
-          <span id="readerRoomEn" class="crumb-en">Notes</span>
-          <span class="crumb-sep">/</span>
-          <span id="readerRoomZh" class="crumb-zh">产品笔记</span>
+        <div class="reader-topbar-left">
+          <button id="readerTocToggle" class="reader-tool-btn" type="button" aria-expanded="true" aria-controls="readerSidebar">
+            <span aria-hidden="true">☰</span>
+            <span id="readerTocToggleLabel">目录</span>
+          </button>
+          <div class="reader-crumb">
+            <span id="readerRoomEn" class="crumb-en">Garden</span>
+            <span class="crumb-sep">/</span>
+            <span id="readerRoomZh" class="crumb-zh">主展场庭院</span>
+            <span id="readerCounter" class="crumb-counter">1 / 9</span>
+          </div>
         </div>
-        <button id="readerClose" class="reader-close" type="button" aria-label="关闭阅读界面">关闭<span class="esc-hint"> · Esc</span></button>
+        <div class="reader-topbar-right">
+          <button id="readerLayoutToggle" class="reader-tool-btn" type="button" aria-label="切换侧边与专注阅读布局">切换侧边视角</button>
+          <button id="readerClose" class="reader-close" type="button" aria-label="关闭阅读界面并返回原位">关闭<span class="esc-hint"> · Esc</span></button>
+        </div>
       </div>
-      <div class="reader-layout">
-        <aside id="readerSidebar" class="reader-sidebar" aria-label="本室内容列表"></aside>
-        <article id="readerArticle" class="reader-article" tabindex="0"></article>
+      <div id="readerLayout" class="reader-layout">
+        <aside id="readerSidebar" class="reader-sidebar" aria-label="当前集合目录"></aside>
+        <div class="reader-main-col">
+          <article id="readerArticle" class="reader-article" tabindex="0"></article>
+          <nav id="readerPager" class="reader-pager" aria-label="当前集合连续浏览">
+            <button id="readerPrevBtn" class="reader-pager-btn is-prev" type="button">
+              <span class="pager-dir">← 上一篇</span>
+              <strong id="readerPrevTitle" class="pager-title">已至首篇</strong>
+            </button>
+            <button id="readerNextBtn" class="reader-pager-btn is-next" type="button">
+              <span class="pager-dir">下一篇 →</span>
+              <strong id="readerNextTitle" class="pager-title">已至末篇</strong>
+            </button>
+          </nav>
+        </div>
       </div>
     </div>
   </div>

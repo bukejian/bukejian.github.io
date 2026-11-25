@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1320" width="960" height="1320">
+  <rect width="960" height="1320" fill="#F8F6F1"/>
+  <rect x="28" y="28" width="904" height="1264" fill="none" stroke="#202321" stroke-opacity="0.16" stroke-width="2"/>
+
+  <text x="64" y="84" font-family="'Instrument Sans',sans-serif" font-size="20" font-weight="600" letter-spacing="4" fill="#8E715F">03 / METHODOLOGY &amp; DELIVERY</text>
+  <text x="896" y="84" text-anchor="end" font-family="'Instrument Sans',sans-serif" font-size="20" fill="#656159">2025–2026</text>
+  <line x1="64" y1="106" x2="896" y2="106" stroke="#202321" stroke-opacity="0.18" stroke-width="1.5"/>
+
+  <text x="64" y="196" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="54" font-weight="700" fill="#202321">商业内容与产品协作的</text>
+  <text x="64" y="268" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="54" font-weight="700" fill="#A04D3E">AI 工作流方法论</text>
+  <text x="64" y="324" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="22" fill="#656159">源自真实商业与跨部门交付现场 · 拒绝概念演示式 AI 试点</text>
+
+  <!-- 四段式业务工作流编辑图解 -->
+  <rect x="64" y="368" width="832" height="520" rx="6" fill="#E4E0D7" stroke="#202321" stroke-opacity="0.14"/>
+  <text x="98" y="418" font-family="'Instrument Sans',sans-serif" font-size="16" font-weight="700" letter-spacing="3" fill="#8E715F">FOUR-STAGE DELIVERY ARCHITECTURE</text>
+
+  <g transform="translate(98, 452)">
+    <!-- Step 1 -->
+    <rect x="0" y="0" width="764" height="86" rx="5" fill="#F8F6F1" stroke="#202321" stroke-opacity="0.16"/>
+    <rect x="0" y="0" width="12" height="86" rx="2" fill="#8E715F"/>
+    <text x="34" y="36" font-family="'Instrument Sans',sans-serif" font-size="15" font-weight="700" fill="#8E715F">01 / INPUT STRUCTURING</text>
+    <text x="34" y="68" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="22" font-weight="600" fill="#202321">输入结构化：统一业务参考素材、口径与风控约束</text>
+    <!-- Step 2 -->
+    <rect x="0" y="106" width="764" height="86" rx="5" fill="#F8F6F1" stroke="#202321" stroke-opacity="0.16"/>
+    <rect x="0" y="106" width="12" height="86" rx="2" fill="#849176"/>
+    <text x="34" y="142" font-family="'Instrument Sans',sans-serif" font-size="15" font-weight="700" fill="#849176">02 / MODULAR DRAFTING</text>
+    <text x="34" y="174" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="22" font-weight="600" fill="#202321">多案草拟对比：可替换底层模型的模块化标准步骤</text>
+    <!-- Step 3 -->
+    <rect x="0" y="212" width="764" height="86" rx="5" fill="#F8F6F1" stroke="#A04D3E" stroke-width="1.5"/>
+    <rect x="0" y="212" width="12" height="86" rx="2" fill="#A04D3E"/>
+    <text x="34" y="248" font-family="'Instrument Sans',sans-serif" font-size="15" font-weight="700" fill="#A04D3E">03 / EXPLICIT RISK GATE</text>
+    <text x="34" y="280" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="22" font-weight="600" fill="#202321">显性风控门禁：事实核验、合规边界与可逆性标注</text>
+    <!-- Step 4 -->
+    <rect x="0" y="318" width="764" height="86" rx="5" fill="#F8F6F1" stroke="#202321" stroke-opacity="0.16"/>
+    <rect x="0" y="318" width="12" height="86" rx="2" fill="#AC8B5C"/>
+    <text x="34" y="354" font-family="'Instrument Sans',sans-serif" font-size="15" font-weight="700" fill="#AC8B5C">04 / TEAM RULE FEEDBACK</text>
+    <text x="34" y="386" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="22" font-weight="600" fill="#202321">经验回流规则库：人工审定修正沉淀为团队共享资产</text>
+  </g>
+
+  <!-- 核心原则摘要 -->
+  <rect x="64" y="926" width="832" height="184" rx="5" fill="#F2F0EB" stroke="#202321" stroke-opacity="0.14"/>
+  <text x="96" y="968" font-family="'Instrument Sans',sans-serif" font-size="15" font-weight="700" letter-spacing="2" fill="#A04D3E">FIELD PRACTICE</text>
+  <text x="96" y="1012" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="23" font-weight="600" fill="#202321">“算清全链路综合交付成本（生成+核验+返工+对齐）”</text>
+  <text x="96" y="1056" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="19" fill="#656159">沉淀自省广集团 · 广东新华集团 · 希扬集团等真实商业协作一线</text>
+  <text x="96" y="1090" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="17" fill="#656159">推进节奏：可运行原型先行 → 2 周小团队任务试点 → 返工率复盘</text>
+
+  <line x1="64" y1="1214" x2="896" y2="1214" stroke="#202321" stroke-opacity="0.18" stroke-width="1.5"/>
+  <text x="64" y="1256" font-family="'Instrument Sans',sans-serif" font-size="18" letter-spacing="2" fill="#656159">GARDEN EXHIBITION · 03 / 09</text>
+  <rect x="806" y="1240" width="90" height="16" fill="#8E715F"/>
+</svg>

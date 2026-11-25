@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1240" viewBox="0 0 900 1240">
+  <rect width="900" height="1240" fill="#5A4438"/>
+  <!-- 书脊阴影线 -->
+  <rect x="0" y="0" width="22" height="1240" fill="rgba(0,0,0,0.12)"/>
+  <line x1="24" y1="0" x2="24" y2="1240" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
+  <!-- 出版物精致框线 -->
+  <rect x="48" y="44" width="808" height="1152" fill="none" stroke="#AC8B5C" stroke-opacity="0.45" stroke-width="2"/>
+
+  <!-- 刊头 -->
+  <text x="76" y="108" font-family="Instrument Sans" font-size="18" font-weight="600" letter-spacing="3.5" fill="#AC8B5C">NOTE 06 / RESEARCH</text>
+  <text x="824" y="108" text-anchor="end" font-family="Instrument Sans" font-size="16" letter-spacing="2" fill="#DFD4C8">2026-09</text>
+  <line x1="76" y1="132" x2="824" y2="132" stroke="#AC8B5C" stroke-opacity="0.6" stroke-width="1.8"/>
+  <text x="76" y="182" font-family="Instrument Serif" font-size="30" font-style="italic" fill="#DFD4C8">PM Workflow Research</text>
+
+  <!-- 主标题与导语 -->
+  <text x="76" y="290" font-family="Microsoft YaHei, Instrument Sans" font-size="54" font-weight="700" fill="#F8F6F1">Vibe Coding 重塑产品</text>
+<text x="76" y="361" font-family="Microsoft YaHei, Instrument Sans" font-size="54" font-weight="700" fill="#F8F6F1">验证闭环</text>
+  <text x="76" y="458" font-family="Microsoft YaHei" font-size="22" fill="#DFD4C8">当原型验证成本大幅下降，产品经理的核心</text>
+<text x="76" y="494" font-family="Microsoft YaHei" font-size="22" fill="#DFD4C8">价值如何上移。</text>
+
+  <!-- 下半部专属抽象出版物几何构成（绝不廉价） -->
+  <g transform="translate(76, 650)">
+    <rect x="0" y="0" width="748" height="430" fill="none" stroke="#AC8B5C" stroke-opacity="0.32" stroke-width="1.5"/>
+    <circle cx="218" cy="148" r="64" fill="rgba(248,246,241,0.12)" stroke="#F8F6F1" stroke-width="2.5"/>
+                <text x="218" y="156" text-anchor="middle" font-family="Microsoft YaHei" font-size="22" font-weight="700" fill="#F8F6F1">判断</text>
+                <circle cx="530" cy="148" r="64" fill="rgba(172,139,92,0.28)" stroke="#AC8B5C" stroke-width="2.5"/>
+                <text x="530" y="156" text-anchor="middle" font-family="Microsoft YaHei" font-size="22" font-weight="700" fill="#F8F6F1">原型</text>
+                <circle cx="530" cy="308" r="64" fill="rgba(160,77,62,0.45)" stroke="#F8F6F1" stroke-width="2.5"/>
+                <text x="530" y="316" text-anchor="middle" font-family="Microsoft YaHei" font-size="22" font-weight="700" fill="#F8F6F1">体验</text>
+                <circle cx="218" cy="308" r="64" fill="rgba(132,145,118,0.35)" stroke="#F8F6F1" stroke-width="2.5"/>
+                <text x="218" y="316" text-anchor="middle" font-family="Microsoft YaHei" font-size="22" font-weight="700" fill="#F8F6F1">迭代</text>
+                <line x1="286" y1="148" x2="462" y2="148" stroke="#AC8B5C" stroke-width="3"/>
+                <line x1="530" y1="216" x2="530" y2="240" stroke="#AC8B5C" stroke-width="3"/>
+                <line x1="462" y1="308" x2="286" y2="308" stroke="#AC8B5C" stroke-width="3"/>
+                <line x1="218" y1="240" x2="218" y2="216" stroke="#AC8B5C" stroke-width="3"/>
+  </g>
+
+  <!-- 刊尾 -->
+  <line x1="76" y1="1126" x2="824" y2="1126" stroke="#AC8B5C" stroke-opacity="0.45" stroke-width="1.5"/>
+  <text x="76" y="1166" font-family="Instrument Serif" font-size="28" fill="#F8F6F1">Rizet Ngan · Notes</text>
+  <text x="824" y="1164" text-anchor="end" font-family="Instrument Sans" font-size="14" letter-spacing="2.4" fill="#DFD4C8">INDEPENDENT ISSUE</text>
+</svg>

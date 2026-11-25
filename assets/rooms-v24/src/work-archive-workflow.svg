@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1440" viewBox="0 0 1120 1440">
+  <rect width="1120" height="1440" fill="#F8F6F1"/>
+  <rect x="36" y="36" width="1048" height="1368" fill="none" stroke="#E4E0D7" stroke-width="2"/>
+  <text x="84" y="102" font-family="Instrument Sans" font-size="16" font-weight="600" letter-spacing="3" fill="#AC8B5C">WORK ARCHIVE 03 / 03 · PROCESS &amp; SUBTRACTION</text>
+  <text x="84" y="192" font-family="Instrument Serif, Microsoft YaHei" font-size="76" font-weight="700" fill="#202321">AI 工作流交付方法论</text>
+  <text x="84" y="248" font-family="Microsoft YaHei" font-size="24" fill="#656159">多行业商业实践 · 从场景评估到跨部门风控交付档案</text>
+  <line x1="84" y1="286" x2="1036" y2="286" stroke="#AC8B5C" stroke-width="2"/>
+
+  <rect x="84" y="324" width="952" height="184" rx="10" fill="#F4EDE2" stroke="#AC8B5C" stroke-width="1.8"/>
+  <text x="108" y="364" font-family="Instrument Sans" font-size="14" font-weight="600" letter-spacing="2.2" fill="#A04D3E">KEY JUDGMENT · 关键交互减法判断</text>
+  <text x="108" y="412" font-family="Microsoft YaHei" font-size="22" font-weight="600" fill="#202321">面向真实业务而非演示概念：先算综合交付成本与返工代价，再</text>
+<text x="108" y="446" font-family="Microsoft YaHei" font-size="22" font-weight="600" fill="#202321">用确定性流程承接模型能力与团队共享验收标准。</text>
+
+  
+        <rect x="84" y="540" width="952" height="444" rx="12" fill="#F2F0EB" stroke="#E4E0D7" stroke-width="2"/>
+        <text x="122" y="600" font-family="Instrument Sans" font-size="15" letter-spacing="2.4" fill="#AC8B5C">DELIVERY ARCHITECTURE · 真实商业交付四段机制</text>
+        <rect x="122" y="634" width="420" height="140" rx="8" fill="#F8F6F1" stroke="#E4E0D7" stroke-width="1.8"/>
+        <text x="148" y="680" font-family="Microsoft YaHei" font-size="22" font-weight="700" fill="#202321">01 场景准入与成本评估</text>
+        <text x="148" y="724" font-family="Microsoft YaHei" font-size="17" fill="#656159">用综合交付成本过滤伪需求与演示型场景</text>
+
+        <rect x="578" y="634" width="420" height="140" rx="8" fill="#F8F6F1" stroke="#E4E0D7" stroke-width="1.8"/>
+        <text x="604" y="680" font-family="Microsoft YaHei" font-size="22" font-weight="700" fill="#202321">02 确定性骨架 × 模型能力</text>
+        <text x="604" y="724" font-family="Microsoft YaHei" font-size="17" fill="#656159">输入校验、状态流转与回退保持工程确定性</text>
+
+        <rect x="122" y="804" width="420" height="140" rx="8" fill="#F8F6F1" stroke="#E4E0D7" stroke-width="1.8"/>
+        <text x="148" y="850" font-family="Microsoft YaHei" font-size="22" font-weight="700" fill="#202321">03 跨部门协同与验收门禁</text>
+        <text x="148" y="894" font-family="Microsoft YaHei" font-size="17" fill="#656159">沉淀团队共享评测集与可复核交付物标准</text>
+
+        <rect x="578" y="804" width="420" height="140" rx="8" fill="#F8F6F1" stroke="#AC8B5C" stroke-width="2"/>
+        <text x="604" y="850" font-family="Microsoft YaHei" font-size="22" font-weight="700" fill="#202321">04 风险边界与人工兜底</text>
+        <text x="604" y="894" font-family="Microsoft YaHei" font-size="17" fill="#656159">针对省广 / 广东新华 / 希扬真实业务实践</text>
+        
+
+  <text x="84" y="1024" font-family="Instrument Sans" font-size="15" font-weight="600" letter-spacing="2.4" fill="#8E715F">DECISION LOG · 制作过程与舍弃记录</text>
+  
+        <rect x="84" y="1044" width="952" height="84" rx="8" fill="#F2F0EB" stroke="#E4E0D7" stroke-width="1.5"/>
+        <rect x="84" y="1044" width="8" height="84" rx="4" fill="#AC8B5C"/>
+        <text x="116" y="1080" font-family="Microsoft YaHei" font-size="19" font-weight="700" fill="#202321">反演示主义 → 综合交付成本过滤</text>
+        <text x="116" y="1110" font-family="Microsoft YaHei" font-size="17" fill="#656159">单点生成变快若带来更高核查与返工成本，即判定为伪提效。</text>
+        
+        <rect x="84" y="1146" width="952" height="84" rx="8" fill="#F2F0EB" stroke="#E4E0D7" stroke-width="1.5"/>
+        <rect x="84" y="1146" width="8" height="84" rx="4" fill="#AC8B5C"/>
+        <text x="116" y="1182" font-family="Microsoft YaHei" font-size="19" font-weight="700" fill="#202321">个人技巧 → 团队可评审的共享产线</text>
+        <text x="116" y="1212" font-family="Microsoft YaHei" font-size="17" fill="#656159">沉淀模板契约、评测样例与回退规则，打破单人效率孤岛。</text>
+        
+        <rect x="84" y="1248" width="952" height="84" rx="8" fill="#F2F0EB" stroke="#E4E0D7" stroke-width="1.5"/>
+        <rect x="84" y="1248" width="8" height="84" rx="4" fill="#AC8B5C"/>
+        <text x="116" y="1284" font-family="Microsoft YaHei" font-size="19" font-weight="700" fill="#202321">真实商业沉淀 → 多机构跨部门实践</text>
+        <text x="116" y="1314" font-family="Microsoft YaHei" font-size="17" fill="#656159">整合省广集团、广东新华集团、希扬集团一线协作与风控经验。</text>
+        
+
+  <text x="84" y="1386" font-family="Instrument Sans" font-size="15" letter-spacing="2" fill="#656159">RIZET NGAN · WORK PROCESS ARCHIVE (CANONICAL SHARED WITH GARDEN)</text>
+</svg>

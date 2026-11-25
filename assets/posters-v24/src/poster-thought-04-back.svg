@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1100" width="800" height="1100">
+  <rect width="800" height="1100" fill="#F2F0EB"/>
+  <rect x="26" y="26" width="748" height="1048" fill="none" stroke="#AC8B5C" stroke-opacity="0.45" stroke-width="2"/>
+  <text x="64" y="84" font-family="'Instrument Sans',sans-serif" font-size="19" font-weight="700" letter-spacing="3" fill="#AC8B5C">REVERSE NOTES · 07 / 09</text>
+  <line x1="64" y1="108" x2="736" y2="108" stroke="#202321" stroke-opacity="0.16" stroke-width="1.5"/>
+  <text x="64" y="182" font-family="Noto Sans SC,Microsoft YaHei,sans-serif" font-size="31" font-weight="700" fill="#202321">个人用 AI 变快后，为什么很多团</text><text x="64" y="228" font-family="Noto Sans SC,Microsoft YaHei,sans-serif" font-size="31" font-weight="700" fill="#202321">队整体交付并未变快？</text>
+  <rect x="64" y="360" width="672" height="310" rx="6" fill="#F8F6F1" stroke="#202321" stroke-opacity="0.12"/>
+  <rect x="64" y="360" width="10" height="310" rx="2" fill="#AC8B5C"/>
+  <text x="92" y="426" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="26" font-weight="500" fill="#202321">零散个人技巧未沉淀为团队可评审、可验收的共享</text>
+<text x="92" y="470" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="26" font-weight="500" fill="#202321">流程时，单点加速会把瓶颈推向返工核查与跨部门</text>
+<text x="92" y="514" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="26" font-weight="500" fill="#202321">对齐。</text>
+  <text x="64" y="726" font-family="'Instrument Sans','Microsoft YaHei',sans-serif" font-size="18" font-weight="700" letter-spacing="2" fill="#8E715F">OPEN BRANCH · 延伸方向</text>
+  <text x="64" y="768" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="22" fill="#656159">延伸思考：在业务团队建立轻量、低负担的 AI 经验共</text>
+<text x="64" y="806" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="22" fill="#656159">享规范。</text>
+  <line x1="64" y1="998" x2="736" y2="998" stroke="#202321" stroke-opacity="0.16" stroke-width="1.5"/>
+  <text x="64" y="1040" font-family="'Instrument Sans',sans-serif" font-size="18" fill="#656159">RIZET NGAN · GARDEN COLLECTION</text>
+</svg>

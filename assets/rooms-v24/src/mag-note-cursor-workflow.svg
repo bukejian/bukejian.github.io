@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1240" viewBox="0 0 900 1240">
+  <rect width="900" height="1240" fill="#202321"/>
+  <!-- 书脊阴影线 -->
+  <rect x="0" y="0" width="22" height="1240" fill="rgba(0,0,0,0.12)"/>
+  <line x1="24" y1="0" x2="24" y2="1240" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
+  <!-- 出版物精致框线 -->
+  <rect x="48" y="44" width="808" height="1152" fill="none" stroke="#AC8B5C" stroke-opacity="0.45" stroke-width="2"/>
+
+  <!-- 刊头 -->
+  <text x="76" y="108" font-family="Instrument Sans" font-size="18" font-weight="600" letter-spacing="3.5" fill="#AC8B5C">NOTE 05 / BREAKDOWN</text>
+  <text x="824" y="108" text-anchor="end" font-family="Instrument Sans" font-size="16" letter-spacing="2" fill="#BEB9AF">2026-09</text>
+  <line x1="76" y1="132" x2="824" y2="132" stroke="#AC8B5C" stroke-opacity="0.6" stroke-width="1.8"/>
+  <text x="76" y="182" font-family="Instrument Serif" font-size="30" font-style="italic" fill="#BEB9AF">AI IDE Interaction</text>
+
+  <!-- 主标题与导语 -->
+  <text x="76" y="290" font-family="Microsoft YaHei, Instrument Sans" font-size="54" font-weight="700" fill="#F8F6F1">AI 编程工作台交互拆解</text>
+  <text x="76" y="387" font-family="Microsoft YaHei" font-size="22" fill="#BEB9AF">Tab 预测、局部 Diff 与多步 Agent 如何</text>
+<text x="76" y="423" font-family="Microsoft YaHei" font-size="22" fill="#BEB9AF">按意图颗粒度清晰分工。</text>
+
+  <!-- 下半部专属抽象出版物几何构成（绝不廉价） -->
+  <g transform="translate(76, 650)">
+    <rect x="0" y="0" width="748" height="430" fill="none" stroke="#AC8B5C" stroke-opacity="0.32" stroke-width="1.5"/>
+    <rect x="64" y="64" width="186" height="302" rx="8" fill="#2C302D" stroke="#AC8B5C" stroke-width="2"/>
+                <text x="157" y="130" text-anchor="middle" font-family="Instrument Serif" font-size="40" fill="#AC8B5C">Tab</text>
+                <text x="157" y="182" text-anchor="middle" font-family="Microsoft YaHei" font-size="18" fill="#D4CFC5">毫秒补全</text>
+                <rect x="281" y="64" width="186" height="302" rx="8" fill="#2C302D" stroke="#849176" stroke-width="2"/>
+                <text x="374" y="130" text-anchor="middle" font-family="Instrument Serif" font-size="40" fill="#849176">Diff</text>
+                <text x="374" y="182" text-anchor="middle" font-family="Microsoft YaHei" font-size="18" fill="#D4CFC5">局部精准改</text>
+                <rect x="498" y="64" width="186" height="302" rx="8" fill="#3A2823" stroke="#A04D3E" stroke-width="2"/>
+                <text x="591" y="130" text-anchor="middle" font-family="Instrument Serif" font-size="40" fill="#A04D3E">Agent</text>
+                <text x="591" y="182" text-anchor="middle" font-family="Microsoft YaHei" font-size="18" fill="#D4CFC5">跨文件编排</text>
+  </g>
+
+  <!-- 刊尾 -->
+  <line x1="76" y1="1126" x2="824" y2="1126" stroke="#AC8B5C" stroke-opacity="0.45" stroke-width="1.5"/>
+  <text x="76" y="1166" font-family="Instrument Serif" font-size="28" fill="#F8F6F1">Rizet Ngan · Notes</text>
+  <text x="824" y="1164" text-anchor="end" font-family="Instrument Sans" font-size="14" letter-spacing="2.4" fill="#BEB9AF">INDEPENDENT ISSUE</text>
+</svg>

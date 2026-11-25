@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1360" viewBox="0 0 1080 1360">
+  <rect width="1080" height="1360" fill="#F8F6F1"/>
+  <rect x="38" y="38" width="1004" height="1284" fill="none" stroke="#E4E0D7" stroke-width="2"/>
+  <text x="86" y="106" font-family="Instrument Sans" font-size="16" letter-spacing="3" fill="#AC8B5C">EXPERIENCE &amp; PRACTICE · 实践脉络</text>
+  <text x="86" y="176" font-family="Microsoft YaHei" font-size="44" font-weight="700" fill="#202321">职业经历与成长节点</text>
+  <line x1="86" y1="210" x2="994" y2="210" stroke="#AC8B5C" stroke-width="2"/>
+  <line x1="118" y1="280" x2="118" y2="1040" stroke="#E4E0D7" stroke-width="3"/>
+  
+        <circle cx="118" cy="280" r="12" fill="#AC8B5C"/>
+        <text x="168" y="266" font-family="Instrument Sans" font-size="15" font-weight="600" letter-spacing="2.4" fill="#A04D3E">STAGE 01</text>
+        <text x="168" y="302" font-family="Microsoft YaHei" font-size="28" font-weight="700" fill="#202321">真实商业内容与综合业务现场</text>
+        <text x="168" y="336" font-family="Microsoft YaHei" font-size="21" fill="#656159">在省广集团、广东新华集团、希扬集团等机构积累一线商业内</text>
+<text x="168" y="370" font-family="Microsoft YaHei" font-size="21" fill="#656159">容与综合业务实践，对组织沟通成本与业务闭环保持敬畏。</text>
+        
+        <circle cx="118" cy="528" r="12" fill="#AC8B5C"/>
+        <text x="168" y="514" font-family="Instrument Sans" font-size="15" font-weight="600" letter-spacing="2.4" fill="#A04D3E">STAGE 02</text>
+        <text x="168" y="550" font-family="Microsoft YaHei" font-size="28" font-weight="700" fill="#202321">跨部门产品推进与团队交付管理</text>
+        <text x="168" y="584" font-family="Microsoft YaHei" font-size="21" fill="#656159">深入业务、设计、研发四方协作边界，以里程碑门禁、取舍记</text>
+<text x="168" y="618" font-family="Microsoft YaHei" font-size="21" fill="#656159">录与风控清单保障真实团队交付节奏。</text>
+        
+        <circle cx="118" cy="776" r="12" fill="#AC8B5C"/>
+        <text x="168" y="762" font-family="Instrument Sans" font-size="15" font-weight="600" letter-spacing="2.4" fill="#A04D3E">STAGE 03</text>
+        <text x="168" y="798" font-family="Microsoft YaHei" font-size="28" font-weight="700" fill="#202321">AI 应用产品范式持续研究</text>
+        <text x="168" y="832" font-family="Microsoft YaHei" font-size="21" fill="#656159">系统拆解 Readwise Reader、Granola、AI IDE 等标杆产</text>
+<text x="168" y="866" font-family="Microsoft YaHei" font-size="21" fill="#656159">品，沉淀面向工作台范式与 Agent 信任边界的深度笔记。</text>
+        
+        <circle cx="118" cy="1024" r="12" fill="#A04D3E"/>
+        <text x="168" y="1010" font-family="Instrument Sans" font-size="15" font-weight="600" letter-spacing="2.4" fill="#A04D3E">STAGE 04</text>
+        <text x="168" y="1046" font-family="Microsoft YaHei" font-size="28" font-weight="700" fill="#202321">独立制造与原型验证双线并行</text>
+        <text x="168" y="1080" font-family="Microsoft YaHei" font-size="21" fill="#656159">亲手打磨 Actape、Snug for Windows 与 Lab 三个可交互</text>
+<text x="168" y="1114" font-family="Microsoft YaHei" font-size="21" fill="#656159"> AI 原型，贯通“判断 → 原型 → 真实体验 → 迭代”闭</text>
+<text x="168" y="1148" font-family="Microsoft YaHei" font-size="21" fill="#656159">环。</text>
+        
+  <line x1="86" y1="1238" x2="994" y2="1238" stroke="#E4E0D7" stroke-width="1.5"/>
+  <text x="86" y="1280" font-family="Microsoft YaHei" font-size="18" fill="#8E715F">所有经历与项目均来自真实业务现场与开源代码库</text>
+</svg>

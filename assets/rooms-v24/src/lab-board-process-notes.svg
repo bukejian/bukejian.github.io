@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1120" viewBox="0 0 900 1120">
+  <rect width="900" height="1120" fill="#F2F0EB"/>
+  <rect x="28" y="28" width="844" height="1064" fill="#F8F6F1" stroke="#E4E0D7" stroke-width="2"/>
+  <text x="68" y="96" font-family="Instrument Sans" font-size="15" letter-spacing="3" fill="#8E715F">ATELIER FIELD NOTES · 实验工坊法则</text>
+  <text x="68" y="170" font-family="Instrument Serif" font-size="64" fill="#202321">Build to Think.</text>
+  <text x="68" y="220" font-family="Microsoft YaHei" font-size="24" font-weight="600" fill="#A04D3E">先用最小可运行原型验证判断</text>
+  <line x1="68" y1="254" x2="832" y2="254" stroke="#AC8B5C" stroke-width="2"/>
+
+  <g transform="translate(68, 304)">
+    <text x="0" y="0" font-family="Instrument Serif" font-size="38" fill="#AC8B5C">01</text>
+    <text x="66" y="0" font-family="Microsoft YaHei" font-size="24" font-weight="700" fill="#202321">把抽象假设做成可点交互</text>
+    <text x="66" y="38" font-family="Microsoft YaHei" font-size="18" fill="#656159">静态文档很难暴露节奏与等待焦虑，亲手操作 30 秒往往</text>
+    <text x="66" y="68" font-family="Microsoft YaHei" font-size="18" fill="#656159">比十页评审 PPT 更快发现真问题。</text>
+
+    <text x="0" y="156" font-family="Instrument Serif" font-size="38" fill="#AC8B5C">02</text>
+    <text x="66" y="156" font-family="Microsoft YaHei" font-size="24" font-weight="700" fill="#202321">区分确定性工程与概率模型</text>
+    <text x="66" y="194" font-family="Microsoft YaHei" font-size="18" fill="#656159">规则、权限、撤销与状态机必须确定可靠，把 AI 留给</text>
+    <text x="66" y="224" font-family="Microsoft YaHei" font-size="18" fill="#656159">真正需要语义理解与创造性生成的环节。</text>
+
+    <text x="0" y="312" font-family="Instrument Serif" font-size="38" fill="#AC8B5C">03</text>
+    <text x="66" y="312" font-family="Microsoft YaHei" font-size="24" font-weight="700" fill="#202321">克制做减法，不堆砌功能</text>
+    <text x="66" y="350" font-family="Microsoft YaHei" font-size="18" fill="#656159">所有实验都以“是否降低认知负担”作为唯一筛选尺，</text>
+    <text x="66" y="380" font-family="Microsoft YaHei" font-size="18" fill="#656159">保留安静、可回溯的使用体验。</text>
+  </g>
+
+  <!-- 底部建筑几何图式 -->
+  <g transform="translate(68, 760)">
+    <rect x="0" y="0" width="764" height="236" rx="10" fill="#F2F0EB" stroke="#E4E0D7" stroke-width="1.5"/>
+    <circle cx="150" cy="118" r="68" fill="none" stroke="#8E715F" stroke-width="2"/>
+    <circle cx="230" cy="118" r="68" fill="none" stroke="#A04D3E" stroke-width="2"/>
+    <rect x="360" y="54" width="356" height="128" fill="none" stroke="#AC8B5C" stroke-width="2"/>
+    <line x1="360" y1="118" x2="716" y2="118" stroke="#E4E0D7" stroke-width="1.5"/>
+    <text x="384" y="96" font-family="Instrument Sans" font-size="15" fill="#202321">HYPOTHESIS → PROTOTYPE → REAL FEEL</text>
+    <text x="384" y="156" font-family="Microsoft YaHei" font-size="17" fill="#656159">Rizet Ngan · Lab 01 / 02 / 03 持续实验</text>
+  </g>
+</svg>

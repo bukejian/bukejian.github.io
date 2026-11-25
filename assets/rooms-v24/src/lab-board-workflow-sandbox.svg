@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1040" viewBox="0 0 1400 1040">
+  <rect width="1400" height="1040" fill="#F8F6F1"/>
+  <rect x="28" y="28" width="1344" height="984" fill="none" stroke="#E4E0D7" stroke-width="2"/>
+  <text x="72" y="88" font-family="Instrument Sans" font-size="16" letter-spacing="3" fill="#AC8B5C">LAB 03 · INTERACTIVE ARCHITECTURE BOARD</text>
+  <text x="72" y="152" font-family="Microsoft YaHei" font-size="44" font-weight="700" fill="#202321">人机交接边界沙盒 · Agent Trust Matrix</text>
+  <text x="72" y="196" font-family="Microsoft YaHei" font-size="21" fill="#656159">基于“可逆性”与“影响半径”划分三层授权策略，亲身对比效率与可控感</text>
+  <line x1="72" y1="226" x2="1328" y2="226" stroke="#AC8B5C" stroke-width="2"/>
+
+  <!-- 三列授权模式 -->
+  <g transform="translate(72, 264)">
+    <!-- 模式 A -->
+    <rect x="0" y="0" width="388" height="340" rx="12" fill="#F2F0EB" stroke="#E4E0D7" stroke-width="2"/>
+    <text x="28" y="46" font-family="Instrument Sans" font-size="15" letter-spacing="2" fill="#A04D3E">TIER 01 · FULL AUTO</text>
+    <text x="28" y="88" font-family="Microsoft YaHei" font-size="26" font-weight="700" fill="#202321">全自动黑箱执行</text>
+    <text x="28" y="130" font-family="Microsoft YaHei" font-size="18" fill="#656159">适用：低风险、完全可逆操作</text>
+    <line x1="28" y1="154" x2="360" y2="154" stroke="#E4E0D7"/>
+    <text x="28" y="196" font-family="Microsoft YaHei" font-size="18" fill="#202321">• 自动整理本地标签与归档</text>
+    <text x="28" y="234" font-family="Microsoft YaHei" font-size="18" fill="#202321">• 零打扰批处理，支持一键撤销</text>
+    <rect x="28" y="272" width="166" height="38" rx="19" fill="#E4E0D7"/>
+    <text x="111" y="297" text-anchor="middle" font-family="Microsoft YaHei" font-size="15" font-weight="600" fill="#202321">速度优先 · 高信任区</text>
+
+    <!-- 模式 B (推荐) -->
+    <rect x="434" y="0" width="388" height="340" rx="12" fill="#F4EDE2" stroke="#A04D3E" stroke-width="3"/>
+    <text x="462" y="46" font-family="Instrument Sans" font-size="15" letter-spacing="2" fill="#A04D3E">TIER 02 · CHECKPOINT ★</text>
+    <text x="462" y="88" font-family="Microsoft YaHei" font-size="26" font-weight="700" fill="#202321">关键节点人工确认</text>
+    <text x="462" y="130" font-family="Microsoft YaHei" font-size="18" fill="#5A4438">适用：跨系统写入与外发边界</text>
+    <line x1="462" y1="154" x2="794" y2="154" stroke="#AC8B5C"/>
+    <text x="462" y="196" font-family="Microsoft YaHei" font-size="18" fill="#202321">• 自动完成检索、草拟与 Diff 对比</text>
+    <text x="462" y="234" font-family="Microsoft YaHei" font-size="18" fill="#202321">• 正式外发/覆盖前强制停顿确认</text>
+    <rect x="462" y="272" width="186" height="38" rx="19" fill="#A04D3E"/>
+    <text x="555" y="297" text-anchor="middle" font-family="Microsoft YaHei" font-size="15" font-weight="600" fill="#F8F6F1">推荐主链路 · 效率×安心</text>
+
+    <!-- 模式 C -->
+    <rect x="868" y="0" width="388" height="340" rx="12" fill="#F2F0EB" stroke="#E4E0D7" stroke-width="2"/>
+    <text x="896" y="46" font-family="Instrument Sans" font-size="15" letter-spacing="2" fill="#515E48">TIER 03 · STEP BY STEP</text>
+    <text x="896" y="88" font-family="Microsoft YaHei" font-size="26" font-weight="700" fill="#202321">逐步显式确认</text>
+    <text x="896" y="130" font-family="Microsoft YaHei" font-size="18" fill="#656159">适用：不可逆、大影响半径动作</text>
+    <line x1="896" y1="154" x2="1228" y2="154" stroke="#E4E0D7"/>
+    <text x="896" y="196" font-family="Microsoft YaHei" font-size="18" fill="#202321">• 资金、权限与生产数据变更</text>
+    <text x="896" y="234" font-family="Microsoft YaHei" font-size="18" fill="#202321">• 每步展示输入输出与人工批准</text>
+    <rect x="896" y="272" width="166" height="38" rx="19" fill="#515E48"/>
+    <text x="979" y="297" text-anchor="middle" font-family="Microsoft YaHei" font-size="15" font-weight="600" fill="#F8F6F1">风控优先 · 零越权区</text>
+  </g>
+
+  <!-- 底部流程链图示 -->
+  <rect x="72" y="644" width="1256" height="292" rx="12" fill="#F2F0EB" stroke="#E4E0D7" stroke-width="2"/>
+  <text x="108" y="694" font-family="Instrument Sans, Microsoft YaHei" font-size="16" font-weight="600" letter-spacing="1.5" fill="#8E715F">EXECUTION PIPELINE · 多步执行与交接检查点</text>
+  <g transform="translate(108, 738)">
+    <rect x="0" y="0" width="236" height="128" rx="10" fill="#F8F6F1" stroke="#E4E0D7" stroke-width="2"/>
+    <text x="22" y="42" font-family="Instrument Sans" font-size="14" fill="#849176">STEP 01 · AUTO</text>
+    <text x="22" y="78" font-family="Microsoft YaHei" font-size="21" font-weight="700" fill="#202321">读取任务上下文</text>
+    <text x="22" y="108" font-family="Microsoft YaHei" font-size="15" fill="#656159">只读检索 · 零副作用</text>
+    <line x1="236" y1="64" x2="288" y2="64" stroke="#AC8B5C" stroke-width="3"/>
+
+    <rect x="288" y="0" width="236" height="128" rx="10" fill="#F8F6F1" stroke="#E4E0D7" stroke-width="2"/>
+    <text x="310" y="42" font-family="Instrument Sans" font-size="14" fill="#849176">STEP 02 · AUTO</text>
+    <text x="310" y="78" font-family="Microsoft YaHei" font-size="21" font-weight="700" fill="#202321">生成草稿与差异</text>
+    <text x="310" y="108" font-family="Microsoft YaHei" font-size="15" fill="#656159">输出结构化对照预览</text>
+    <line x1="524" y1="64" x2="576" y2="64" stroke="#A04D3E" stroke-width="3" stroke-dasharray="7 5"/>
+
+    <rect x="576" y="0" width="268" height="128" rx="10" fill="#202321"/>
+    <text x="600" y="42" font-family="Instrument Sans" font-size="14" fill="#AC8B5C">CHECKPOINT · HUMAN GATE</text>
+    <text x="600" y="78" font-family="Microsoft YaHei" font-size="21" font-weight="700" fill="#F8F6F1">人工审核与边界放行</text>
+    <text x="600" y="108" font-family="Microsoft YaHei" font-size="15" fill="#E4E0D7">批准 / 修订 / 一键急停</text>
+    <line x1="844" y1="64" x2="896" y2="64" stroke="#AC8B5C" stroke-width="3"/>
+
+    <rect x="896" y="0" width="248" height="128" rx="10" fill="#F8F6F1" stroke="#AC8B5C" stroke-width="2"/>
+    <text x="918" y="42" font-family="Instrument Sans" font-size="14" fill="#8E715F">STEP 04 · COMMIT</text>
+    <text x="918" y="78" font-family="Microsoft YaHei" font-size="21" font-weight="700" fill="#202321">可回滚交付落盘</text>
+    <text x="918" y="108" font-family="Microsoft YaHei" font-size="15" fill="#656159">记录审计日志与快照</text>
+  </g>
+</svg>

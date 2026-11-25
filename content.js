@@ -41,10 +41,10 @@
       num: '02',
       code: 'WORK',
       label: 'Work',
-      zh: '产品实践',
-      subEn: 'Products & Cases',
-      shortDesc: '真实产品项目、AI 落地架构、团队协作与商业交付案例',
-      shortPreview: '真实产品项目、AI 落地架构、团队协作与商业交付案例',
+      zh: '项目档案',
+      subEn: 'Process & Archive',
+      shortDesc: '产品制作过程、交互减法决策板与工程架构档案（与 Garden 主展场共享正文）',
+      shortPreview: '产品制作过程、交互减法决策板与工程架构档案',
       anchor: { x: -4.75, y: 2.55, z: -10, side: -1 },
       z: -10,
       side: -1,
@@ -59,18 +59,21 @@
       num: '03',
       code: 'GARDEN',
       label: 'Garden',
-      zh: '思考庭院',
-      subEn: 'Observations & Views',
-      shortDesc: 'AI 近期观察、阶段性观点与仍在生长的开放产品问题',
-      shortPreview: 'AI 近期观察、阶段性观点与仍在生长的开放产品问题',
-      anchor: { x: 5.2, y: 1.35, z: -16, side: 1 },
+      zh: '主展场庭院',
+      subEn: 'Main Exhibition',
+      shortDesc: '核心产品海报（Actape / Snug / AI 工作流）与 6 篇深度思考观点的露天主展场',
+      shortPreview: '核心产品作品与深度思考观点的露天主展场（9 件展品）',
+      anchor: { x: 3.45, y: 1.55, z: -16, side: 1 },
       z: -16,
       side: 1,
       cover: 'assets/doors/courtyard.jpg',
       doorImg: 'assets/doors/courtyard.jpg',
       cutaway: 'assets/spaces/cutaway-courtyard.png',
-      contentType: 'thought',
-      contentIds: ['thought-01', 'thought-02', 'thought-03', 'thought-04', 'thought-05', 'thought-06'],
+      contentType: 'exhibition',
+      contentIds: [
+        'actape', 'snug', 'ai-workflow-delivery',
+        'thought-01', 'thought-02', 'thought-03', 'thought-04', 'thought-05', 'thought-06',
+      ],
     },
     {
       id: 'notes',
@@ -148,7 +151,7 @@
       title: '锚点式引导阅读原型',
       subtitle: '把 AI 阅读助手从“全文总结”拉回“带着问题精读原文”',
       summary: '不生成一键 TL;DR 替你读完，而是在你选中某句原文时，提供“追问前提 / 联系反例 / 拆解论证”三种轻脚手架。',
-      cover: 'assets/lab-art/laptop-screen.jpg',
+      cover: 'assets/rooms-v24/lab-screen-guided-reading.png',
       tags: ['AI 阅读', '交互原型', '在线 Demo'],
       date: '2026-10',
       status: '进行中',
@@ -165,7 +168,7 @@
       title: '表达结构与节奏练习镜',
       subtitle: '面向产品评审与跨部门汇报的本地实时文本诊断实验',
       summary: '纯本地运行的表达诊断镜：输入一段汇报草稿，即时标出填充词、空泛黑话、句长节奏与首句结论前置度。',
-      cover: 'assets/snug-phone-running.png',
+      cover: 'assets/rooms-v24/lab-screen-expression-mirror.png',
       tags: ['产品表达', '本地实时诊断', '在线 Demo'],
       date: '2026-09',
       status: '已验证',
@@ -182,7 +185,7 @@
       title: '人机交接边界沙盒',
       subtitle: '模拟 Agent 多步自动执行与关键人工检查点的交互沙盒',
       summary: '交互式策略沙盒：切换“全自动黑箱 / 关键节点确认 / 逐步确认”，亲身感受不同授权边界下的效率与安心感。',
-      cover: 'assets/lab-art/arch-sketch-main.jpg',
+      cover: 'assets/rooms-v24/lab-board-workflow-sandbox.png',
       tags: ['Agent 边界', '人机协同', '在线 Demo'],
       date: '2026-11',
       status: '进行中',
@@ -352,7 +355,7 @@
       title: '从“对话框”到“工作台”：AI 产品为什么正在离开单一聊天窗口',
       subtitle: 'Essays · 深度文章 · 6 分钟阅读',
       summary: '聊天窗口适合发散探索，却天然不擅长承接反复局部修订、版本对比与多对象协作。真正成熟的 AI 工具正在回到对象本身。',
-      cover: 'assets/lab-art/study-arch.jpg',
+      cover: 'assets/rooms-v24/mag-essay-chat-to-workbench.png',
       tags: ['AI 范式', '工作台', '深度文章'],
       date: '2026-11-12',
       status: '已发布',
@@ -368,14 +371,14 @@
       title: 'Agent 产品的信任边界：什么时候该自动执行，什么时候必须停下来问人',
       subtitle: 'Essays · 深度文章 · 7 分钟阅读',
       summary: '自动化程度并不是越高越好。基于“可逆性”与“影响半径”两个维度，可以把 Agent 动作清晰划分为三层授权边界。',
-      cover: 'assets/lab-art/study-modernist.jpg',
+      cover: 'assets/rooms-v24/mag-essay-agent-trust.png',
       tags: ['Agent', '信任边界', '深度文章'],
       date: '2026-10-24',
       status: '已发布',
       roomId: 'notes',
       featured: true,
       order: 2,
-      objectId: 'essay-chat-to-workbench',
+      objectId: 'essay-agent-trust',
     },
     {
       id: 'note-readwise-breakdown',
@@ -384,7 +387,7 @@
       title: 'Readwise Reader × AI 阅读流产品拆解',
       subtitle: 'Product Note · 产品拆解',
       summary: '从“稍后阅读吃灰”到“高质量知识消化”，拆解 Reader 如何用统一收件箱与轻量 AI 能力平衡信息摄入与深度思考。',
-      cover: 'assets/lab-art/sketchbook-spread.jpg',
+      cover: 'assets/rooms-v24/mag-note-readwise-breakdown.png',
       tags: ['产品拆解', 'Readwise Reader', 'AI 阅读'],
       date: '2026-10-08',
       status: '产品拆解',
@@ -400,14 +403,14 @@
       title: 'Granola：不入侵会议室的无感 AI 笔记体验测评',
       subtitle: 'Product Note · 产品测评',
       summary: '为什么“不派机器人进会议室 + 尊重人类亲手记下的关键词”反而造就了极高口碑的 AI 会议产品？',
-      cover: 'assets/lab-art/study-hills.jpg',
+      cover: 'assets/rooms-v24/mag-note-granola-review.png',
       tags: ['产品测评', 'Granola', '克制 AI'],
       date: '2026-09-26',
       status: '产品测评',
       roomId: 'notes',
       featured: false,
       order: 4,
-      objectId: 'note-readwise-breakdown',
+      objectId: 'note-granola-review',
     },
     {
       id: 'note-cursor-workflow',
@@ -416,14 +419,14 @@
       title: 'AI 编程工作台交互拆解：Tab 预测、局部 Diff 与多步 Agent 的分工',
       subtitle: 'Product Note · 产品拆解',
       summary: '拆解新一代 AI IDE 如何按意图颗粒度拆分三种交互入口，而不把所有操作粗暴塞进侧边聊天栏。',
-      cover: 'assets/lab-art/arch-sketch-detail.jpg',
+      cover: 'assets/rooms-v24/mag-note-cursor-workflow.png',
       tags: ['产品拆解', 'AI IDE', '工作流'],
       date: '2026-09-14',
       status: '产品拆解',
       roomId: 'notes',
       featured: false,
       order: 5,
-      objectId: null, // 仅在房间完整内容列表展示，验证三维克制 + 房间 Collection 全覆盖
+      objectId: 'note-cursor-workflow',
     },
     {
       id: 'research-vibe-coding',
@@ -432,7 +435,7 @@
       title: 'Vibe Coding 如何重塑 AI 产品经理从判断到验证的闭环',
       subtitle: 'Research · 研究记录',
       summary: '结合亲手用代码验证交互假设的真实实践，记录原型验证成本下降后，产品经理在定义价值、收敛边界与跨部门协同上的角色演进。',
-      cover: 'assets/lab-art/study-villa.jpg',
+      cover: 'assets/rooms-v24/mag-research-vibe-coding.png',
       tags: ['Research', 'Vibe Coding', '产品闭环'],
       date: '2026-09-02',
       status: '研究记录',
@@ -450,7 +453,7 @@
       title: 'Rizet Ngan',
       subtitle: 'AI Product Manager · AI 产品经理',
       summary: '在真实商业现场与独立动手制造之间保持双线并行——用清晰的产品判断定义值得做的事，再亲手把想法做成可体验的产品。',
-      cover: 'assets/rooms/plate-about.jpg',
+      cover: 'assets/rooms-v24/about-brand-plate.png',
       tags: ['AI 产品经理', '团队协作', '独立实践'],
       date: '2026',
       status: '持续更新',
@@ -731,136 +734,305 @@
     },
   };
 
-  /* ==================== 三维物件 ID → Content ID 稳定映射（含多热点指向同主题时的展示语义） ==================== */
+  /* ==================== 2.4 策展集合定义（Collection 与 Canonical Content 解耦） ==================== */
+  const COLLECTIONS = {
+    courtyard: {
+      id: 'courtyard',
+      roomId: 'courtyard',
+      label: 'Garden · 主展场庭院',
+      subLabel: '核心产品实践与思考观点（9 展品）',
+      itemIds: [
+        'actape', 'snug', 'ai-workflow-delivery',
+        'thought-01', 'thought-02', 'thought-03', 'thought-04', 'thought-05', 'thought-06',
+      ],
+    },
+    work: {
+      id: 'work',
+      roomId: 'work',
+      label: 'Work · 项目制作过程与档案',
+      subLabel: '设计减法决策与架构档案（3 项）',
+      itemIds: ['actape', 'snug', 'ai-workflow-delivery'],
+    },
+    lab: {
+      id: 'lab',
+      roomId: 'lab',
+      label: 'Lab · AI 实验工坊',
+      subLabel: '可运行原型与交互实验（3 项）',
+      itemIds: ['guided-reading', 'expression-mirror', 'workflow-sandbox'],
+    },
+    notes: {
+      id: 'notes',
+      roomId: 'notes',
+      label: 'Notes · 编辑式阅读工坊',
+      subLabel: '深度文章、产品拆解与研究记录（6 项）',
+      itemIds: [
+        'essay-chat-to-workbench', 'essay-agent-trust',
+        'note-readwise-breakdown', 'note-granola-review', 'note-cursor-workflow',
+        'research-vibe-coding',
+      ],
+    },
+    about: {
+      id: 'about',
+      roomId: 'about',
+      label: 'About · 人文个人品牌展室',
+      subLabel: '个人档案、成长时间线与联系方式',
+      itemIds: ['about-me'],
+    },
+  };
+
+  /* ==================== 三维物件实例 ID → Content ID + Collection 稳定映射 ==================== */
   const OBJECT_BINDINGS = {
-    // 01 Lab（主屏幕 / 手机支架 / 悬挂研究海报 & 手稿）
+    // 01 Lab（中央笔记本屏幕 / 移动节奏屏 / 后墙人机边界流程图版）
     'guided-reading': {
       contentId: 'guided-reading',
+      collectionId: 'lab',
       roomId: 'lab',
       interactionType: 'screen',
-      category: 'Experiment · AI 阅读',
-      action: '体验 Demo',
+      readerLayout: 'd3',
+      category: 'Lab · AI 阅读原型',
+      action: '打开实验与 Demo',
     },
     'expression-mirror': {
       contentId: 'expression-mirror',
+      collectionId: 'lab',
       roomId: 'lab',
       interactionType: 'screen',
-      category: 'Experiment · 表达练习',
-      action: '体验 Demo',
+      readerLayout: 'd3',
+      category: 'Lab · 表达练习镜',
+      action: '打开实验与 Demo',
     },
     'workflow-sandbox': {
       contentId: 'workflow-sandbox',
+      collectionId: 'lab',
       roomId: 'lab',
       interactionType: 'poster',
-      category: 'Experiment · 悬挂研究海报',
+      readerLayout: 'd3',
+      category: 'Lab · 人机交接边界沙盒',
       action: '查看沙盒与实验',
     },
-    // 02 Work（Actape 画作 / Snug 画作 / AI 工作流方法论悬挂海报 & 展台）
+    // 02 Work 原空间（方案 A：产品制作过程与项目档案室，点击进入 Work 集合且共享唯一 Canonical 正文）
     actape: {
       contentId: 'actape',
+      collectionId: 'work',
       roomId: 'work',
-      interactionType: 'painting',
-      category: 'Project · 墙面画作',
-      action: '近赏并查看案例',
+      interactionType: 'poster',
+      readerLayout: 'd3',
+      category: 'Work · 项目档案',
+      action: '查看完整案例',
     },
     snug: {
       contentId: 'snug',
+      collectionId: 'work',
       roomId: 'work',
-      interactionType: 'painting',
-      category: 'Project · 墙面画作',
-      action: '近赏并查看案例',
+      interactionType: 'poster',
+      readerLayout: 'd3',
+      category: 'Work · 项目档案',
+      action: '查看完整案例',
     },
     'ai-workflow-delivery': {
       contentId: 'ai-workflow-delivery',
+      collectionId: 'work',
       roomId: 'work',
       interactionType: 'poster',
-      category: 'Project · 策展悬挂海报',
-      action: '翻转查看方法论',
+      readerLayout: 'd3',
+      category: 'Work · 方法论档案',
+      action: '查看交付框架',
     },
-    // 03 Garden（三类思考节点）
-    'garden-observations': {
+    // 03 Garden 主展场（9 件独立实体展品，全部进入 Garden 9 项连续集合！）
+    'garden-actape': {
+      contentId: 'actape',
+      collectionId: 'courtyard',
+      roomId: 'courtyard',
+      interactionType: 'poster',
+      readerLayout: 'd3',
+      coverOverride: 'assets/posters-v24/poster-actape.png',
+      category: 'Garden 01/09 · 核心产品',
+      action: '展开完整案例',
+    },
+    'garden-snug': {
+      contentId: 'snug',
+      collectionId: 'courtyard',
+      roomId: 'courtyard',
+      interactionType: 'poster',
+      readerLayout: 'd3',
+      coverOverride: 'assets/posters-v24/poster-snug.png',
+      category: 'Garden 02/09 · 核心产品',
+      action: '展开完整案例',
+    },
+    'garden-workflow': {
+      contentId: 'ai-workflow-delivery',
+      collectionId: 'courtyard',
+      roomId: 'courtyard',
+      interactionType: 'poster',
+      readerLayout: 'd3',
+      coverOverride: 'assets/posters-v24/poster-ai-workflow.png',
+      category: 'Garden 03/09 · 商业实践',
+      action: '展开方法论',
+    },
+    'thought-01': {
       contentId: 'thought-01',
+      collectionId: 'courtyard',
       roomId: 'courtyard',
-      interactionType: 'object',
-      category: 'Observations · 行业观察',
-      thoughtCategory: 'observations',
-      action: '查看观察笔记',
+      interactionType: 'poster',
+      readerLayout: 'd1',
+      coverOverride: 'assets/posters-v24/poster-thought-01.png',
+      category: 'Garden 04/09 · Observations',
+      action: '阅读思考笔记',
     },
-    'garden-questions': {
-      contentId: 'thought-03',
-      roomId: 'courtyard',
-      interactionType: 'object',
-      category: 'Questions · 开放问题',
-      thoughtCategory: 'questions',
-      action: '查看开放问题',
-    },
-    'garden-perspectives': {
+    'thought-02': {
       contentId: 'thought-02',
+      collectionId: 'courtyard',
       roomId: 'courtyard',
-      interactionType: 'object',
-      category: 'Perspectives · 产品判断',
-      thoughtCategory: 'perspectives',
-      action: '查看产品判断',
+      interactionType: 'hanging',
+      readerLayout: 'd1',
+      coverOverride: 'assets/posters-v24/poster-thought-02.png',
+      category: 'Garden 05/09 · Perspectives',
+      action: '展开悬挂纸页',
     },
-    // 04 Notes（书桌展屏 / 书架拆解测评 / 研究书架）
+    'thought-03': {
+      contentId: 'thought-03',
+      collectionId: 'courtyard',
+      roomId: 'courtyard',
+      interactionType: 'hanging',
+      readerLayout: 'd1',
+      coverOverride: 'assets/posters-v24/poster-thought-03.png',
+      category: 'Garden 06/09 · Questions',
+      action: '展开悬挂纸页',
+    },
+    'thought-04': {
+      contentId: 'thought-04',
+      collectionId: 'courtyard',
+      roomId: 'courtyard',
+      interactionType: 'hanging',
+      readerLayout: 'd1',
+      coverOverride: 'assets/posters-v24/poster-thought-04.png',
+      category: 'Garden 07/09 · Perspectives',
+      action: '展开悬挂纸页',
+    },
+    'thought-05': {
+      contentId: 'thought-05',
+      collectionId: 'courtyard',
+      roomId: 'courtyard',
+      interactionType: 'hanging',
+      readerLayout: 'd1',
+      coverOverride: 'assets/posters-v24/poster-thought-05.png',
+      category: 'Garden 08/09 · Questions',
+      action: '展开悬挂纸页',
+    },
+    'thought-06': {
+      contentId: 'thought-06',
+      collectionId: 'courtyard',
+      roomId: 'courtyard',
+      interactionType: 'hanging',
+      readerLayout: 'd1',
+      coverOverride: 'assets/posters-v24/poster-thought-06.png',
+      category: 'Garden 09/09 · Observations',
+      action: '展开悬挂纸页',
+    },
+    // 兼容 2.3 旧 Garden 热点 ID
+    'garden-observations': { contentId: 'thought-01', collectionId: 'courtyard', roomId: 'courtyard', interactionType: 'poster', readerLayout: 'd1', category: 'Garden · Observations', action: '阅读思考笔记' },
+    'garden-questions': { contentId: 'thought-03', collectionId: 'courtyard', roomId: 'courtyard', interactionType: 'hanging', readerLayout: 'd1', category: 'Garden · Questions', action: '阅读开放问题' },
+    'garden-perspectives': { contentId: 'thought-02', collectionId: 'courtyard', roomId: 'courtyard', interactionType: 'hanging', readerLayout: 'd1', category: 'Garden · Perspectives', action: '阅读产品判断' },
+
+    // 04 Notes（6 本封面朝外独立杂志全覆盖，含 note-cursor-workflow）
     'essay-chat-to-workbench': {
       contentId: 'essay-chat-to-workbench',
+      collectionId: 'notes',
       roomId: 'notes',
-      interactionType: 'screen',
-      category: 'Essays · 深度文章',
-      noteGroup: 'essays',
-      action: '阅读文章',
+      interactionType: 'book',
+      readerLayout: 'd3',
+      category: 'Notes 01/06 · 深度文章',
+      action: '翻开阅读',
+    },
+    'essay-agent-trust': {
+      contentId: 'essay-agent-trust',
+      collectionId: 'notes',
+      roomId: 'notes',
+      interactionType: 'book',
+      readerLayout: 'd3',
+      category: 'Notes 02/06 · 深度文章',
+      action: '翻开阅读',
     },
     'note-readwise-breakdown': {
       contentId: 'note-readwise-breakdown',
+      collectionId: 'notes',
       roomId: 'notes',
-      interactionType: 'object',
-      category: 'Product Note · 拆解与测评',
-      noteGroup: 'product-notes',
-      action: '查看拆解测评',
+      interactionType: 'book',
+      readerLayout: 'd3',
+      category: 'Notes 03/06 · 产品拆解',
+      action: '翻开阅读',
+    },
+    'note-granola-review': {
+      contentId: 'note-granola-review',
+      collectionId: 'notes',
+      roomId: 'notes',
+      interactionType: 'book',
+      readerLayout: 'd3',
+      category: 'Notes 04/06 · 体验测评',
+      action: '翻开阅读',
+    },
+    'note-cursor-workflow': {
+      contentId: 'note-cursor-workflow',
+      collectionId: 'notes',
+      roomId: 'notes',
+      interactionType: 'book',
+      readerLayout: 'd3',
+      category: 'Notes 05/06 · 产品拆解',
+      action: '翻开阅读',
     },
     'research-vibe-coding': {
       contentId: 'research-vibe-coding',
+      collectionId: 'notes',
       roomId: 'notes',
-      interactionType: 'object',
-      category: 'Research · 研究记录',
-      noteGroup: 'research',
-      action: '阅读研究记录',
+      interactionType: 'book',
+      readerLayout: 'd3',
+      category: 'Notes 06/06 · 研究记录',
+      action: '翻开阅读',
     },
-    // 05 About（个人档案主画框 / 石膏雕塑 / 胡桃木长凳）
+
+    // 05 About（三段式品牌档案 + 时间线专业判断 + 古铜联系铭牌/信纸）
     'about-archive': {
       contentId: 'about-me',
+      collectionId: 'about',
       roomId: 'about',
-      interactionType: 'painting',
-      category: 'About · 个人档案',
-      focusDim: 1,
-      action: '查看个人档案',
-    },
-    'about-story': {
-      contentId: 'about-me',
-      roomId: 'about',
-      interactionType: 'object',
-      category: 'About · 个人介绍与成长',
+      interactionType: 'poster',
+      readerLayout: 'd3',
+      category: 'About · 个人品牌档案',
       focusDim: 0,
-      action: '查看个人叙事',
+      action: '查看完整个人档案',
     },
-    'about-craft': {
+    'about-timeline': {
       contentId: 'about-me',
+      collectionId: 'about',
       roomId: 'about',
-      interactionType: 'object',
-      category: 'About · 能力与管理实践',
-      focusDim: 2,
-      action: '查看能力与联系',
+      interactionType: 'poster',
+      readerLayout: 'd3',
+      category: 'About · 成长时间线与专业判断',
+      focusDim: 1,
+      action: '查看经历与专业判断',
     },
+    'about-contact': {
+      contentId: 'about-me',
+      collectionId: 'about',
+      roomId: 'about',
+      interactionType: 'plaque',
+      readerLayout: 'd1',
+      category: 'About · 联系信纸与古铜铭牌',
+      focusDim: 3,
+      action: '展开联系方式与外链',
+    },
+    'about-story': { contentId: 'about-me', collectionId: 'about', roomId: 'about', interactionType: 'poster', readerLayout: 'd3', category: 'About · 个人叙事', focusDim: 0, action: '查看个人叙事' },
+    'about-craft': { contentId: 'about-me', collectionId: 'about', roomId: 'about', interactionType: 'plaque', readerLayout: 'd1', category: 'About · 能力与联系', focusDim: 2, action: '查看能力与联系' },
   };
 
   const ROOM_MAP = Object.fromEntries(ROOMS.map(r => [r.id, r]));
   const CONTENT_MAP = Object.fromEntries(CONTENTS.map(c => [c.id, c]));
 
-  /* ==================== 单一数据源 Store API ==================== */
+  /* ==================== 单一数据源 Store API（支持 Canonical + Collection + Entry Context） ==================== */
   const STORE = {
     brand: BRAND,
     rooms: ROOMS,
+    collections: COLLECTIONS,
     waypoints: MAP_WAYPOINTS,
     contents: CONTENTS,
     details: DETAILS,
@@ -870,23 +1042,58 @@
     getRoom(roomId) { return ROOM_MAP[roomId] || null; },
     getContent(contentId) { return CONTENT_MAP[contentId] || null; },
     getDetail(contentId) { return DETAILS[contentId] || null; },
-    getFullEntry(contentId) {
+    getCollection(collectionId) { return COLLECTIONS[collectionId] || null; },
+    getCollectionContents(collectionId) {
+      const col = COLLECTIONS[collectionId];
+      if (!col) return [];
+      return col.itemIds.map(id => CONTENT_MAP[id]).filter(Boolean);
+    },
+    getDefaultCollectionForContent(contentId) {
+      const c = CONTENT_MAP[contentId];
+      if (!c) return 'courtyard';
+      // 产品实践主展场归属 Garden（9 项连续浏览），保留 Work 集合显式访问
+      if (c.roomId === 'work') return 'courtyard';
+      return COLLECTIONS[c.roomId] ? c.roomId : 'courtyard';
+    },
+    getPrevNextInCollection(collectionId, contentId) {
+      const list = this.getCollectionContents(collectionId);
+      const idx = list.findIndex(item => item.id === contentId);
+      if (idx < 0) return { index: -1, total: list.length, prev: null, next: null };
+      // 明确首尾停止，绝不默认循环！
+      return {
+        index: idx,
+        total: list.length,
+        prev: idx > 0 ? list[idx - 1] : null,
+        next: idx < list.length - 1 ? list[idx + 1] : null,
+      };
+    },
+    getFullEntry(contentId, collectionId = null) {
       const content = CONTENT_MAP[contentId];
       if (!content) return null;
-      return { content, detail: DETAILS[contentId] || {}, room: ROOM_MAP[content.roomId] || null };
+      const colId = (collectionId && COLLECTIONS[collectionId]) ? collectionId : this.getDefaultCollectionForContent(contentId);
+      return {
+        content,
+        detail: DETAILS[contentId] || {},
+        room: ROOM_MAP[content.roomId] || null,
+        collection: COLLECTIONS[colId] || null,
+      };
     },
     getRoomContents(roomId) {
+      if (COLLECTIONS[roomId]) return this.getCollectionContents(roomId);
       return CONTENTS.filter(c => c.roomId === roomId).sort((a, b) => a.order - b.order);
     },
     getRoomFeatured(roomId) {
-      return CONTENTS.filter(c => c.roomId === roomId && c.featured).sort((a, b) => a.order - b.order);
+      const list = this.getRoomContents(roomId);
+      const feat = list.filter(c => c.featured);
+      return feat.length ? feat : list.slice(0, 3);
     },
     getObjectBinding(objectId) {
       const bind = OBJECT_BINDINGS[objectId];
       if (!bind) return null;
       const content = CONTENT_MAP[bind.contentId] || null;
       const detail = DETAILS[bind.contentId] || null;
-      return { objectId, ...bind, content, detail };
+      const collection = COLLECTIONS[bind.collectionId || content?.roomId] || null;
+      return { objectId, ...bind, content, detail, collection };
     },
     getThoughtsBySubtype(subtype) {
       return CONTENTS.filter(c => c.type === 'thought' && (!subtype || c.subtype === subtype))

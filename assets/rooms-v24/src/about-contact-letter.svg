@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="820" viewBox="0 0 1100 820">
+  <rect width="1100" height="820" fill="#F8F6F1"/>
+  <rect x="34" y="34" width="1032" height="752" fill="none" stroke="#AC8B5C" stroke-width="2.5"/>
+  <text x="84" y="116" font-family="Instrument Sans" font-size="18" font-weight="600" letter-spacing="3.5" fill="#AC8B5C">CORRESPONDENCE · 联系信纸</text>
+  <text x="84" y="198" font-family="Instrument Serif" font-size="72" fill="#202321">Write to Rizet Ngan</text>
+  <line x1="84" y1="234" x2="1016" y2="234" stroke="#AC8B5C" stroke-width="2"/>
+
+  <text x="84" y="308" font-family="Microsoft YaHei" font-size="25" fill="#656159">欢迎就 AI 产品实践、工作流设计、独立工具共创或合作机会来信交流。</text>
+
+  <rect x="84" y="366" width="932" height="116" rx="10" fill="#F2F0EB" stroke="#AC8B5C" stroke-width="2"/>
+  <text x="122" y="410" font-family="Instrument Sans" font-size="15" letter-spacing="2.4" fill="#A04D3E">DIRECT EMAIL · 点击展品可一键复制</text>
+  <text x="122" y="458" font-family="Instrument Serif" font-size="44" fill="#202321">hello@rizetngan.com</text>
+
+  <rect x="84" y="514" width="448" height="118" rx="10" fill="#F2F0EB" stroke="#E4E0D7" stroke-width="2"/>
+  <text x="116" y="556" font-family="Instrument Sans" font-size="14" letter-spacing="2" fill="#8E715F">GITHUB PROFILE</text>
+  <text x="116" y="602" font-family="Instrument Sans" font-size="26" font-weight="600" fill="#202321">github.com/rizetngan</text>
+
+  <rect x="568" y="514" width="448" height="118" rx="10" fill="#F2F0EB" stroke="#E4E0D7" stroke-width="2"/>
+  <text x="600" y="556" font-family="Instrument Sans" font-size="14" letter-spacing="2" fill="#8E715F">PUBLIC REPOSITORIES</text>
+  <text x="600" y="602" font-family="Instrument Sans" font-size="24" font-weight="600" fill="#202321">Actape · Snug for Windows</text>
+
+  <text x="84" y="728" font-family="Instrument Serif" font-size="28" font-style="italic" fill="#8E715F">Rizet Ngan — AI Product Manager</text>
+</svg>

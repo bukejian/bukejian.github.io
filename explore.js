@@ -59,16 +59,21 @@
   WALL_COLLIDERS.push({ minX: 2.20, maxX: 4.80, minZ: -19.10, maxZ: -18.75, kind: 'wall' });
   WALL_COLLIDERS.push({ minX: 2.20, maxX: 4.80, minZ: -13.25, maxZ: -12.90, kind: 'wall' });
 
-  // 大型家具简化碰撞体（植物、陶罐、小装饰不做阻挡，彻底避免移动卡顿）
+  // 大型家具简化碰撞体（植物、陶罐、小装饰不做阻挡，彻底避免移动卡顿；同步 2.4 Garden 轻型展架与北展墙碰撞）
   const FURNITURE_COLLIDERS = [
     // Lab：中央胡桃木工作台 & 西北书柜
     { id: 'lab-desk', minX: -5.56, maxX: -4.20, minZ: -5.28, maxZ: -2.56, kind: 'furniture' },
     { id: 'lab-shelf', minX: -6.96, maxX: -6.12, minZ: -6.78, maxZ: -5.55, kind: 'furniture' },
-    // Work：中央石灰岩雕塑展台
+    // Work：中央石灰岩档案展台
     { id: 'work-plinth', minX: -6.48, maxX: -5.56, minZ: -10.65, maxZ: -9.35, kind: 'furniture' },
+    // Garden 2.4：北端暖石主展墙 & 水池西沿两座通透轻型展架 & 南端观景石凳（中间保留 >=1.35m 宽敞步行道！）
+    { id: 'garden-north-wall', minX: 2.44, maxX: 4.38, minZ: -19.12, maxZ: -18.80, kind: 'furniture' },
+    { id: 'garden-frame-north', minX: 3.96, maxX: 4.34, minZ: -17.85, maxZ: -16.45, kind: 'furniture' },
+    { id: 'garden-frame-south', minX: 3.96, maxX: 4.34, minZ: -15.32, maxZ: -13.68, kind: 'furniture' },
+    { id: 'garden-south-bench', minX: 2.66, maxX: 3.74, minZ: -13.42, maxZ: -12.96, kind: 'furniture' },
     // Notes：中央阅读圆桌
     { id: 'notes-table', minX: -5.45, maxX: -4.45, minZ: -22.98, maxZ: -21.02, kind: 'furniture' },
-    // About：深胡桃木长凳 & 石膏雕塑展台
+    // About：深胡桃木架构边柜 & 石膏雕塑展台
     { id: 'about-bench', minX: -6.66, maxX: -5.75, minZ: -29.45, maxZ: -27.45, kind: 'furniture' },
     { id: 'about-pedestal', minX: -6.66, maxX: -5.85, minZ: -27.25, maxZ: -26.35, kind: 'furniture' },
   ];
@@ -87,7 +92,7 @@
     corridor: { x: 0.0, dz: 0.0, yaw: 0.0, pitch: -0.02 },
     lab: { x: -3.15, dz: 0.22, yaw: Math.PI * 0.52, pitch: -0.04 },
     work: { x: -3.25, dz: 0.0, yaw: Math.PI * 0.50, pitch: 0.0 },
-    courtyard: { x: 3.15, dz: 0.65, yaw: -Math.PI * 0.42, pitch: -0.03 },
+    courtyard: { x: 2.88, dz: 1.50, yaw: -0.11, pitch: -0.02 },
     notes: { x: -3.20, dz: 0.35, yaw: Math.PI * 0.50, pitch: -0.02 },
     about: { x: -3.25, dz: 0.0, yaw: Math.PI * 0.50, pitch: 0.0 },
   };
@@ -163,15 +168,19 @@
         const locked = document.pointerLockElement === this.canvas;
         this.pointerLocked = locked;
         if (!locked) {
-          this.clearInput();
+          // 仅释放鼠标锁，若用户正在按住 WASD 行走绝不强清方向键导致断步
+          this.userExitedLock = this.hasStarted;
         } else {
           this.hasStarted = true;
+          this.pointerLockFailed = false;
+          this.userExitedLock = false;
         }
         this.onPointerLockChange(locked);
       };
       document.addEventListener('pointerlockchange', syncLock);
       document.addEventListener('pointerlockerror', () => {
         this.pointerLocked = false;
+        this.pointerLockFailed = true;
         this.onPointerLockChange(false);
       });
     }
@@ -179,6 +188,7 @@
     requestLock() {
       if (!this.active) return false;
       this.hasStarted = true;
+      this.userExitedLock = false;
       // 移动端触屏不强制 Pointer Lock，直接激活自由移动状态
       if (window.innerWidth < 780 || ('ontouchstart' in window && navigator.maxTouchPoints > 0 && window.innerWidth < 1024)) {
         this.onPointerLockChange(false);
@@ -187,9 +197,16 @@
       if (document.pointerLockElement === this.canvas) return true;
       try {
         const res = this.canvas.requestPointerLock?.();
-        if (res && typeof res.catch === 'function') res.catch(() => {});
+        if (res && typeof res.catch === 'function') {
+          res.catch(() => {
+            this.pointerLockFailed = true;
+            this.onPointerLockChange(false);
+          });
+        }
         return true;
       } catch {
+        this.pointerLockFailed = true;
+        this.onPointerLockChange(false);
         return false;
       }
     }
@@ -204,10 +221,14 @@
       this.pointerLocked = false;
     }
 
-    enterAt(posVec, lookVec, zoneHint = 'corridor') {
+    enterAt(posVec, lookVec, zoneHint = 'corridor', opts = {}) {
+      const keepKeys = opts.preserveKeys ? Array.from(opts.preserveKeys) : [];
       this.active = true;
-      this.hasStarted = false;
+      this.hasStarted = Boolean(opts.autoStarted);
+      this.pointerLockFailed = false;
+      this.userExitedLock = false;
       this.clearInput();
+      for (const k of keepKeys) this.keys.add(k);
 
       // 直接承接当前相机真实位置与观察方向，零视角跳变！
       const sx = posVec ? posVec.x : 0;

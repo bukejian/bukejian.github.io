@@ -30,20 +30,24 @@
 }
 
 :root {
-  --ivory: #eae6dc;
-  --paper: #f5f2ea;
-  --limestone: #dfd9cc;
-  --stone: #c9c2b7;
-  --ink: #292a25;
-  --ink-body: #393933;
-  --ink-muted: #77746b;
-  --walnut: #594536;
-  --terra: #a56f58;
-  --terra-soft: rgba(165, 111, 88, 0.14);
-  --olive: #778064;
-  --olive-soft: rgba(119, 128, 100, 0.14);
-  --border-warm: rgba(89, 69, 54, 0.22);
-  --border-subtle: rgba(89, 69, 54, 0.13);
+  /* 2.4 全局七色品牌令牌（European Illustrated Architectural Atelier） */
+  --ivory: #f2f0eb;
+  --paper: #f8f6f1;
+  --limestone: #e4e0d7;
+  --stone: #d3cdc1;
+  --ink: #202321;
+  --ink-body: #343734;
+  --ink-muted: #68645c;
+  --walnut: #8e715f;
+  --walnut-deep: #5e4738;
+  --terra: #a04d3e;
+  --terra-soft: rgba(160, 77, 62, 0.13);
+  --olive: #849176;
+  --olive-soft: rgba(132, 145, 118, 0.15);
+  --bronze: #ac8b5c;
+  --bronze-soft: rgba(172, 139, 92, 0.18);
+  --border-warm: rgba(142, 113, 95, 0.28);
+  --border-subtle: rgba(32, 35, 33, 0.12);
 
   --font-serif: "Instrument Serif", Georgia, "Songti SC", serif;
   --font-sans-en: "Instrument Sans", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -147,7 +151,8 @@ body[data-mode="overview"] .brand {
   text-shadow: none;
 }
 
-/* 房间模式：暖象牙轻衬，确保明暗墙面均高对比 */
+/* 房间、长廊与自由探索模式：暖象牙轻衬，确保明暗墙面与门板前均保持高对比 */
+body[data-mode="guided"] .brand,
 body[data-mode="room"] .brand,
 body[data-mode="explore"] .brand {
   color: var(--ink);
@@ -3454,5 +3459,283 @@ body.demo-open .island {
 
   .explore-gate-keys {
     display: none;
+  }
+}
+
+
+/* ==================== 2.4 统一阅读系统（D1 侧边 + D3 专注编辑 + D2 共享过渡 + 连续浏览） ==================== */
+.shared-element-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+}
+
+.shared-element-img {
+  position: fixed;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1.5px solid var(--bronze);
+  box-shadow: 0 22px 60px rgba(32, 35, 33, 0.28);
+  background: var(--paper);
+  will-change: transform, opacity;
+  transition: transform 0.36s var(--ease-spring), opacity 0.24s ease;
+}
+
+.reader-topbar-left,
+.reader-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.reader-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-warm);
+  background: rgba(248, 246, 241, 0.85);
+  color: var(--ink-body);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.reader-tool-btn:hover {
+  background: var(--limestone);
+  color: var(--ink);
+  border-color: var(--walnut);
+}
+
+.crumb-counter {
+  font-family: var(--font-sans-en);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--terra);
+  background: var(--terra-soft);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.reader-main-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+}
+
+.reader-layout.is-toc-collapsed {
+  grid-template-columns: 0px minmax(0, 1fr);
+}
+
+.reader-layout.is-toc-collapsed .reader-sidebar {
+  padding: 0;
+  border-right: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.reader-article {
+  flex: 1;
+  min-height: 0;
+  transition: opacity 0.22s ease, transform 0.24s var(--ease-spring);
+}
+
+.reader-article.is-switching {
+  opacity: 0.2;
+  transform: translateY(6px);
+}
+
+.reader-pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 14px 36px 18px;
+  border-top: 1px solid var(--border-subtle);
+  background: rgba(242, 240, 235, 0.85);
+  flex-shrink: 0;
+}
+
+.reader-pager-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-warm);
+  background: var(--paper);
+  text-align: left;
+  min-width: 0;
+  transition: transform 0.18s var(--ease-spring), border-color 0.18s ease, background 0.18s ease;
+}
+
+.reader-pager-btn.is-next {
+  text-align: right;
+  align-items: flex-end;
+}
+
+.reader-pager-btn:not(:disabled):hover {
+  border-color: var(--terra);
+  background: #fcfaf6;
+  transform: translateY(-1px);
+}
+
+.reader-pager-btn:disabled {
+  opacity: 0.44;
+  border-style: dashed;
+  cursor: default;
+}
+
+.pager-dir {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--terra);
+}
+
+.pager-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* D1 空间侧边阅读布局：右侧半宽浮层，左侧保留 3D 建筑与选中展品！ */
+.reader-overlay[data-layout="d1"] {
+  justify-content: flex-end;
+  padding: 20px 20px 20px 0;
+}
+
+.reader-overlay[data-layout="d1"] .reader-backdrop {
+  background: linear-gradient(90deg, rgba(32, 35, 33, 0.08) 0%, rgba(32, 35, 33, 0.28) 60%, rgba(32, 35, 33, 0.44) 100%);
+  backdrop-filter: blur(2px);
+}
+
+.reader-overlay[data-layout="d1"] .reader-shell {
+  width: min(560px, 92vw);
+  height: min(90vh, 860px);
+}
+
+.reader-overlay[data-layout="d1"] .reader-layout {
+  grid-template-columns: 0px minmax(0, 1fr);
+}
+
+.reader-overlay[data-layout="d1"] .reader-layout:not(.is-toc-collapsed) {
+  grid-template-columns: 200px minmax(0, 1fr);
+}
+
+.reader-overlay[data-layout="d1"] .reader-article {
+  padding: 24px 26px 32px;
+}
+
+.reader-overlay[data-layout="d1"] .article-d2-hero {
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.reader-overlay[data-layout="d1"] .article-d2-cover-wrap {
+  max-width: 176px;
+}
+
+.reader-overlay[data-layout="d1"] .reader-pager {
+  padding: 12px 20px 14px;
+}
+
+/* D2 出版物封面头图区 */
+.article-d2-hero {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+  padding-bottom: 20px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.article-d2-cover-wrap {
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1.5px solid var(--bronze-soft);
+  background: var(--limestone);
+  box-shadow: 0 10px 24px rgba(32, 35, 33, 0.12);
+}
+
+.article-d2-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.article-d2-cover.is-landscape {
+  aspect-ratio: 16 / 11;
+}
+
+.copy-email-btn.is-copied {
+  background: var(--olive);
+  color: var(--paper);
+  border-color: var(--olive);
+}
+
+/* Explore 轻量提示条在 2.4 降噪，不抢视线 */
+.explore-gate {
+  bottom: 84px;
+  padding: 9px 14px;
+}
+
+@media (max-width: 780px) {
+  .reader-overlay[data-layout="d1"] {
+    padding: 0;
+  }
+  .reader-overlay[data-layout="d1"] .reader-shell,
+  .reader-overlay[data-layout="d3"] .reader-shell {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+  }
+  .reader-topbar {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+  #readerLayoutToggle {
+    display: none;
+  }
+  .reader-pager {
+    padding: 10px 14px 14px;
+    gap: 8px;
+  }
+  .article-d2-hero {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .article-d2-cover-wrap {
+    max-width: 220px;
+  }
+  .reader-layout:not(.is-toc-collapsed) {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .reader-layout:not(.is-toc-collapsed) .reader-sidebar {
+    max-height: 168px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shared-element-img,
+  .reader-article,
+  .reader-shell {
+    transition: none !important;
+    animation: none !important;
   }
 }

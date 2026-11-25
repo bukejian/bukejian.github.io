@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1360" viewBox="0 0 1080 1360">
+  <rect width="1080" height="1360" fill="#F8F6F1"/>
+  <rect x="38" y="38" width="1004" height="1284" fill="none" stroke="#E4E0D7" stroke-width="2"/>
+  <text x="86" y="106" font-family="Instrument Sans" font-size="16" letter-spacing="3" fill="#A04D3E">CRAFT &amp; JUDGMENT · 核心能力</text>
+  <text x="86" y="176" font-family="Microsoft YaHei" font-size="44" font-weight="700" fill="#202321">四维专业判断与工作方式</text>
+  <line x1="86" y1="210" x2="994" y2="210" stroke="#AC8B5C" stroke-width="2"/>
+  
+        <rect x="86" y="260" width="908" height="202" rx="10" fill="#F2F0EB" stroke="#E4E0D7" stroke-width="2"/>
+        <text x="122" y="338" font-family="Instrument Serif" font-size="56" fill="#AC8B5C">01</text>
+        <text x="198" y="312" font-family="Microsoft YaHei" font-size="28" font-weight="700" fill="#202321">产品判断与场景拆解</text>
+        <text x="198" y="352" font-family="Microsoft YaHei" font-size="21" fill="#656159">从综合交付成本与真实痛点识别值得做的 AI 机会，果</text>
+<text x="198" y="386" font-family="Microsoft YaHei" font-size="21" fill="#656159">断做减法。</text>
+        
+        <rect x="86" y="498" width="908" height="202" rx="10" fill="#F2F0EB" stroke="#E4E0D7" stroke-width="2"/>
+        <text x="122" y="576" font-family="Instrument Serif" font-size="56" fill="#AC8B5C">02</text>
+        <text x="198" y="550" font-family="Microsoft YaHei" font-size="28" font-weight="700" fill="#202321">技术路线与交互设计</text>
+        <text x="198" y="590" font-family="Microsoft YaHei" font-size="21" fill="#656159">平衡确定性工程与生成式模型分工，设计对象优先的工作</text>
+<text x="198" y="624" font-family="Microsoft YaHei" font-size="21" fill="#656159">台体验。</text>
+        
+        <rect x="86" y="736" width="908" height="202" rx="10" fill="#F2F0EB" stroke="#E4E0D7" stroke-width="2"/>
+        <text x="122" y="814" font-family="Instrument Serif" font-size="56" fill="#AC8B5C">03</text>
+        <text x="198" y="788" font-family="Microsoft YaHei" font-size="28" font-weight="700" fill="#202321">动手原型验证</text>
+        <text x="198" y="828" font-family="Microsoft YaHei" font-size="21" fill="#656159">结合 Vibe Coding 亲手用可运行原型验证交互节奏与</text>
+<text x="198" y="862" font-family="Microsoft YaHei" font-size="21" fill="#656159">核心假设。</text>
+        
+        <rect x="86" y="974" width="908" height="202" rx="10" fill="#F2F0EB" stroke="#E4E0D7" stroke-width="2"/>
+        <text x="122" y="1052" font-family="Instrument Serif" font-size="56" fill="#AC8B5C">04</text>
+        <text x="198" y="1026" font-family="Microsoft YaHei" font-size="28" font-weight="700" fill="#202321">跨团队协作与交付管理</text>
+        <text x="198" y="1066" font-family="Microsoft YaHei" font-size="21" fill="#656159">拉齐业务、设计、研发四方边界，建立里程碑门禁与风控</text>
+<text x="198" y="1100" font-family="Microsoft YaHei" font-size="21" fill="#656159">清单。</text>
+        
+  <text x="86" y="1282" font-family="Instrument Serif" font-size="26" font-style="italic" fill="#8E715F">Restraint, Clarity, and Verifiable Execution.</text>
+</svg>

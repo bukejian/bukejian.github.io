@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1240" viewBox="0 0 900 1240">
+  <rect width="900" height="1240" fill="#F8F6F1"/>
+  <!-- 书脊阴影线 -->
+  <rect x="0" y="0" width="22" height="1240" fill="rgba(0,0,0,0.12)"/>
+  <line x1="24" y1="0" x2="24" y2="1240" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
+  <!-- 出版物精致框线 -->
+  <rect x="48" y="44" width="808" height="1152" fill="none" stroke="#A04D3E" stroke-opacity="0.45" stroke-width="2"/>
+
+  <!-- 刊头 -->
+  <text x="76" y="108" font-family="Instrument Sans" font-size="18" font-weight="600" letter-spacing="3.5" fill="#A04D3E">ISSUE 01 / ESSAY</text>
+  <text x="824" y="108" text-anchor="end" font-family="Instrument Sans" font-size="16" letter-spacing="2" fill="#656159">2026-11</text>
+  <line x1="76" y1="132" x2="824" y2="132" stroke="#A04D3E" stroke-opacity="0.6" stroke-width="1.8"/>
+  <text x="76" y="182" font-family="Instrument Serif" font-size="30" font-style="italic" fill="#656159">AI Interface Paradigm</text>
+
+  <!-- 主标题与导语 -->
+  <text x="76" y="290" font-family="Microsoft YaHei, Instrument Sans" font-size="54" font-weight="700" fill="#202321">从“对话框”</text>
+<text x="76" y="361" font-family="Microsoft YaHei, Instrument Sans" font-size="54" font-weight="700" fill="#202321">到“工作台”</text>
+  <text x="76" y="458" font-family="Microsoft YaHei" font-size="22" fill="#656159">AI 产品为什么正在离开单一聊天窗口，回</text>
+<text x="76" y="494" font-family="Microsoft YaHei" font-size="22" fill="#656159">到对象本身与局部协作。</text>
+
+  <!-- 下半部专属抽象出版物几何构成（绝不廉价） -->
+  <g transform="translate(76, 650)">
+    <rect x="0" y="0" width="748" height="430" fill="none" stroke="#A04D3E" stroke-opacity="0.32" stroke-width="1.5"/>
+    <rect x="64" y="64" width="220" height="300" rx="10" fill="#F2F0EB" stroke="#656159" stroke-width="2" stroke-dasharray="8 6"/>
+                <rect x="96" y="110" width="156" height="28" rx="14" fill="#E4E0D7"/>
+                <rect x="96" y="160" width="124" height="28" rx="14" fill="#E4E0D7"/>
+                <path d="M 314 214 L 386 214" stroke="#A04D3E" stroke-width="3.5"/>
+                <polygon points="386,204 406,214 386,224" fill="#A04D3E"/>
+                <rect x="434" y="54" width="250" height="320" rx="10" fill="#F2F0EB" stroke="#202321" stroke-width="2.5"/>
+                <rect x="458" y="82" width="202" height="118" rx="6" fill="#A04D3E" fill-opacity="0.16" stroke="#A04D3E" stroke-width="2"/>
+                <rect x="458" y="220" width="92" height="126" rx="6" fill="#849176" fill-opacity="0.28"/>
+                <rect x="568" y="220" width="92" height="126" rx="6" fill="#AC8B5C" fill-opacity="0.32"/>
+  </g>
+
+  <!-- 刊尾 -->
+  <line x1="76" y1="1126" x2="824" y2="1126" stroke="#A04D3E" stroke-opacity="0.45" stroke-width="1.5"/>
+  <text x="76" y="1166" font-family="Instrument Serif" font-size="28" fill="#202321">Rizet Ngan · Notes</text>
+  <text x="824" y="1164" text-anchor="end" font-family="Instrument Sans" font-size="14" letter-spacing="2.4" fill="#656159">INDEPENDENT ISSUE</text>
+</svg>

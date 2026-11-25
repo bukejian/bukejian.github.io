@@ -666,28 +666,28 @@ def build_corridor():
     sc = reset_scene()
 
     # === 1. 完整 PBR 绘画感地中海材质库 ===
-    plaster_warm = make_pbr_mat("LimestonePlaster", "EFE4D1", rough=0.93, pbr_folder="Plaster001", scale=(0.58, 0.58, 0.58), bump_strength=0.44, tex_mix=0.58, noise_var=0.14)
-    plaster_arch = make_pbr_mat("ArchLimestone", "E9DCC5", rough=0.92, pbr_folder="Plaster001", scale=(0.64, 0.64, 0.64), bump_strength=0.48, tex_mix=0.62, noise_var=0.15)
-    stone_cap = make_pbr_mat("CarvedStone", "DECFAF", rough=0.88, custom_tex=TEX / "travertine-warm.jpg", scale=(0.6, 0.6, 0.6), tex_mix=0.60, noise_var=0.09)
-    walnut_deep = make_pbr_mat("DeepWalnut", "4D301D", rough=0.46, pbr_folder="Wood094", scale=(0.8, 0.4, 0.8), bump_strength=0.24, tex_mix=0.68, noise_var=0.10)
-    walnut_warm = make_pbr_mat("WarmWalnut", "6B4429", rough=0.52, pbr_folder="Wood094", scale=(0.9, 0.9, 0.9), bump_strength=0.22, tex_mix=0.62, noise_var=0.08)
-    brass = make_pbr_mat("AntiqueBrass", "B79156", rough=0.34, metal=0.86, noise_var=0.04)
-    glow_warm = make_emissive_mat("WarmLampGlow", "FFF0CE", strength=7.5)
-    terracotta = make_pbr_mat("TerracottaClay", "B0603E", rough=0.84, pbr_folder="Plaster001", scale=(1.1, 1.1, 1.1), bump_strength=0.28, tex_mix=0.45, noise_var=0.12)
-    terra_wall = make_pbr_mat("TerracottaWall", "BC6946", rough=0.90, pbr_folder="Plaster001", scale=(0.45, 0.45, 0.45), bump_strength=0.28, tex_mix=0.48, noise_var=0.10)
-    pot_sage = make_pbr_mat("SageCeramicPot", "7B876C", rough=0.72, pbr_folder="Plaster001", scale=(1.2, 1.2, 1.2), bump_strength=0.18, tex_mix=0.42, noise_var=0.10)
-    bark_mat = make_pbr_mat("OliveBark", "61503D", rough=0.92, custom_tex=TEX / "bark-paint.jpg", scale=(1.3, 1.3, 0.8), tex_mix=0.78, noise_var=0.12)
-    linen_cloth = make_pbr_mat("LinenDrape", "DDD0B9", rough=0.94, pbr_folder="Plaster001", scale=(2.5, 2.5, 2.5), bump_strength=0.12, tex_mix=0.35, noise_var=0.06)
-    garden_grass = make_pbr_mat("MediterraneanMeadow", "768456", rough=0.96, pbr_folder="Plaster001", scale=(0.35, 0.35, 0.35), bump_strength=0.24, tex_mix=0.50, noise_var=0.14)
-    pool_bed = make_pbr_mat("PoolBedStone", "516866", rough=0.85, pbr_folder="Plaster001", scale=(0.6, 0.6, 0.6), bump_strength=0.15, tex_mix=0.40, noise_var=0.09)
-    rock_mat = make_pbr_mat("GardenRock", "DFD2BB", rough=0.92, pbr_folder="Plaster001", scale=(0.75, 0.75, 0.75), bump_strength=0.36, tex_mix=0.55, noise_var=0.11)
-    mortar_mat = make_pbr_mat("StoneMortar", "AFA089", rough=0.94, noise_var=0.06)
+    plaster_warm = make_pbr_mat("LimestonePlaster", "ECE7DE", rough=0.92, pbr_folder="Plaster001", scale=(0.58, 0.58, 0.58), bump_strength=0.38, tex_mix=0.52, noise_var=0.11)
+    plaster_arch = make_pbr_mat("ArchLimestone", "E6E0D5", rough=0.91, pbr_folder="Plaster001", scale=(0.64, 0.64, 0.64), bump_strength=0.40, tex_mix=0.55, noise_var=0.12)
+    stone_cap = make_pbr_mat("CarvedStone", "DED7C9", rough=0.86, custom_tex=TEX / "travertine-warm.jpg", scale=(0.6, 0.6, 0.6), tex_mix=0.52, noise_var=0.08)
+    walnut_deep = make_pbr_mat("DeepWalnut", "5E4434", rough=0.48, pbr_folder="Wood094", scale=(0.8, 0.4, 0.8), bump_strength=0.22, tex_mix=0.64, noise_var=0.09)
+    walnut_warm = make_pbr_mat("WarmWalnut", "7B5C49", rough=0.52, pbr_folder="Wood094", scale=(0.9, 0.9, 0.9), bump_strength=0.20, tex_mix=0.60, noise_var=0.08)
+    brass = make_pbr_mat("AntiqueBrass", "AC8B5C", rough=0.34, metal=0.82, noise_var=0.04)
+    glow_warm = make_emissive_mat("WarmLampGlow", "FAE8BE", strength=4.2)
+    terracotta = make_pbr_mat("TerracottaClay", "A04D3E", rough=0.84, pbr_folder="Plaster001", scale=(1.1, 1.1, 1.1), bump_strength=0.26, tex_mix=0.42, noise_var=0.10)
+    terra_wall = make_pbr_mat("TerracottaWall", "A95645", rough=0.90, pbr_folder="Plaster001", scale=(0.45, 0.45, 0.45), bump_strength=0.26, tex_mix=0.45, noise_var=0.09)
+    pot_sage = make_pbr_mat("SageCeramicPot", "849176", rough=0.72, pbr_folder="Plaster001", scale=(1.2, 1.2, 1.2), bump_strength=0.18, tex_mix=0.40, noise_var=0.09)
+    bark_mat = make_pbr_mat("OliveBark", "655442", rough=0.92, custom_tex=TEX / "bark-paint.jpg", scale=(1.3, 1.3, 0.8), tex_mix=0.74, noise_var=0.11)
+    linen_cloth = make_pbr_mat("LinenDrape", "EAE4D8", rough=0.94, pbr_folder="Plaster001", scale=(2.5, 2.5, 2.5), bump_strength=0.10, tex_mix=0.32, noise_var=0.05)
+    garden_grass = make_pbr_mat("MediterraneanMeadow", "7B8968", rough=0.95, pbr_folder="Plaster001", scale=(0.35, 0.35, 0.35), bump_strength=0.22, tex_mix=0.46, noise_var=0.12)
+    pool_bed = make_pbr_mat("PoolBedStone", "516C72", rough=0.85, pbr_folder="Plaster001", scale=(0.6, 0.6, 0.6), bump_strength=0.15, tex_mix=0.40, noise_var=0.09)
+    rock_mat = make_pbr_mat("GardenRock", "E2DBD0", rough=0.92, pbr_folder="Plaster001", scale=(0.75, 0.75, 0.75), bump_strength=0.34, tex_mix=0.50, noise_var=0.10)
+    mortar_mat = make_pbr_mat("StoneMortar", "C9C1B3", rough=0.94, noise_var=0.05)
 
-    # 6 种温暖洞石/石灰岩石板色差（错落铺设呈现意大利古典石板质感）
+    # 6 种温润暖色建筑石 (#E4E0D7 基调) 大石板色差，柔和微缝、杜绝发黄与黑缝
     flagstone_mats = [
-        make_pbr_mat(f"Travertine_{i}", hx, rough=0.56 + (i % 3) * 0.06, custom_tex=TEX / "travertine-warm.jpg",
-                     scale=(0.85, 0.85, 0.85), tex_mix=0.58, noise_var=0.09)
-        for i, hx in enumerate(["DFCFAF", "D5C2A1", "E5D7BC", "CCB897", "DAC8A8", "E0D1B4"])
+        make_pbr_mat(f"Travertine_{i}", hx, rough=0.62 + (i % 3) * 0.05, custom_tex=TEX / "travertine-warm.jpg",
+                     scale=(0.85, 0.85, 0.85), tex_mix=0.46, noise_var=0.07)
+        for i, hx in enumerate(["E6E1D7", "DFD9CD", "EAE5DC", "D9D2C5", "E3DED4", "E8E3DA"])
     ]
     book_mats = [
         make_pbr_mat("BookCream", "E8DEC8", rough=0.88),
@@ -861,25 +861,26 @@ def build_corridor():
     water.data.materials.append(pool_bed)
     water_objs.append(water)
 
-    # 5 棵形态各异、苍劲扭曲的老橄榄树（紧邻拱廊外侧，树冠丰满舒展在太阳光线路径上，把细腻斑驳树影洒满整条长廊！）
+    # 5 棵形态各异、苍劲扭曲的老橄榄树（2.4 校准：移开堵死 Garden 中央通道的 303 号树至北展墙外侧 y=20.15，树冠依然投射斑驳斜阳树影且零遮挡！）
     olive_trees_spec = [
-        ((3.65, 4.6, -0.08), 1.24, -0.82, -0.18, 301),
-        ((3.85, 10.6, -0.08), 1.28, -0.86, 0.28, 302),
-        ((4.15, 16.4, -0.08), 1.20, -0.76, -0.24, 303),
-        ((3.75, 22.6, -0.08), 1.26, -0.84, 0.22, 304),
-        ((3.80, 28.4, -0.08), 1.22, -0.80, -0.16, 305),
+        ((3.65, 4.6, -0.08), 1.18, -0.78, -0.18, 301),
+        ((3.82, 10.6, -0.08), 1.16, -0.78, 0.22, 302),
+        ((4.42, 20.15, -0.08), 1.16, -0.72, -0.42, 303),
+        ((3.75, 24.4, -0.08), 1.18, -0.78, 0.22, 304),
+        ((3.80, 28.8, -0.08), 1.16, -0.76, -0.16, 305),
     ]
     for loc, sc_t, lx, ly, sd in olive_trees_spec:
         add_olive_tree(loc, sc_t, lx, ly, sd, bark_mat, [olive_mat_a, olive_mat_b], props_objs, foliage_objs)
 
-    # 在东侧拱廊外沿上方补充柔和伸出的橄榄枝梢（精准位于阳光入射路径上，烘出如效果图 3 & 4 般绵密细腻的地面与石柱树影！）
+    # 在东侧拱廊外沿上方补充柔和伸出的橄榄枝梢（Garden 段适度抬高至 z>=2.85m，保树影不挡视线！）
     for s_idx in range(15):
         sy = 2.0 + s_idx * 1.95
+        in_garden_span = 12.8 <= sy <= 19.2
         add_foliage_card(
             f"CanopyOverhang_{s_idx}",
-            (3.15 + (s_idx % 3) * 0.32, sy, 2.35 + (s_idx % 2) * 0.55),
-            1.85,
-            1.65,
+            (3.15 + (s_idx % 3) * 0.30, sy, (2.92 if in_garden_span else 2.45) + (s_idx % 2) * 0.45),
+            1.75,
+            1.55,
             Euler((0.35 + (s_idx % 3) * 0.14, -0.28, s_idx * 1.1), "XYZ"),
             olive_mat_a if s_idx % 2 == 0 else olive_mat_b,
             bend=0.18,
@@ -890,10 +891,10 @@ def build_corridor():
     add_sculptural_rock("GardenBoulder_1", (8.6, 10.6, 0.52), (1.35, 1.15, 0.92), 401, rock_mat, props_objs)
     add_sculptural_rock("GardenBoulder_2", (5.2, 23.8, 0.36), (0.95, 0.85, 0.65), 402, rock_mat, props_objs)
 
-    # 成丛盛开的紫色地中海薰衣草（沿矮石墙外侧、水池畔自然丛生）
+    # 成丛盛开的紫色地中海薰衣草（沿矮石墙外侧、水池畔自然丛生；2.4 校准：避开 Garden 北展墙前步区）
     lav_spots = [
         (3.15, 3.6), (3.35, 4.4), (3.10, 6.2), (3.45, 8.2),
-        (3.25, 10.8), (3.60, 12.4), (3.40, 18.8), (3.15, 20.6),
+        (3.25, 10.8), (3.60, 12.4), (3.35, 20.4), (3.15, 21.8),
         (3.35, 24.2), (3.20, 26.8), (3.55, 28.5), (5.8, 7.6), (6.4, 23.2),
     ]
     for idx_l, (lx, ly) in enumerate(lav_spots):
@@ -916,13 +917,17 @@ def build_corridor():
     ]):
         add_cypress((cx, cy, -0.10), ch, 0.56, 600 + idx_c, bark_mat, cypress_mat, props_objs, foliage_objs)
 
-    # 远处错落的地中海暖白极简建筑剪影与赤陶红矮墙（呼应效果图 3 远景建筑！）
-    add_box("DistantTerraWall", (11.6, 16.0, 0.62), (0.36, 26.0, 1.45), terra_wall, 0.02, col=props_objs)
-    # 远方白色极简拱门亭台
-    extrude_arch_wall("DistantVillaArch", 13.6, 16.5, 5.8, 3.6, 0.55, 1.35, 1.55, plaster_warm, 0.02, col=props_objs)
-    add_box("DistantVillaBlockA", (14.4, 11.2, 2.3), (2.8, 4.6, 4.8), plaster_warm, 0.03, col=props_objs)
-    add_box("DistantVillaBlockB", (14.8, 22.8, 2.0), (2.6, 5.2, 4.2), plaster_arch, 0.03, col=props_objs)
-    add_box("DistantVillaBlockC", (13.8, 5.0, 1.7), (2.4, 3.8, 3.6), plaster_warm, 0.03, col=props_objs)
+    # 2.4 H01/H03 远景配景彻底精修：替换原三个粗糙白盒为精致欧漫地中海赤陶矮墙 + 暖石圆拱花园围廊 + 石材压顶与胡桃木檐！
+    add_box("DistantTerraWall", (11.55, 16.0, 0.72), (0.34, 27.6, 1.56), terra_wall, 0.018, col=props_objs)
+    add_box("DistantTerraCap", (11.55, 16.0, 1.52), (0.42, 27.8, 0.08), stone_cap, 0.012, col=props_objs)
+    # 沿远景东侧构建三段比例优雅、带圆拱开口与暖石压顶的地中海建筑花园亭廊（彻底消除素白大方块，克制呼应陶土矮墙！）
+    for idx_v, (vy, vh, vr) in enumerate([(8.2, 2.85, 1.08), (16.2, 3.15, 1.28), (24.0, 2.80, 1.05)]):
+        extrude_arch_wall(f"DistantPavilionArch_{idx_v}", 13.45, vy, 5.2, vh, 0.48, vr, vh * 0.44, plaster_warm, 0.018, col=props_objs)
+        add_box(f"DistantPavilionCornice_{idx_v}", (13.45, vy, vh + 0.06), (0.64, 5.42, 0.11), stone_cap, 0.014, col=props_objs)
+        add_box(f"DistantPavilionRoof_{idx_v}", (13.45, vy, vh + 0.15), (0.56, 5.34, 0.07), plaster_warm, 0.010, col=props_objs)
+        # 拱廊后方精致胡桃木凉架梁增加剪影层次
+        for b_i in range(4):
+            add_box(f"DistantPergolaBeam_{idx_v}_{b_i}", (14.25, vy - 1.8 + b_i * 1.2, vh - 0.16), (1.35, 0.14, 0.16), walnut_deep, 0.008, col=props_objs)
 
     # === 8. 黄金时刻地中海光照系统（温暖低角度斜阳 + 清透偏冷天光） ===
     # 主太阳光：从东侧庭院 (+X) 偏前斜射入长廊，仰角 26°，方位斜 28°，透过老橄榄树投射绝美斑驳树影！

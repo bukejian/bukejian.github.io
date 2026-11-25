@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900">
+  <rect width="1400" height="900" fill="#F2F0EB"/>
+  <!-- 顶栏 -->
+  <rect x="0" y="0" width="1400" height="68" fill="#F8F6F1"/>
+  <line x1="0" y1="68" x2="1400" y2="68" stroke="#E4E0D7" stroke-width="2"/>
+  <circle cx="38" cy="34" r="7" fill="#A04D3E"/>
+  <circle cx="62" cy="34" r="7" fill="#AC8B5C"/>
+  <circle cx="86" cy="34" r="7" fill="#849176"/>
+  <text x="128" y="40" font-family="Instrument Sans, Microsoft YaHei" font-size="18" font-weight="600" fill="#202321">LAB 01 · 锚点式引导阅读原型 — Guided Reading Workbench</text>
+  <rect x="1164" y="18" width="196" height="32" rx="16" fill="#202321"/>
+  <text x="1262" y="39" text-anchor="middle" font-family="Instrument Sans, Microsoft YaHei" font-size="14" fill="#F8F6F1">在线 Demo · 交互实验</text>
+
+  <!-- 左栏：原文阅读区 -->
+  <rect x="44" y="102" width="760" height="754" rx="14" fill="#F8F6F1" stroke="#E4E0D7" stroke-width="2"/>
+  <text x="84" y="154" font-family="Instrument Sans" font-size="13" letter-spacing="2.4" fill="#AC8B5C">SOURCE EXCERPT · 原文精读区</text>
+  <text x="84" y="206" font-family="Instrument Sans, Microsoft YaHei" font-size="28" font-weight="700" fill="#202321">从“一键总结”回到“带着问题精读”</text>
+  <line x1="84" y1="228" x2="764" y2="228" stroke="#E4E0D7" stroke-width="1.5"/>
+
+  <text x="84" y="276" font-family="Microsoft YaHei" font-size="20" fill="#656159">许多 AI 阅读工具默认把整篇长文压缩成五条干瘪要点，看似节省了</text>
+  <text x="84" y="314" font-family="Microsoft YaHei" font-size="20" fill="#656159">十分钟，实则剥夺了读者在论证转折处停下来建立判断的机会。</text>
+
+  <!-- 选中高亮锚点句 -->
+  <rect x="76" y="346" width="696" height="96" rx="8" fill="#EFE7D8" stroke="#AC8B5C" stroke-width="2"/>
+  <rect x="76" y="346" width="6" height="96" rx="3" fill="#A04D3E"/>
+  <text x="102" y="386" font-family="Microsoft YaHei" font-size="21" font-weight="700" fill="#202321">“真正有效的 AI 阅读辅助，不替你读完文章，而是在你选中</text>
+  <text x="102" y="422" font-family="Microsoft YaHei" font-size="21" font-weight="700" fill="#202321">关键句子时，递上一把追问前提与检验反例的轻脚手架。”</text>
+
+  <text x="84" y="492" font-family="Microsoft YaHei" font-size="20" fill="#656159">当人保持对原文节奏与锚点句的主导权，AI 的推理才不会以瀑布流</text>
+  <text x="84" y="530" font-family="Microsoft YaHei" font-size="20" fill="#656159">文本淹没独立思考，而成为可随时召回的思维对照镜。</text>
+
+  <!-- 底部锚点进度 -->
+  <rect x="84" y="610" width="680" height="196" rx="10" fill="#F2F0EB" stroke="#E4E0D7" stroke-width="1.5"/>
+  <text x="112" y="650" font-family="Instrument Sans, Microsoft YaHei" font-size="14" font-weight="600" fill="#8E715F">已建立精读锚点（3 / 5）</text>
+  <rect x="112" y="676" width="200" height="96" rx="8" fill="#F8F6F1" stroke="#E4E0D7"/>
+  <text x="128" y="706" font-family="Instrument Sans" font-size="12" fill="#A04D3E">ANCHOR 01</text>
+  <text x="128" y="734" font-family="Microsoft YaHei" font-size="15" font-weight="600" fill="#202321">核心前提检验</text>
+  <text x="128" y="758" font-family="Microsoft YaHei" font-size="13" fill="#656159">为何摘要会削弱判断</text>
+
+  <rect x="328" y="676" width="200" height="96" rx="8" fill="#F8F6F1" stroke="#AC8B5C" stroke-width="2"/>
+  <text x="344" y="706" font-family="Instrument Sans" font-size="12" fill="#AC8B5C">ANCHOR 02 · 当前</text>
+  <text x="344" y="734" font-family="Microsoft YaHei" font-size="15" font-weight="600" fill="#202321">轻脚手架边界</text>
+  <text x="344" y="758" font-family="Microsoft YaHei" font-size="13" fill="#656159">三类追问何时触发</text>
+
+  <rect x="544" y="676" width="196" height="96" rx="8" fill="#F8F6F1" stroke="#E4E0D7"/>
+  <text x="560" y="706" font-family="Instrument Sans" font-size="12" fill="#849176">ANCHOR 03</text>
+  <text x="560" y="734" font-family="Microsoft YaHei" font-size="15" font-weight="600" fill="#202321">反例情景对照</text>
+  <text x="560" y="758" font-family="Microsoft YaHei" font-size="13" fill="#656159">速读任务如何区分</text>
+
+  <!-- 右栏：三种轻脚手架 -->
+  <rect x="836" y="102" width="520" height="754" rx="14" fill="#F8F6F1" stroke="#E4E0D7" stroke-width="2"/>
+  <text x="872" y="152" font-family="Instrument Sans" font-size="13" letter-spacing="2.2" fill="#A04D3E">SCAFFOLDING MODES · 三种轻脚手架</text>
+
+  <!-- 卡片 1 -->
+  <rect x="872" y="182" width="448" height="186" rx="10" fill="#F2F0EB" stroke="#AC8B5C" stroke-width="2"/>
+  <rect x="896" y="204" width="112" height="28" rx="14" fill="#202321"/>
+  <text x="952" y="223" text-anchor="middle" font-family="Microsoft YaHei" font-size="13" fill="#F8F6F1">01 追问前提</text>
+  <text x="896" y="268" font-family="Microsoft YaHei" font-size="18" font-weight="700" fill="#202321">该论断成立的隐含条件是什么？</text>
+  <text x="896" y="304" font-family="Microsoft YaHei" font-size="15" fill="#656159">仅适用于“思考型精读”；若用户目标仅为筛选</text>
+  <text x="896" y="330" font-family="Microsoft YaHei" font-size="15" fill="#656159">情报，结构化要点反而更符合效率预期。</text>
+
+  <!-- 卡片 2 -->
+  <rect x="872" y="394" width="448" height="186" rx="10" fill="#F8F6F1" stroke="#E4E0D7" stroke-width="2"/>
+  <rect x="896" y="416" width="112" height="28" rx="14" fill="#849176"/>
+  <text x="952" y="435" text-anchor="middle" font-family="Microsoft YaHei" font-size="13" fill="#F8F6F1">02 联系反例</text>
+  <text x="896" y="480" font-family="Microsoft YaHei" font-size="18" font-weight="700" fill="#202321">什么时候用户确实需要全文总结？</text>
+  <text x="896" y="516" font-family="Microsoft YaHei" font-size="15" fill="#656159">跨语种长研报初筛与会议纪要回顾场景，可由</text>
+  <text x="896" y="542" font-family="Microsoft YaHei" font-size="15" fill="#656159">读者显式切换摘要层，而非默认覆盖原文。</text>
+
+  <!-- 卡片 3 -->
+  <rect x="872" y="606" width="448" height="186" rx="10" fill="#F8F6F1" stroke="#E4E0D7" stroke-width="2"/>
+  <rect x="896" y="628" width="112" height="28" rx="14" fill="#8E715F"/>
+  <text x="952" y="647" text-anchor="middle" font-family="Microsoft YaHei" font-size="13" fill="#F8F6F1">03 拆解论证</text>
+  <text x="896" y="692" font-family="Microsoft YaHei" font-size="18" font-weight="700" fill="#202321">问题 → 现象归因 → 交互设计原则</text>
+  <text x="896" y="728" font-family="Microsoft YaHei" font-size="15" fill="#656159">把“替人思考”改写为“保留原文主导权”，构</text>
+  <text x="896" y="754" font-family="Microsoft YaHei" font-size="15" fill="#656159">建低打扰、可回溯的增量理解节奏。</text>
+</svg>

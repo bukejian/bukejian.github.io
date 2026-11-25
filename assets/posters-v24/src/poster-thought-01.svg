@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1100" width="800" height="1100">
+  <rect width="800" height="1100" fill="#F8F6F1"/>
+  <rect x="26" y="26" width="748" height="1048" fill="none" stroke="#202321" stroke-opacity="0.16" stroke-width="2"/>
+  <text x="64" y="84" font-family="'Instrument Sans','Microsoft YaHei',sans-serif" font-size="20" font-weight="700" letter-spacing="3" fill="#A04D3E">OBSERVATIONS · 观察</text>
+  <text x="736" y="84" text-anchor="end" font-family="'Instrument Serif',Georgia,serif" font-size="34" fill="#202321">No.04</text>
+  <line x1="64" y1="108" x2="736" y2="108" stroke="#202321" stroke-opacity="0.18" stroke-width="1.5"/>
+  <text x="64" y="166" font-family="'Instrument Serif',Georgia,serif" font-style="italic" font-size="30" fill="#8E715F">Garden Essay Sheet · Rizet Ngan</text>
+  
+        <rect x="64" y="210" width="672" height="260" rx="4" fill="#E4E0D7" fill-opacity="0.7"/>
+        <path d="M180 440 L180 320 A110 110 0 0 1 400 320 L400 440" fill="none" stroke="#202321" stroke-width="3"/>
+        <circle cx="520" cy="316" r="68" fill="#A04D3E" fill-opacity="0.82"/>
+        <rect x="466" y="250" width="180" height="190" fill="none" stroke="#202321" stroke-opacity="0.4" stroke-width="2"/>
+  <text x="64" y="558" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="39" font-weight="700" fill="#202321">为什么越像“全能聊天机器人”，</text>
+<text x="64" y="614" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="39" font-weight="700" fill="#202321">用户越不知从何开口？</text>
+  <line x1="64" y1="774" x2="180" y2="774" stroke="#A04D3E" stroke-width="3"/>
+  <text x="64" y="816" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="22" fill="#656159">空白输入框把拆解问题的认知负担全部推给了用户；好用的</text>
+<text x="64" y="852" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="22" fill="#656159"> AI 产品先给上下文脚手架，再保留对话逃生通道。</text>
+  <line x1="64" y1="998" x2="736" y2="998" stroke="#202321" stroke-opacity="0.18" stroke-width="1.5"/>
+  <text x="64" y="1040" font-family="'Instrument Sans',sans-serif" font-size="18" letter-spacing="2" fill="#656159">GARDEN · 04 / 09</text>
+  <text x="736" y="1040" text-anchor="end" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="18" font-weight="600" fill="#A04D3E">点击展开思考 →</text>
+</svg>
