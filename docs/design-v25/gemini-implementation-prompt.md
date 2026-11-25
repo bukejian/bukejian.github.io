@@ -15,8 +15,9 @@ E:\个人网站\rizet-house-v24
 目标分支：
 feat/spatial-experience-2.5-design
 
-当前预期提交：
-fb6b0f4（2.5 设计稿提交），父提交为 62934f4（2.4 完成基线）。
+分支基线：
+- 2.4 完成基线：62934f4。
+- 2.5 设计准备已在该基线上建立 docs/design-v25；最新 HEAD 以执行时 git log -1 为准，不要硬编码要求某个短哈希。确认目标分支包含本目录设计文档与本 Gemini 提示词后再继续。
 
 开始先检查 git branch、git status、git log。若当前分支不是目标分支，先确认是否可以安全切换；不要自行 reset、clean、覆盖用户未提交修改或强制切换。若 HEAD 与预期不一致，先查清差异，不要用硬重置修复。
 
