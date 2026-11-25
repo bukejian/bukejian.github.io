@@ -1,0 +1,77 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+<defs>
+<pattern id="gravel" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#D7D0C1"/><circle cx="4" cy="5" r="1.5" fill="#BEB5A5" opacity=".65"/><circle cx="13" cy="11" r="1.2" fill="#F0ECE4"/><circle cx="7" cy="16" r="1" fill="#AFA695" opacity=".5"/></pattern>
+<pattern id="stone" width="84" height="52" patternUnits="userSpaceOnUse"><rect width="84" height="52" fill="#E4E0D7"/><path d="M0 0H84M0 52H84M0 0V52M42 0V52" stroke="#C9C1B5" stroke-width="1"/></pattern>
+<style>.sans{font-family:"Instrument Sans","Noto Sans SC","Microsoft YaHei",sans-serif}.serif{font-family:"Instrument Serif","Noto Serif SC","Songti SC",serif}.ink{fill:#202321}.muted{fill:#756F64}.small{font-size:13px}.tiny{font-size:11px}.label{font-size:15px;font-weight:600}.hair{stroke:#B9B1A4;stroke-width:1;fill:none}.dim{stroke:#8E715F;stroke-width:1.4;fill:none}</style>
+</defs>
+<rect width="1200" height="900" fill="#F2F0EB"/>
+<text x="48" y="48" class="sans" font-size="13" font-weight="700" letter-spacing="2" fill="#A04D3E">RIZET NGAN · SPATIAL EXPERIENCE 2.5 · DESIGN STUDY 01</text>
+<text x="48" y="92" class="serif ink" font-size="38">Y3 Garden — Dry Sculpture Courtyard</text>
+<text x="48" y="119" class="sans muted" font-size="14">真实 Blender 坐标复核 · 北为 Notes / 南为 Work · 平面方案 v0.1</text>
+<line x1="48" y1="140" x2="1152" y2="140" stroke="#C9C1B5"/>
+<rect x="48" y="162" width="570" height="690" rx="12" fill="#F8F6F1" stroke="#D8D1C6"/>
+<text x="72" y="196" class="sans ink label">01 / MASTER PLAN</text><text x="72" y="218" class="sans muted small">按 Blender 平面坐标绘制 · 42 px / m · 非透视示意</text>
+<g transform="translate(560 230)"><circle r="22" fill="#F2F0EB" stroke="#B9B1A4"/><path d="M0 13L0 -13L-6 0L0 -5L6 0Z" fill="#202321"/><text x="0" y="-31" text-anchor="middle" class="sans ink small" font-weight="700">N</text></g>
+<line x1="138.4" y1="328.32000000000005" x2="138.4" y2="482.88" stroke="#A04D3E" stroke-width="6" stroke-linecap="round"/>
+<text x="75" y="306" class="sans ink tiny">EAST ARCADE</text><text x="75" y="321" class="sans muted tiny">入口方向 →</text>
+<rect x="148.9" y="271.20000000000005" width="100.79999999999998" height="273" fill="url(#stone)" stroke="#AFA79B" stroke-width="1.2" /><rect x="148.48" y="271.2" width="81.48" height="273" fill="none" stroke="#8E715F" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="178.3" y="405.6" class="sans ink small" font-weight="700" transform="rotate(-90 178.3 405.6)">EXHIBITION PLATFORM · 1.94 × 6.50m</text>
+<rect x="239.2" y="141" width="193.2" height="571.2" fill="url(#gravel)" stroke="#8E715F" stroke-width="2" stroke-dasharray="7 4"/>
+<text x="335.8" y="185.10000000000002" text-anchor="middle" class="sans ink label">DRY COURTYARD</text><text x="335.8" y="204" text-anchor="middle" class="sans muted tiny">原水景范围 4.60 × 13.60m</text>
+<rect x="249.7" y="151.5" width="56.700000000000024" height="550.2" fill="url(#stone)" stroke="#9B9387" stroke-width="1.2" />
+<text x="277.84" y="414" text-anchor="middle" class="sans ink small" font-weight="700" transform="rotate(-90 277.84 414)">LIMESTONE SPINE · 1.35m CLEAR</text>
+<rect x="249.7" y="384.81" width="176.40000000000003" height="56.70000000000006" fill="url(#stone)" stroke="#9B9387" stroke-width="1.2" />
+<text x="340" y="416.1" text-anchor="middle" class="sans ink tiny" font-weight="700">1.35m ENTRY AXIS</text>
+<rect x="310.6" y="151.5" width="113.4" height="100.8000000000001" fill="url(#gravel)" stroke="#C0B7A8" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="310.6" y="540" width="113.4" height="161.70000000000005" fill="url(#gravel)" stroke="#C0B7A8" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="367.3" y="166.20000000000005" text-anchor="middle" class="sans muted tiny">NORTH DRY BED</text><text x="367.3" y="684.9000000000001" text-anchor="middle" class="sans muted tiny">SOUTH DRY BED</text>
+<rect x="349.45" y="275.4" width="27.300000000000015" height="75.60000000000002" fill="#8E715F" stroke="#5C4436" stroke-width="1.5" rx="4"/>
+<text x="382.84" y="317.4" class="sans ink tiny" font-weight="700">ARCHIVE</text><text x="382.84" y="333.36000000000007" class="sans muted tiny">OPTION A</text><text x="382.84" y="348.9" class="sans muted tiny">1.80×0.65m</text>
+<path d="M358.9 630.3 C367.3 611.4000000000001 405.1 603 421.9 624 C426.1 647.1 409.3 659.7 386.2 655.5 C367.3 653.4000000000001 354.7 642.9000000000001 358.9 630.3Z" fill="#C6BDAF" stroke="#8E8579" stroke-width="1.5"/>
+<path d="M379.9 212.39999999999998 C384.1 197.70000000000005 407.2 195.60000000000002 413.5 210.3000000000001 C415.6 225 394.6 231.3000000000001 379.9 212.39999999999998Z" fill="#C6BDAF" stroke="#8E8579" stroke-width="1.2"/>
+<circle cx="325.3" cy="195.60000000000002" r="5.04" fill="#849176" stroke="#64735B" stroke-width="1"/><circle cx="340" cy="210.3000000000001" r="5.04" fill="#849176" stroke="#64735B" stroke-width="1"/><circle cx="327.4" cy="227.10000000000002" r="5.04" fill="#849176" stroke="#64735B" stroke-width="1"/><circle cx="323.2" cy="657.6" r="5.04" fill="#849176" stroke="#64735B" stroke-width="1"/><circle cx="340" cy="638.7" r="5.04" fill="#849176" stroke="#64735B" stroke-width="1"/><circle cx="327.4" cy="611.4000000000001" r="5.04" fill="#849176" stroke="#64735B" stroke-width="1"/><circle cx="409.3" cy="573.6" r="5.04" fill="#849176" stroke="#64735B" stroke-width="1"/><circle cx="405.1" cy="237.60000000000002" r="5.04" fill="#849176" stroke="#64735B" stroke-width="1"/>
+<circle cx="330.76" cy="208.20000000000005" r="2.31" fill="#A88BA4" stroke="#A88BA4" stroke-width="0.6"/><circle cx="319.84" cy="628.2" r="2.31" fill="#A88BA4" stroke="#A88BA4" stroke-width="0.6"/><circle cx="415.6" cy="558.9000000000001" r="2.31" fill="#A88BA4" stroke="#A88BA4" stroke-width="0.6"/>
+<circle cx="231.64" cy="231.3000000000001" r="18.06" fill="#84917633" stroke="#64735B" stroke-width="1.2"/><circle cx="231.64" cy="231.3000000000001" r="5.04" fill="#655442" stroke="#655442" stroke-width="0.6"/>
+<text x="214" y="206.10000000000002" class="sans muted tiny">EXISTING OLIVE</text>
+<circle cx="206.44" cy="632.4000000000001" r="16.8" fill="#84917633" stroke="#64735B" stroke-width="1.2"/><circle cx="206.44" cy="632.4000000000001" r="4.62" fill="#655442" stroke="#655442" stroke-width="0.6"/>
+<circle cx="491.2" cy="548.4000000000001" r="11.760000000000002" fill="#84917644" stroke="#64735B" stroke-width="1"/><circle cx="545.8" cy="481.20000000000005" r="11.760000000000002" fill="#84917644" stroke="#64735B" stroke-width="1"/><circle cx="487" cy="220.8000000000001" r="11.760000000000002" fill="#84917644" stroke="#64735B" stroke-width="1"/><circle cx="529" cy="153.60000000000002" r="11.760000000000002" fill="#84917644" stroke="#64735B" stroke-width="1"/>
+<text x="466" y="510.6" class="sans muted tiny">EXISTING CYPRESS</text>
+<rect x="149.74" y="276.66" width="78.95999999999998" height="9.239999999999952" fill="#E4E0D7" stroke="#8E715F" stroke-width="1.5" />
+<text x="153.1" y="272.0400000000001" class="sans ink tiny" font-weight="700">NORTH EXHIBITION WALL · E01 + E04</text>
+<circle cx="140.08" cy="329.91600000000005" r="3.36" fill="#A04D3E" stroke="#754032" stroke-width="0.6"/><text x="145.96" y="330" class="sans muted tiny">E02</text>
+<circle cx="140.08" cy="481.284" r="3.36" fill="#A04D3E" stroke="#754032" stroke-width="0.6"/><text x="145.96" y="481.20000000000005" class="sans muted tiny">E03</text>
+<rect x="216.1" y="321.81" width="12.599999999999993" height="63" fill="#8E715F" stroke="#5C4436" stroke-width="1.2" />
+<rect x="216.1" y="443.19" width="12.599999999999993" height="63" fill="#8E715F" stroke="#5C4436" stroke-width="1.2" />
+<text x="211.9" y="355.20000000000005" text-anchor="end" class="sans ink tiny">E05–06</text><text x="211.9" y="477" text-anchor="end" class="sans ink tiny">E07–09</text>
+<path d="M232.9 384.81V441.51000000000005 M229.12 384.81H236.68 M229.12 441.51000000000005H236.68" class="dim"/>
+<text x="238.36" y="416.1" class="sans ink tiny" font-weight="700">1.35m CLEAR</text>
+<rect x="158.14" y="515.22" width="44.52" height="17.639999999999997" fill="#8E715F" stroke="#5C4436" stroke-width="1.1" rx="3"/>
+<circle cx="216.51999999999998" cy="527.4000000000001" r="10.08" fill="#A04D3E" stroke="#754032" stroke-width="1"/>
+<text x="155.2" y="548.4000000000001" class="sans muted tiny">SOUTH BENCH + TERRACOTTA URN</text>
+<line x1="239.2" y1="738" x2="432.4" y2="738" class="dim"/><line x1="239.2" y1="729" x2="239.2" y2="747" class="dim"/><line x1="432.4" y1="729" x2="432.4" y2="747" class="dim"/>
+<text x="335.79999999999995" y="759" text-anchor="middle" class="sans ink small" font-weight="700">4.60m</text>
+<line x1="455" y1="141" x2="455" y2="712.2" class="dim"/><line x1="447" y1="141" x2="463" y2="141" class="dim"/><line x1="447" y1="712.2" x2="463" y2="712.2" class="dim"/>
+<text x="474" y="426.6" class="sans ink small" font-weight="700" transform="rotate(90 474 426.6)" text-anchor="middle">13.60m</text>
+<text x="72" y="806" class="sans muted tiny">WEST / CORRIDOR</text><text x="430" y="806" class="sans muted tiny">EAST / GARDEN LAWN</text>
+<rect x="646" y="162" width="506" height="690" rx="12" fill="#F8F6F1" stroke="#D8D1C6"/>
+<text x="674" y="196" class="sans ink label">02 / COORDINATE &amp; DESIGN SCHEDULE</text><text x="674" y="219" class="sans muted small">关键尺寸与实施约束</text><text x="674" y="258" class="sans ink label">空间尺寸</text>
+<g class="sans small ink">
+<text x="674" y="286">原水景 footprint → 干式庭院</text><text x="1118" y="286" text-anchor="end" font-weight="700">4.60 × 13.60m</text>
+<text x="674" y="314">Garden 展品步行平台</text><text x="1118" y="314" text-anchor="end" font-weight="700">1.94 × 6.50m</text>
+<text x="674" y="342">南北向主步道净宽</text><text x="1118" y="342" text-anchor="end" font-weight="700">1.35m</text>
+<text x="674" y="370">入口横向连接带净宽</text><text x="1118" y="370" text-anchor="end" font-weight="700">1.35m</text>
+<text x="674" y="398">北端过渡带</text><text x="1118" y="398" text-anchor="end" font-weight="700">3.10m</text>
+<text x="674" y="426">南端过渡带</text><text x="1118" y="426" text-anchor="end" font-weight="700">4.00m</text>
+</g>
+<line x1="674" y1="444" x2="1124" y2="444" class="hair"/>
+<text x="674" y="478" class="sans ink label">新增物件 · 方案 A 预留</text><text x="674" y="506" class="sans small ink">Work Archive 展示桌</text><text x="1118" y="506" text-anchor="end" class="sans small" fill="#8E715F" font-weight="700">1.80 × 0.65 × 0.72m</text>
+<text x="674" y="530" class="sans muted small">中心坐标 (Blender X, Y) = (7.55, 18.20)</text><text x="674" y="554" class="sans muted small">石材基座 · 胡桃木台面 · 古铜细边</text><text x="674" y="578" class="sans muted small">真实草图 / 原型 / 交付档案；不放大型屏幕</text>
+<text x="674" y="602" class="sans" font-size="12" fill="#A04D3E">注：Work 原空间用途尚待确认；此桌为可撤销预留项。</text>
+<line x1="674" y1="620" x2="1124" y2="620" class="hair"/><text x="674" y="654" class="sans ink label">材质与色彩</text>
+<g><rect x="674" y="674" width="62" height="28" rx="4" fill="#E4E0D7" stroke="#C8C0B5"/><rect x="746" y="674" width="62" height="28" rx="4" fill="#D7D0C1" stroke="#C8C0B5"/><rect x="818" y="674" width="62" height="28" rx="4" fill="#849176" stroke="#C8C0B5"/><rect x="890" y="674" width="62" height="28" rx="4" fill="#A04D3E" stroke="#C8C0B5"/><rect x="962" y="674" width="62" height="28" rx="4" fill="#8E715F" stroke="#C8C0B5"/><rect x="1034" y="674" width="62" height="28" rx="4" fill="#AC8B5C" stroke="#C8C0B5"/>
+<g class="sans tiny muted" text-anchor="middle"><text x="705" y="719">暖石</text><text x="777" y="719">砾石</text><text x="849" y="719">灰绿</text><text x="921" y="719">陶土</text><text x="993" y="719">胡桃木</text><text x="1065" y="719">古铜</text></g></g>
+<line x1="674" y1="738" x2="1124" y2="738" class="hair"/><text x="674" y="768" class="sans ink label">硬性验收</text>
+<g class="sans small ink"><text x="674" y="794">01  水面 / 池沿 / 水体 GLB 全部移除</text><text x="674" y="818">02  九件原展品与交互 ID 全部保留</text><text x="674" y="842">03  主步道和入口净宽均 ≥ 1.35m</text></g>
+<text x="48" y="880" class="sans muted tiny">DESIGN ONLY · Based on v2.4 Blender source coordinates · Visual references are not measured construction geometry</text>
+</svg>
