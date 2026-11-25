@@ -234,27 +234,36 @@
           x: g.x, y: g.y, width: g.w, height: g.h, rx: 3,
         }));
 
-        // 每个房间专属的真实建筑平面家具线稿（呼应实际 3D 空间布局）
+        // 每个房间专属的 2.4 真实建筑平面家具线稿（精确呼应升级后的 3D 空间布局）
         if (r.id === 'lab') {
           grp.append(this._svgEl('rect', { class: 'fp-furn', x: g.x + 26, y: g.y + 38, width: 60, height: 34, rx: 2 }));
           grp.append(this._svgEl('rect', { class: 'fp-furn', x: g.x + 12, y: g.y + 10, width: 22, height: 14, rx: 1 }));
           grp.append(this._svgEl('path', { class: 'fp-door-arc', d: `M${g.x + 44} ${g.y + g.h} A 20 20 0 0 1 ${g.x + 64} ${g.y + g.h - 20}` }));
         } else if (r.id === 'work') {
-          grp.append(this._svgEl('line', { class: 'fp-frame-line', x1: g.x + 18, y1: g.y + 10, x2: g.x + 50, y2: g.y + 10 }));
-          grp.append(this._svgEl('line', { class: 'fp-frame-line', x1: g.x + 62, y1: g.y + 10, x2: g.x + 94, y2: g.y + 10 }));
-          grp.append(this._svgEl('rect', { class: 'fp-furn', x: g.x + 42, y: g.y + 42, width: 28, height: 22, rx: 2 }));
+          // Work 方案 A：西墙三联过程档案展板 + 中央过程档案长桌
+          grp.append(this._svgEl('line', { class: 'fp-frame-line', x1: g.x + 14, y1: g.y + 10, x2: g.x + 38, y2: g.y + 10 }));
+          grp.append(this._svgEl('line', { class: 'fp-frame-line', x1: g.x + 44, y1: g.y + 10, x2: g.x + 68, y2: g.y + 10 }));
+          grp.append(this._svgEl('line', { class: 'fp-frame-line', x1: g.x + 74, y1: g.y + 10, x2: g.x + 98, y2: g.y + 10 }));
+          grp.append(this._svgEl('rect', { class: 'fp-furn', x: g.x + 32, y: g.y + 42, width: 48, height: 22, rx: 2 }));
           grp.append(this._svgEl('path', { class: 'fp-door-arc', d: `M${g.x + 44} ${g.y + g.h} A 20 20 0 0 1 ${g.x + 64} ${g.y + g.h - 20}` }));
         } else if (r.id === 'courtyard') {
-          grp.append(this._svgEl('rect', { class: 'fp-pool', x: g.x + 18, y: g.y + 42, width: g.w - 36, height: 74, rx: 4 }));
-          grp.append(this._svgEl('circle', { class: 'fp-tree', cx: g.x + 26, cy: g.y + 24, r: 10 }));
-          grp.append(this._svgEl('circle', { class: 'fp-tree', cx: g.x + g.w - 28, cy: g.y + 24, r: 9 }));
+          // Garden 2.4 主展场：镜面水池 + 池西双轻型展架 + 北端主展墙 + 外侧橄榄树冠
+          grp.append(this._svgEl('rect', { class: 'fp-pool', x: g.x + 18, y: g.y + 46, width: g.w - 36, height: 70, rx: 4 }));
+          grp.append(this._svgEl('line', { class: 'fp-frame-line', x1: g.x + 28, y1: g.y + 38, x2: g.x + 74, y2: g.y + 38 }));
+          grp.append(this._svgEl('line', { class: 'fp-frame-line', x1: g.x + 100, y1: g.y + 38, x2: g.x + 146, y2: g.y + 38 }));
+          grp.append(this._svgEl('line', { class: 'fp-frame-line', x1: g.x + g.w - 14, y1: g.y + 14, x2: g.x + g.w - 14, y2: g.y + 44 }));
+          grp.append(this._svgEl('circle', { class: 'fp-tree', cx: g.x + g.w - 22, cy: g.y + 22, r: 9 }));
         } else if (r.id === 'notes') {
+          // Notes R3：独立杂志书架墙 + 偏南阅览圆桌
           grp.append(this._svgEl('rect', { class: 'fp-furn', x: g.x + 12, y: g.y + 8, width: g.w - 24, height: 14, rx: 1 }));
-          grp.append(this._svgEl('circle', { class: 'fp-furn', cx: g.x + 56, cy: g.y + 56, r: 18 }));
+          grp.append(this._svgEl('circle', { class: 'fp-furn', cx: g.x + 46, cy: g.y + 56, r: 16 }));
           grp.append(this._svgEl('path', { class: 'fp-door-arc', d: `M${g.x + 44} ${g.y + g.h} A 20 20 0 0 1 ${g.x + 64} ${g.y + g.h - 20}` }));
         } else if (r.id === 'about') {
-          grp.append(this._svgEl('rect', { class: 'fp-furn', x: g.x + 36, y: g.y + 20, width: 52, height: 16, rx: 1 }));
-          grp.append(this._svgEl('rect', { class: 'fp-furn', x: g.x + 14, y: g.y + 20, width: 16, height: 16, rx: 1 }));
+          // About A3：三段式陶土红主墙版画 + 细腿镂空边柜与联系铭牌
+          grp.append(this._svgEl('line', { class: 'fp-frame-line', x1: g.x + 14, y1: g.y + 10, x2: g.x + 36, y2: g.y + 10 }));
+          grp.append(this._svgEl('line', { class: 'fp-frame-line', x1: g.x + 42, y1: g.y + 10, x2: g.x + 70, y2: g.y + 10 }));
+          grp.append(this._svgEl('line', { class: 'fp-frame-line', x1: g.x + 76, y1: g.y + 10, x2: g.x + 98, y2: g.y + 10 }));
+          grp.append(this._svgEl('rect', { class: 'fp-furn', x: g.x + 22, y: g.y + 22, width: 68, height: 14, rx: 1 }));
           grp.append(this._svgEl('path', { class: 'fp-door-arc', d: `M${g.x + 44} ${g.y + g.h} A 20 20 0 0 1 ${g.x + 64} ${g.y + g.h - 20}` }));
         }
 

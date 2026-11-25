@@ -9,12 +9,12 @@
     "furniture": {
       "file": "furniture.glb",
       "texture": "furniture.jpg",
-      "bytes": 92032
+      "bytes": 231508
     },
     "roof": {
       "file": "roof.glb",
       "texture": "roof.jpg",
-      "bytes": 17048
+      "bytes": 17688
     }
   },
   "direct": "direct.glb",

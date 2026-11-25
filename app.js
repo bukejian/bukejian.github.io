@@ -345,6 +345,11 @@
           o.userData.exhibitId = 'about-timeline';
           o.userData.registerKind = 'poster';
           centerMeshOrigin(o);
+        } else if (/Exhibit__about-craft/i.test(nm)) {
+          o.material = new T.MeshBasicMaterial({ map, side: T.DoubleSide });
+          o.userData.exhibitId = 'about-craft';
+          o.userData.registerKind = 'poster';
+          centerMeshOrigin(o);
         } else if (/Exhibit__about-contact/i.test(nm)) {
           o.material = new T.MeshBasicMaterial({ map, side: T.DoubleSide });
           o.userData.exhibitId = 'about-contact';
@@ -367,51 +372,58 @@
 
     const hitMat = new T.MeshBasicMaterial({ visible: false });
 
-    // Work 展馆：西墙正中（Actape 与 Snug 画框之间、雕塑展台正上方）挂装建筑插画风双面悬挂海报（可脱离挂绳翻转 180°！）
+    // Work 方案 A（过程档案室）：若 2.4 direct.glb 已内置三联过程展板则直绑实体；否则降级挂载 2.3 兼容海报
     if (roomId === 'work') {
-      const wfDetail = STORE.getDetail('ai-workflow-delivery');
-      const wfContent = STORE.getContent('ai-workflow-delivery');
-      const poster = window.RizetInteraction.createHangingPoster({
-        objectId: 'ai-workflow-delivery',
-        kicker: 'WORK · METHODOLOGY',
-        num: '03',
-        title: wfContent.title,
-        subtitle: wfContent.subtitle,
-        backQuote: wfDetail.keyJudgment,
-        backPoints: ['真实业务综合交付成本优先', '模块化上下文 + 显性风控门禁', '省广 / 广东新华 / 希扬商业实践沉淀'],
-        accent: '#778064',
-        width: 0.62,
-        height: 0.84,
-      });
-      poster.position.set(-6.90, 2.15, -10.0);
-      poster.rotation.y = Math.PI * 0.5;
-      bodyGrp.add(poster);
+      let hasV24Work = false;
+      bodyGrp.traverse(o => { if (/Exhibit__ai-workflow-delivery/i.test(o.name || '')) hasV24Work = true; });
+      if (!hasV24Work) {
+        const wfDetail = STORE.getDetail('ai-workflow-delivery');
+        const wfContent = STORE.getContent('ai-workflow-delivery');
+        const poster = window.RizetInteraction.createHangingPoster({
+          objectId: 'ai-workflow-delivery',
+          kicker: 'WORK · METHODOLOGY',
+          num: '03',
+          title: wfContent.title,
+          subtitle: wfContent.subtitle,
+          backQuote: wfDetail.keyJudgment,
+          backPoints: ['真实业务综合交付成本优先', '模块化上下文 + 显性风控门禁', '省广 / 广东新华 / 希扬商业实践沉淀'],
+          accent: '#778064',
+          width: 0.62,
+          height: 0.84,
+        });
+        poster.position.set(-6.90, 2.15, -10.0);
+        poster.rotation.y = Math.PI * 0.5;
+        bodyGrp.add(poster);
 
-      // 中央石灰岩雕塑展台也保留精准热区指向同一策展主题
-      const workMethodHit = new T.Mesh(new T.BoxGeometry(1.05, 1.25, 1.55), hitMat);
-      workMethodHit.position.set(-6.05, 0.85, -10.05);
-      workMethodHit.userData.exhibitId = 'ai-workflow-delivery';
-      bodyGrp.add(workMethodHit);
+        const workMethodHit = new T.Mesh(new T.BoxGeometry(1.05, 1.25, 1.55), hitMat);
+        workMethodHit.position.set(-6.05, 0.85, -10.05);
+        workMethodHit.userData.exhibitId = 'ai-workflow-delivery';
+        bodyGrp.add(workMethodHit);
+      }
     }
 
-    // Lab 实验室：右侧内墙挂装人机交接边界沙盒研究悬挂海报（可离绳翻转查看核心假设）
+    // Lab 实验工坊：若 2.4 direct.glb 已内置后墙人机边界沙盒主图版则直绑实体，避免冗余叠挂旧海报
     if (roomId === 'lab') {
-      const sbContent = STORE.getContent('workflow-sandbox');
-      const labPoster = window.RizetInteraction.createHangingPoster({
-        objectId: 'workflow-sandbox',
-        kicker: 'LAB · AGENT BOUNDARY',
-        num: '03',
-        title: sbContent.title,
-        subtitle: sbContent.subtitle,
-        backQuote: '按「可逆性 × 影响半径」把多步动作分级，只在不可逆关口停顿 3 秒请人拍板。',
-        backPoints: ['支持全自动 / 关键节点 / 逐步三种策略对比', '交互沙盒内置页内 iframe 沉浸体验', '与 Actape 安全机制双向互证'],
-        accent: '#a56f58',
-        width: 0.58,
-        height: 0.78,
-      });
-      labPoster.position.set(-3.45, 1.82, -6.78);
-      labPoster.rotation.y = 0;
-      bodyGrp.add(labPoster);
+      let hasV24LabBoard = false;
+      bodyGrp.traverse(o => { if (/Exhibit__workflow-sandbox/i.test(o.name || '')) hasV24LabBoard = true; });
+      if (!hasV24LabBoard) {
+        const sbContent = STORE.getContent('workflow-sandbox');
+        const labPoster = window.RizetInteraction.createHangingPoster({
+          objectId: 'workflow-sandbox',
+          kicker: 'LAB · AGENT BOUNDARY',
+          num: '03',
+          title: sbContent.title,
+          subtitle: sbContent.subtitle,
+          backQuote: '按「可逆性 × 影响半径」把多步动作分级，只在不可逆关口停顿 3 秒请人拍板。',
+          backPoints: ['支持全自动 / 关键节点 / 逐步三种策略对比', '交互沙盒内置页内 iframe 沉浸体验', '与 Actape 安全机制双向互证'],
+          accent: '#a56f58',
+          width: 0.58,
+          height: 0.78,
+        });
+        labPoster.position.set(-3.45, 1.82, -6.78);
+        labPoster.rotation.y = 0;
+        bodyGrp.add(labPoster);
+      }
     }
 
     // 2.4 Garden 全部 9 件展品均已实体建制于 direct.glb 真实可达池畔区，彻底移除 2.3 水池空气热区！
@@ -3142,7 +3154,7 @@
     parent.append(row);
   }
 
-  function closeReader(instant = false) {
+  function closeReader(instant = false, { preserveHash = false } = {}) {
     if (readerOverlay.hidden) return;
     cancelSharedElementTransition();
     readerOverlay.hidden = true;
@@ -3163,7 +3175,7 @@
       objectDetailSuspended = false;
       objectDetailEl.hidden = false;
       camState = 'ObjectFocus';
-      clearUrlHashIfManaged();
+      if (!preserveHash) clearUrlHashIfManaged();
       syncExploreUI();
       return;
     }
@@ -3180,12 +3192,14 @@
       openedByDirectUrl = false;
       setModeUI('overview');
       if (assetsReady) applyOverviewCameraInstant();
-      clearUrlHashIfManaged();
+      if (!preserveHash) clearUrlHashIfManaged();
       return;
     }
     restoreSpaceSnapshot(snap, instant);
-    if (snap.room) syncUrlHash('room', snap.room.station.id, false);
-    else clearUrlHashIfManaged();
+    if (!preserveHash) {
+      if (snap.room) syncUrlHash('room', snap.room.station.id, false);
+      else clearUrlHashIfManaged();
+    }
     canvas.focus({ preventScroll: true });
   }
 
@@ -3207,7 +3221,7 @@
     if (!id) return;
     if (kind === 'room') {
       if (!demoOverlay.hidden) closeDemoExperience(true);
-      if (!readerOverlay.hidden) closeReader(true);
+      if (!readerOverlay.hidden) closeReader(true, { preserveHash: true });
       if (!objectDetailEl.hidden) closeObjectDetail(true);
       if (STORE.getRoom(id) && assetsReady) enterRoom(id, { pushHistory: false });
     } else if (kind === 'demo') {
@@ -3230,8 +3244,8 @@
       closeDemoExperience(false);
       return;
     }
-    // 若浏览器回退到另一篇 #content/<id>，留在阅读器内切回该篇，不丢快照！
-    if (!readerOverlay.hidden && /^content\/|^project\/|^experiment\/|^article\/|^note\/|^thought\//.test(raw)) {
+    // 若浏览器跳转或回退到明确目标路由（另一篇内容 / 指定房间 / Demo / About），交给统一路由分发器，不误清 hash！
+    if (/^(about|(room|demo|content|project|experiment|article|note|thought)\/)/.test(raw)) {
       handleHashRoute(false);
       return;
     }

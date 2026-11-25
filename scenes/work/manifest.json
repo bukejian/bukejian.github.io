@@ -9,7 +9,7 @@
     "furniture": {
       "file": "furniture.glb",
       "texture": "furniture.jpg",
-      "bytes": 136712
+      "bytes": 97232
     },
     "roof": {
       "file": "roof.glb",
@@ -26,7 +26,7 @@
     ],
     "target": [
       -6.9,
-      1.54,
+      1.52,
       -10.0
     ],
     "fov": 56

@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TEX = ROOT / "assets" / "textures"
 FOLIAGE = ROOT / "assets" / "foliage"
 LAB_ART = ROOT / "assets" / "lab-art"
+ROOMS_V24 = ROOT / "assets" / "rooms-v24"
 SKY_IMG = ROOT / "assets" / "sky" / "mediterranean-sky-dome.jpg"
 SNUG_IMG = ROOT / "assets" / "snug-phone-running.png"
 OUT = ROOT / "scenes" / "lab"
@@ -575,16 +576,16 @@ def build_lab():
     ]
     tape_mat = make_pbr_mat("MaskingTape", "DECFA8", rough=0.88, noise_var=0.05)
 
-    # 艺术画作与屏幕材质
-    sketch_main = make_image_mat("ArchSketchMain", LAB_ART / "arch-sketch-main.jpg", rough=0.92)
-    sketch_detail = make_image_mat("ArchSketchDetail", LAB_ART / "arch-sketch-detail.jpg", rough=0.92)
+    # 2.4 S3 Lab 真实三实验艺术画作与屏幕材质（原创矢量高精图版）
+    sketch_main = make_image_mat("WorkflowSandboxBoard", ROOMS_V24 / "lab-board-workflow-sandbox.png", rough=0.88)
+    sketch_detail = make_image_mat("LabProcessNotes", ROOMS_V24 / "lab-board-process-notes.png", rough=0.90)
     study_villa = make_image_mat("StudyVilla", LAB_ART / "study-villa.jpg", rough=0.86)
     study_hills = make_image_mat("StudyHills", LAB_ART / "study-hills.jpg", rough=0.86)
     study_mod = make_image_mat("StudyMod", LAB_ART / "study-modernist.jpg", rough=0.86)
     study_arch = make_image_mat("StudyArch", LAB_ART / "study-arch.jpg", rough=0.86)
     spread_mat = make_image_mat("SketchbookSpread", LAB_ART / "sketchbook-spread.jpg", rough=0.90)
-    screen_actape = make_image_mat("SCREEN_ACTAPE", LAB_ART / "laptop-screen.jpg", rough=0.18, emit=1.15)
-    screen_snug = make_image_mat("SCREEN_SNUG", SNUG_IMG, rough=0.18, emit=1.05)
+    screen_actape = make_image_mat("SCREEN_GUIDED_READING", ROOMS_V24 / "lab-screen-guided-reading.png", rough=0.18, emit=1.05)
+    screen_snug = make_image_mat("SCREEN_EXPRESSION_MIRROR", ROOMS_V24 / "lab-screen-expression-mirror.png", rough=0.18, emit=0.98)
 
     # 植物透明材质
     monstera_mat = make_alpha_mat("MonsteraMat", FOLIAGE / "monstera-leaf.png", "F4F6EA")
@@ -704,9 +705,9 @@ def build_lab():
     lid_cz = top_z + 0.013 + 0.115 * math.cos(lid_tilt)
     # Blender 绕 Y 轴 -lid_tilt 让 +Z 向量偏向 -X，法线 +X 略朝上
     add_box("LaptopLid", (lid_cx, ly, lid_cz), (0.009, 0.362, 0.234), aluminum, 0.002, (0.0, -lid_tilt, 0.0), furn_objs)
-    # 屏幕显示面沿法线 (+cos, 0, +sin) 精准浮在铝盖前方 0.007m，绝对零穿模！
+    # 屏幕显示面沿法线 (+cos, 0, +sin) 精准浮在铝盖前方 0.007m，绝对零穿模！（2.4 直绑 guided-reading）
     add_screen_quad(
-        "SCREEN__actape",
+        "SCREEN__guided-reading",
         (lid_cx + math.cos(lid_tilt) * 0.007, ly, lid_cz + math.sin(lid_tilt) * 0.007),
         0.342,
         0.214,
@@ -715,7 +716,7 @@ def build_lab():
         col=direct_objs,
     )
 
-    # 6.4 桌面右侧立式木座移动原型机（点击触发 Snug 真实作品！100% 物理零穿模）
+    # 6.4 桌面右侧立式木座移动原型机（2.4 直绑 expression-mirror！100% 物理零穿模）
     sx, sy = -5.12, 4.44
     add_box("SnugStand", (sx, sy, top_z + 0.014), (0.095, 0.115, 0.028), walnut_shelf, 0.006, (0, 0, 0.0), furn_objs)
     snug_tilt = 0.15
@@ -723,7 +724,7 @@ def build_lab():
     s_cz = top_z + 0.132
     add_box("SnugPhoneBody", (s_cx, sy, s_cz), (0.014, 0.106, 0.214), steel_black, 0.004, (0.0, -snug_tilt, 0.0), furn_objs)
     add_screen_quad(
-        "SCREEN__snug",
+        "SCREEN__expression-mirror",
         (s_cx + math.cos(snug_tilt) * 0.009, sy, s_cz + math.sin(snug_tilt) * 0.009),
         0.094,
         0.196,
@@ -761,20 +762,24 @@ def build_lab():
     add_uv_plane("CredenzaLeanArtA", (-6.88, 4.72, 1.08), 0.34, 0.44, (0.0, 0.14, math.pi * 0.5), study_arch, col=direct_objs)
     add_uv_plane("CredenzaLeanArtB", (-6.84, 4.28, 1.00), 0.28, 0.34, (0.0, 0.12, math.pi * 0.5 - 0.06), study_mod, col=direct_objs)
 
-    # 后墙错落张贴的建筑线稿大图与油画风景小稿（带美纹纸胶带！导出到 direct_objs 保持极高清晰度）
+    # 后墙错落张贴的 2.4 人机边界沙盒主图版（可点击直达 workflow-sandbox！）与实验法则手稿 + 氛围小稿
     wall_x = -7.022
     pinned = [
-        ("WallArchMain", 4.46, 2.26, 0.94, 0.70, sketch_main),
-        ("WallArchDetail", 3.82, 2.52, 0.42, 0.54, sketch_detail),
-        ("WallStudyMod", 3.82, 1.88, 0.42, 0.48, study_mod),
-        ("WallStudyVilla", 5.06, 2.18, 0.48, 0.39, study_villa),
-        ("WallStudyHills", 5.38, 2.48, 0.44, 0.36, study_hills),
-        ("WallArchSub", 4.52, 1.56, 0.82, 0.56, sketch_main),
+        ("Exhibit__workflow-sandbox", 4.56, 2.18, 1.06, 0.78, sketch_main),
+        ("WallArchDetail", 3.74, 2.42, 0.48, 0.60, sketch_detail),
+        ("WallStudyMod", 3.74, 1.78, 0.42, 0.46, study_mod),
+        ("WallStudyVilla", 5.34, 2.38, 0.42, 0.34, study_villa),
+        ("WallStudyHills", 5.34, 1.92, 0.42, 0.34, study_hills),
     ]
     for nm, py, pz, pw, ph, pmat in pinned:
         add_uv_plane(nm, (wall_x, py, pz), pw, ph, (0.0, 0.0, math.pi * 0.5), pmat, col=direct_objs)
-        # 顶部贴一块小小的温暖美纹纸胶带
-        add_box(f"Tape_{nm}", (wall_x + 0.004, py, pz + ph * 0.49), (0.003, 0.075, 0.022), tape_mat, 0.0, col=furn_objs)
+        # 顶部哑光古铜夹/美纹纸胶带点缀
+        clip_m = brass_mat if nm.startswith("Exhibit__") else tape_mat
+        if nm.startswith("Exhibit__"):
+            add_box(f"ClipL_{nm}", (wall_x + 0.008, py - pw * 0.32, pz + ph * 0.50), (0.018, 0.048, 0.032), clip_m, 0.003, col=furn_objs)
+            add_box(f"ClipR_{nm}", (wall_x + 0.008, py + pw * 0.32, pz + ph * 0.50), (0.018, 0.048, 0.032), clip_m, 0.003, col=furn_objs)
+        else:
+            add_box(f"Tape_{nm}", (wall_x + 0.004, py, pz + ph * 0.49), (0.003, 0.075, 0.022), clip_m, 0.0, col=furn_objs)
 
     # === 8. 右侧通顶深胡桃木书架柜 + 精装书墙 + 垂挂常春藤 + 百褶纸灯笼（严格对齐效果图 1 最右侧！） ===
     # 贴西墙最右端（X = -6.78, Y = 5.72 .. 6.80）和北墙右侧延伸（Y = 6.56, X = -6.45 .. -4.25）
@@ -906,21 +911,25 @@ def build_lab():
     wl.new(env.outputs["Color"], bg.inputs["Color"])
     wl.new(bg.outputs["Background"], out_w.inputs["Surface"])
 
-    # 保存 Lab 母版 .blend
-    bpy.ops.wm.save_as_mainfile(filepath=str(OUT / "lab-master.blend"))
+    # 保存 Lab 2.4 母版 .blend
+    bpy.ops.wm.save_as_mainfile(filepath=str(OUT / "lab-v24-master.blend"))
 
-    # === 12. 离线渲染一张与效果图 1 同视角的 Cycles 预览图，直接做视觉校准！ ===
+    # === 12. 离线渲染同机位 Cycles 预览图（sensor_fit='VERTICAL' 与 WebGL 100% 同步 FOV！） ===
+    lab_cam_cfg = {"position": [-2.62, 1.44, -3.72], "target": [-6.35, 1.24, -4.18], "fov": 56}
     cam_d = bpy.data.cameras.new("LabCam")
-    cam_d.lens = 22.0
+    cam_d.sensor_fit = "VERTICAL"
+    cam_d.sensor_height = 24.0
+    cam_d.lens = 24.0 / (2.0 * math.tan(math.radians(lab_cam_cfg["fov"]) * 0.5))
     cam_o = bpy.data.objects.new("LabCam", cam_d)
     sc.collection.objects.link(cam_o)
-    cam_o.location = Vector((-2.35, 3.68, 1.44))
-    look_v = Vector((-6.30, 4.18, 1.24)) - cam_o.location
+    cp, ct = lab_cam_cfg["position"], lab_cam_cfg["target"]
+    cam_o.location = Vector((cp[0], -cp[2], cp[1]))
+    look_v = Vector((ct[0], -ct[2], ct[1])) - cam_o.location
     cam_o.rotation_euler = look_v.to_track_quat("-Z", "Y").to_euler()
     sc.camera = cam_o
     sc.render.resolution_x = 1280
     sc.render.resolution_y = 720
-    sc.render.filepath = str(OUT / "lab-offline-preview.png")
+    sc.render.filepath = str(OUT / "lab-v24-offline.png")
     t0 = time.monotonic()
     bpy.ops.render.render(write_still=True)
     print(f"LAB_OFFLINE_PREVIEW_OK: {round(time.monotonic() - t0, 1)}s", flush=True)
@@ -1020,7 +1029,7 @@ def build_lab():
         print(f"LAB_BAKED {gname} ({res}px) in {round(time.monotonic() - ts, 1)}s", flush=True)
         return {"file": glb_p.name, "texture": jpg_p.name, "bytes": glb_p.stat().st_size}
 
-    # 先导出 direct_objs（屏幕、高清建筑线稿、油画小稿、龟背竹叶、常春藤、窗外橄榄叶簇）
+    # 先导出 direct_objs（屏幕、高清实验图版、龟背竹叶、常春藤、窗外橄榄叶簇；开启 JPEG 压缩大幅优化 direct.glb 体积！）
     bpy.ops.object.select_all(action="DESELECT")
     for o in direct_objs + outside_only:
         if o.name in bpy.data.objects:
@@ -1031,6 +1040,7 @@ def build_lab():
         use_selection=True,
         export_animations=False,
         export_materials="EXPORT",
+        export_image_format="AUTO",
         export_texcoords=True,
         export_normals=True,
     )
@@ -1052,8 +1062,7 @@ def build_lab():
         "room": "lab",
         "groups": groups_manifest,
         "direct": "direct.glb",
-        # 严格对齐效果图 1 的固定构图观察相机（Three.js 坐标：X=-2.55, Y=1.48, Z=-3.65 看向 -6.20, 1.30, -4.15）
-        "camera": {"position": [-2.62, 1.44, -3.72], "target": [-6.35, 1.24, -4.18], "fov": 60},
+        "camera": {"position": [-2.62, 1.44, -3.72], "target": [-6.35, 1.24, -4.18], "fov": 56},
     }
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     print("LAB_PIPELINE_COMPLETE", flush=True)
