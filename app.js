@@ -1,14 +1,16 @@
-/* rizet ngan. — Spatial Experience 2.2
- * AI Product Manager 个人品牌三维空间运行时
- * 涵盖：建筑编辑式全景与长引线导视、Guided/Explore 双模式与 8 态统一相机状态机、
- *       82° 实体门、六节点暖润灵动岛、五房间精选展品聚焦与差异化展陈层、
- *       独立长文出版物阅读器、页内大尺寸 iframe Demo、分级渲染与房间 Shader 预热。
+/* rizet ngan. — Spatial Experience 2.3
+ * AI Product Manager 个人品牌三维空间主运行时
+ * 集成模块：
+ *   - content.js       三层内容模型（Room / Content / Detail + window.RIZET_STORE 单一数据源）
+ *   - interaction.js   统一四态物件交互系统（IDLE → HOVER → INSPECT → OPEN：门/画作/海报/屏幕/物件）
+ *   - explore.js       纯第一人称自由探索控制器（无小人、Pointer Lock 门控、WASD/Shift/Space 重力跳跃与简化碰撞层）
+ *   - spaces-map.js    Spaces 建筑平面图与局部三维剖面空间导航（C 方案 + Entrance/Corridor 直达）
  */
 (() => {
   'use strict';
 
-  const T = THREE;
-  const DATA = window.RIZET_CONTENT;
+  const T = window.THREE;
+  const STORE = window.RIZET_STORE;
   const DEMOS = window.RIZET_DEMOS;
   const canvas = document.querySelector('#view');
   const $ = s => document.querySelector(s);
@@ -21,7 +23,7 @@
   let bootMs = 0;
   let warmupMs = 0;
 
-  // 性能分级（借鉴 ITom PerformanceContext：HIGH / MEDIUM / LOW 动态匹配像素比与各向异性过滤）
+  // 三档设备性能分级（HIGH / MEDIUM / LOW）
   const perfTier = (() => {
     const cores = navigator.hardwareConcurrency || 4;
     const mem = navigator.deviceMemory || 8;
@@ -38,9 +40,8 @@
 
   const PERIOD = 30;
   const ORIGIN = -0.35;
-  const EYE = 1.54;
-  const PLAYER_RADIUS = 0.22;
-  const zones = DATA.rooms;
+  const EYE = 1.56;
+  const zones = STORE.getRooms();
 
   /* ==================== 1. WebGL 渲染器与基础光照 ==================== */
   let renderer;
@@ -51,12 +52,11 @@
     fb.hidden = false;
     $('#loader').classList.add('done');
     $('#fallbackOpenIndex').onclick = () => {
-      const links = [
-        ...DATA.projects.map(p => `<li><strong>Work</strong> · ${p.title} — ${p.subtitle}</li>`),
-        ...DATA.experiments.map(e => `<li><strong>Lab</strong> · <a href="${e.demoUrl}" target="_blank" rel="noopener">${e.title} ↗</a></li>`),
-        ...DATA.notes.map(n => `<li><strong>Notes</strong> · ${n.title} (${n.date})</li>`),
-      ].join('');
-      fb.innerHTML = `<h2>rizet ngan. — AI Product Manager</h2><ul style="text-align:left;max-width:560px;line-height:1.9;">${links}</ul>`;
+      const blocks = STORE.getRooms().map(r => {
+        const items = STORE.getRoomContents(r.id).map(c => `<li>${c.title} — ${c.summary}</li>`).join('');
+        return `<section style="margin-bottom:14px;"><h3>${r.num} / ${r.code} · ${r.zh}</h3><ul>${items}</ul></section>`;
+      }).join('');
+      fb.innerHTML = `<div style="max-width:680px;max-height:85vh;overflow:auto;text-align:left;"><h2>Rizet Ngan — AI Product Manager</h2>${blocks}</div>`;
     };
     return;
   }
@@ -64,7 +64,7 @@
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, PERF_CONFIG.maxDpr));
   renderer.setSize(innerWidth, innerHeight, false);
   renderer.outputEncoding = T.sRGBEncoding;
-  renderer.toneMapping = T.NoToneMapping; // Cycles 烘焙图已内置 AgX 电影级色彩管理
+  renderer.toneMapping = T.NoToneMapping; // Cycles 烘焙图已内置 AgX 色彩管理
   renderer.shadowMap.enabled = false;
 
   const scene = new T.Scene();
@@ -106,6 +106,9 @@
     }
   }
 
+  // 统一四态物件交互管理器
+  const interactionMgr = new window.RizetInteraction.InteractionManager(scene, camera, reduced);
+
   /* ==================== 2. 360° 手绘天空穹顶 & 全景建筑模型台座 ==================== */
   const skyDome = new T.Mesh(
     new T.SphereGeometry(135, 48, 28),
@@ -114,7 +117,6 @@
   skyDome.renderOrder = -10;
   scene.add(skyDome);
 
-  // 全景专属建筑剖面台座与周边景观托盘（彻底告别漂浮火柴盒、Z-fighting 与背面穿帮！）
   const overviewStage = new T.Group();
   overviewStage.name = 'OverviewArchitecturalDiorama';
   {
@@ -124,12 +126,10 @@
     const wallCapMat = new T.MeshLambertMaterial({ color: new T.Color(0xebe7de).convertSRGBToLinear(), side: T.DoubleSide });
     const sectionCapMat = new T.MeshLambertMaterial({ color: new T.Color(0xd7d0c4).convertSRGBToLinear() });
 
-    // 宽阔柔暖建筑展台大地延伸层（远端平滑融进 overviewFog，消除任何地平硬切线）
     const groundDisc = new T.Mesh(new T.CylinderGeometry(148, 148, 0.2, 64), studioGroundMat);
     groundDisc.position.set(1.5, -0.98, -16);
     overviewStage.add(groundDisc);
 
-    // 建筑实体石灰岩台基（顶面 Y = -0.30，与建筑草地 Y ≈ -0.08 彻底拉开高度差，100% 杜绝 Z-fighting！）
     const plinth = new T.Mesh(new T.BoxGeometry(24.6, 0.56, 31.8), plinthMat);
     plinth.position.set(4.1, -0.58, -16);
     overviewStage.add(plinth);
@@ -138,7 +138,6 @@
     plinthStep.position.set(4.1, -0.82, -16);
     overviewStage.add(plinthStep);
 
-    // 柔和落地环境阴影渐变贴片
     const shCanvas = document.createElement('canvas');
     shCanvas.width = shCanvas.height = 256;
     const g = shCanvas.getContext('2d');
@@ -156,54 +155,52 @@
     shadowPlane.position.set(3.8, -0.86, -16);
     overviewStage.add(shadowPlane);
 
-    // 补齐房间西侧完整外立面（保证 360° 任意角度环绕绝无破洞穿帮！）
     const westExterior = new T.Mesh(new T.BoxGeometry(0.18, 3.66, 30.2), wallCapMat);
     westExterior.position.set(-7.34, 1.81, -16);
     overviewStage.add(westExterior);
 
-    // 房间与长廊墙顶精致剖面压顶封边（温柔盖住所有剖切黑边，如高端博物馆级实体建筑模型！）
-    const topCapWest = new T.Mesh(new T.BoxGeometry(0.42, 0.08, 30.24), sectionCapMat);
-    topCapWest.position.set(-7.22, 3.67, -16);
-    overviewStage.add(topCapWest);
+    const northCap = new T.Mesh(new T.BoxGeometry(10.0, 3.66, 0.22), wallCapMat);
+    northCap.position.set(-2.4, 1.81, -31.02);
+    overviewStage.add(northCap);
 
-    const topCapCorridorW = new T.Mesh(new T.BoxGeometry(0.50, 0.09, 30.24), sectionCapMat);
-    topCapCorridorW.position.set(-2.22, 3.68, -16);
+    const southCap = new T.Mesh(new T.BoxGeometry(5.3, 3.66, 0.22), wallCapMat);
+    southCap.position.set(-4.72, 1.81, -0.96);
+    overviewStage.add(southCap);
+
+    const topCapW = new T.Mesh(new T.BoxGeometry(0.38, 0.14, 30.2), sectionCapMat);
+    topCapW.position.set(-7.25, 3.72, -16);
+    overviewStage.add(topCapW);
+
+    const topCapCorridorW = new T.Mesh(new T.BoxGeometry(0.52, 0.14, 30.2), sectionCapMat);
+    topCapCorridorW.position.set(-2.22, 3.72, -16);
     overviewStage.add(topCapCorridorW);
 
-    const topCapCorridorE = new T.Mesh(new T.BoxGeometry(0.50, 0.09, 30.24), sectionCapMat);
-    topCapCorridorE.position.set(2.24, 3.68, -16);
+    const topCapCorridorE = new T.Mesh(new T.BoxGeometry(0.52, 0.14, 30.2), sectionCapMat);
+    topCapCorridorE.position.set(2.22, 3.72, -16);
     overviewStage.add(topCapCorridorE);
-
-    for (const zDiv of [-1.05, -7.0, -13.0, -19.0, -25.0, -30.95]) {
-      const divCap = new T.Mesh(new T.BoxGeometry(5.16, 0.08, 0.30), sectionCapMat);
-      divCap.position.set(-4.75, 3.67, zDiv);
-      overviewStage.add(divCap);
-    }
   }
   scene.add(overviewStage);
 
-  // 全景房间悬停柔和暖光指示框（鼠标移到建筑长引线时在对应房间上方温柔点亮）
   const roomHighlights = {};
   for (const z of zones) {
     const isGarden = z.id === 'courtyard';
-    const geo = new T.EdgesGeometry(new T.BoxGeometry(isGarden ? 6.2 : 4.9, 0.14, isGarden ? 9.0 : 5.7));
-    const mat = new T.LineBasicMaterial({
-      color: new T.Color(0xa56f58).convertSRGBToLinear(),
-      transparent: true,
-      opacity: 0,
-    });
-    const frame = new T.LineSegments(geo, mat);
-    frame.position.set(isGarden ? 6.2 : -4.75, isGarden ? 0.22 : 3.74, z.z);
-    overviewStage.add(frame);
-    roomHighlights[z.id] = { frame, mat, target: 0 };
+    const w = isGarden ? 8.2 : 5.1;
+    const d = 5.9;
+    const cx = isGarden ? 6.5 : -4.75;
+    const geo = new T.EdgesGeometry(new T.BoxGeometry(w, 0.22, d));
+    const mat = new T.LineBasicMaterial({ color: 0xa56f58, transparent: true, opacity: 0 });
+    const wire = new T.LineSegments(geo, mat);
+    wire.position.set(cx, isGarden ? 0.25 : 3.74, z.z);
+    overviewStage.add(wire);
+    roomHighlights[z.id] = { mat, target: 0 };
   }
 
-  /* ==================== 3. 动态镜面水池材质 ==================== */
+  /* ==================== 3. 动态镜面水池着色器 ==================== */
   const waterUniforms = {
     uTime: { value: 0 },
-    uSkyColor: { value: new T.Color(0xb6cde0).convertSRGBToLinear() },
-    uDeepColor: { value: new T.Color(0x45635d).convertSRGBToLinear() },
-    uSunColor: { value: new T.Color(0xfff1d2).convertSRGBToLinear() },
+    uSkyColor: { value: new T.Color(0x9fb8c9).convertSRGBToLinear() },
+    uDeepColor: { value: new T.Color(0x3a6477).convertSRGBToLinear() },
+    uSunColor: { value: new T.Color(0xfce8c0).convertSRGBToLinear() },
   };
   const waterMat = new T.ShaderMaterial({
     uniforms: waterUniforms,
@@ -237,90 +234,7 @@
     `,
   });
 
-  /* ==================== 4. 五房间精选三维热点元数据映射（每室 3 精选热点，隶属真实物件） ==================== */
-  const exhibitMeta = {
-    // 01 Lab · 实验工坊（3 热点：主显示器 / 手机立架 / 墙面草图与手稿）
-    'guided-reading': {
-      kind: 'experiment', category: 'Experiment · AI 阅读', status: '进行中',
-      title: '锚点式引导阅读原型', desc: '把 AI 阅读助手从全文摘要拉回带着问题精读原文。',
-      action: '体验 Demo', scope: 'lab', itemId: 'guided-reading', demoId: 'guided-reading',
-    },
-    'expression-mirror': {
-      kind: 'experiment', category: 'Experiment · 移动交互', status: '已验证',
-      title: '表达结构与节奏练习镜', desc: '纯本地实时诊断口语填充词、句长节奏与结论前置度。',
-      action: '体验 Demo', scope: 'lab', itemId: 'expression-mirror', demoId: 'expression-mirror',
-    },
-    'workflow-sandbox': {
-      kind: 'experiment', category: 'Experiment · 研究假设', status: '进行中',
-      title: '人机交接边界沙盒', desc: '对比全自动黑箱与关键节点人工确认的信任边界实验。',
-      action: '体验 Demo', scope: 'lab', itemId: 'workflow-sandbox', demoId: 'workflow-sandbox',
-    },
-    // 02 Work · 产品实践（3 热点：Actape 展框 / Snug 展框 / AI 工作流方法论展示台）
-    actape: {
-      kind: 'project', category: 'Project · Windows Desktop', status: '进行中',
-      title: 'Actape', desc: '把重复桌面操作沉淀为可编排、可审阅工作流的轻量化自动化产品。',
-      action: '查看案例', scope: 'work', itemId: 'actape',
-    },
-    snug: {
-      kind: 'project', category: 'Project · Companion UI', status: '已验证',
-      title: 'Snug for Windows', desc: '以注意力管理视角重构高频窗口切换与运行态收纳体验。',
-      action: '查看案例', scope: 'work', itemId: 'snug',
-    },
-    'ai-workflow-delivery': {
-      kind: 'project', category: 'Project · 组织协作与交付', status: '已验证',
-      title: '商业内容与产品协作的 AI 工作流方法论', desc: '源自多行业商业实践的 AI 场景评估、团队分工与交付风控框架。',
-      action: '查看案例', scope: 'work', itemId: 'ai-workflow-delivery',
-    },
-    // 03 Garden · 思考庭院（3 热点：Observations / Questions / Perspectives）
-    'garden-observations': {
-      kind: 'thought', category: 'Observations · 行业观察', status: '持续记录',
-      title: 'AI 交互与信息美学观察', desc: '从聊天框到工作台，观察好产品如何让复杂能力安静落地。',
-      action: '查看思考', scope: 'courtyard', itemId: 'thought-01', thoughtCategory: 'observations',
-    },
-    'garden-questions': {
-      kind: 'thought', category: 'Questions · 开放问题', status: '推敲中',
-      title: '正在追问的产品问题', desc: '关于体验节奏、“快”是否是唯一目标、Vibe Coding 时代的 PRD 价值。',
-      action: '查看思考', scope: 'courtyard', itemId: 'thought-03', thoughtCategory: 'questions',
-    },
-    'garden-perspectives': {
-      kind: 'thought', category: 'Perspectives · 产品判断', status: '观点沉淀',
-      title: '应用层壁垒与团队提效判断', desc: '基础模型快速跃迁下，工作流编排与团队经验沉淀才是真正护城河。',
-      action: '查看思考', scope: 'courtyard', itemId: 'thought-02', thoughtCategory: 'perspectives',
-    },
-    // 04 Notes · AI 与产品笔记（3 热点：Essays 展屏 / Product Notes 笔记卡 / Research 书架）
-    'essay-chat-to-workbench': {
-      kind: 'notes', category: 'Essays · 深度文章', status: '2 篇长文',
-      title: '深度产品观点文章', desc: '关于工作台范式演进与 Agent 三层授权信任边界的系统阐述。',
-      action: '阅读文章', scope: 'notes', itemId: 'essay-chat-to-workbench', noteGroup: 'essays',
-    },
-    'note-readwise-breakdown': {
-      kind: 'notes', category: 'Product Notes · 拆解与测评', status: '2 份笔记',
-      title: 'AI 产品拆解与体验测评', desc: 'Readwise Reader 7 维拆解与 Granola 6 维实测判断。',
-      action: '查看研究笔记', scope: 'notes', itemId: 'note-readwise-breakdown', noteGroup: 'product-notes',
-    },
-    'research-vibe-coding': {
-      kind: 'notes', category: 'Research · 研究记录', status: '长期专题',
-      title: 'Vibe Coding 与产品闭环研究', desc: '记录原型验证成本大幅下降后，产品经理在价值定义与协作中的演进。',
-      action: '查看研究笔记', scope: 'notes', itemId: 'research-vibe-coding', noteGroup: 'research',
-    },
-    // 05 About · 关于我（3 热点：个人档案展板 / 长凳收藏书册 / 展台理念立牌）
-    'about-archive': {
-      kind: 'about', category: 'About · 档案与联系', status: 'AI 产品经理',
-      title: '个人档案、商业实践与联系方式', desc: '省广、广东新华、希扬等真实商业实践背景与 GitHub / 交流入口。',
-      action: '查看详情', scope: 'about', itemId: 'about-me', focusDim: 3,
-    },
-    'about-craft': {
-      kind: 'about', category: 'About · 判断与关注', status: '方法论',
-      title: '产品判断如何形成与当前关注', desc: '一线业务算账、深度拆解标杆产品、亲手做原型三条互证回路。',
-      action: '查看详情', scope: 'about', itemId: 'about-me', focusDim: 2,
-    },
-    'about-story': {
-      kind: 'about', category: 'About · 个人叙事', status: '持续探索',
-      title: '我是谁、为何做 AI 产品与未来计划', desc: '一座非简历式的个人产品工坊：把判断沉淀为真实可体验的产品。',
-      action: '查看详情', scope: 'about', itemId: 'about-me', focusDim: 0,
-    },
-  };
-
+  /* ==================== 4. 烘焙房间加载与实体展品/悬挂海报布置 ==================== */
   function centerMeshOrigin(meshObj) {
     meshObj.updateMatrixWorld(true);
     const geo = meshObj.geometry.clone();
@@ -364,57 +278,53 @@
         if (/Gobo/i.test(nm)) {
           o.visible = false;
         } else if (/OutGardenWall|OutTerraceFloor|OutOlive|OutTrunk/i.test(nm)) {
-          // Lab 窗外假外景：仅在进入房间/长廊时显示，全景建筑剖面隐藏以保持建筑轮廓完整利落且不撞左侧文案！
           o.userData.overviewHide = true;
           if (/OutOlive/i.test(nm)) {
-            o.material = new T.MeshLambertMaterial({
-              map, alphaTest: 0.36, transparent: false, side: T.DoubleSide, color: 0xffffff,
-            });
+            o.material = new T.MeshLambertMaterial({ map, alphaTest: 0.36, transparent: false, side: T.DoubleSide, color: 0xffffff });
           } else if (map) {
             o.material = new T.MeshLambertMaterial({ map, side: T.DoubleSide, color: 0xf6f0e4 });
           } else {
             o.material = new T.MeshLambertMaterial({ color: old?.color || 0x7a6550 });
           }
         } else if (/MonsteraLeaf|Olive|ShelfIvy|Foliage|PlantLeaf|Vine|Lav/i.test(nm)) {
-          o.material = new T.MeshLambertMaterial({
-            map, alphaTest: 0.36, transparent: false, side: T.DoubleSide, color: 0xffffff,
-          });
+          o.material = new T.MeshLambertMaterial({ map, alphaTest: 0.36, transparent: false, side: T.DoubleSide, color: 0xffffff });
         } else if (/SCREEN__actape/i.test(nm)) {
           o.material = new T.MeshBasicMaterial({ map, side: T.DoubleSide });
           o.userData.exhibitId = 'guided-reading';
+          o.userData.registerKind = 'screen';
           centerMeshOrigin(o);
         } else if (/SCREEN__snug/i.test(nm)) {
           o.material = new T.MeshBasicMaterial({ map, side: T.DoubleSide });
           o.userData.exhibitId = 'expression-mirror';
+          o.userData.registerKind = 'screen';
           centerMeshOrigin(o);
-        } else if (/OpenSketchbook/i.test(nm)) {
-          o.material = new T.MeshLambertMaterial({ map, side: T.DoubleSide, color: 0xf8f3e8 });
-          o.userData.exhibitId = 'workflow-sandbox';
-          centerMeshOrigin(o);
-        } else if (/WallArchMain/i.test(nm)) {
+        } else if (/OpenSketchbook|WallArchMain/i.test(nm)) {
           o.material = new T.MeshLambertMaterial({ map, side: T.DoubleSide, color: 0xf8f3e8 });
           o.userData.exhibitId = 'workflow-sandbox';
           centerMeshOrigin(o);
         } else if (/Exhibit__actape/i.test(nm)) {
           o.material = new T.MeshBasicMaterial({ map, side: T.DoubleSide });
           o.userData.exhibitId = 'actape';
+          o.userData.registerKind = 'painting';
           centerMeshOrigin(o);
         } else if (/Exhibit__snug/i.test(nm)) {
           o.material = new T.MeshBasicMaterial({ map, side: T.DoubleSide });
           o.userData.exhibitId = 'snug';
+          o.userData.registerKind = 'painting';
           centerMeshOrigin(o);
         } else if (/Exhibit__notes/i.test(nm)) {
           o.material = new T.MeshBasicMaterial({ map, side: T.DoubleSide });
           o.userData.exhibitId = 'essay-chat-to-workbench';
+          o.userData.registerKind = 'screen';
           centerMeshOrigin(o);
         } else if (/NotesShelfCard/i.test(nm)) {
           o.material = new T.MeshLambertMaterial({ map, side: T.DoubleSide, color: 0xf8f3e8 });
           o.userData.exhibitId = 'note-readwise-breakdown';
           centerMeshOrigin(o);
         } else if (/Exhibit__about/i.test(nm)) {
-          // 动态同步最新 AI Product Manager 个人档案展板贴图！
           o.material = new T.MeshBasicMaterial({ map: updatedAboutTex || map, side: T.DoubleSide });
           o.userData.exhibitId = 'about-archive';
+          o.userData.registerKind = 'painting';
           centerMeshOrigin(o);
         } else if (map) {
           o.material = new T.MeshLambertMaterial({ map, side: T.DoubleSide, color: 0xf6f0e4 });
@@ -425,18 +335,56 @@
       bodyGrp.add(directG.scene);
     }
 
-    // 坚持 100% 原生 Blender Cycles 烘焙美学：用精确隐形热区绑定在房间真实烘焙主角物件上，绝不塞入突兀程序化硬块！
     const hitMat = new T.MeshBasicMaterial({ visible: false });
 
-    // Work 展馆第 3 个精选热点：绑定在中央烘焙石灰岩雕塑展台（与左右 Actape / Snug 展框形成三点博物馆策展三角）
+    // Work 展馆：西墙正中（Actape 与 Snug 画框之间、雕塑展台正上方）挂装建筑插画风双面悬挂海报（可脱离挂绳翻转 180°！）
     if (roomId === 'work') {
-      const workMethodHit = new T.Mesh(new T.BoxGeometry(1.15, 1.35, 1.65), hitMat);
-      workMethodHit.position.set(-6.05, 0.88, -10.05);
+      const wfDetail = STORE.getDetail('ai-workflow-delivery');
+      const wfContent = STORE.getContent('ai-workflow-delivery');
+      const poster = window.RizetInteraction.createHangingPoster({
+        objectId: 'ai-workflow-delivery',
+        kicker: 'WORK · METHODOLOGY',
+        num: '03',
+        title: wfContent.title,
+        subtitle: wfContent.subtitle,
+        backQuote: wfDetail.keyJudgment,
+        backPoints: ['真实业务综合交付成本优先', '模块化上下文 + 显性风控门禁', '省广 / 广东新华 / 希扬商业实践沉淀'],
+        accent: '#778064',
+        width: 0.62,
+        height: 0.84,
+      });
+      poster.position.set(-6.90, 2.15, -10.0);
+      poster.rotation.y = Math.PI * 0.5;
+      bodyGrp.add(poster);
+
+      // 中央石灰岩雕塑展台也保留精准热区指向同一策展主题
+      const workMethodHit = new T.Mesh(new T.BoxGeometry(1.05, 1.25, 1.55), hitMat);
+      workMethodHit.position.set(-6.05, 0.85, -10.05);
       workMethodHit.userData.exhibitId = 'ai-workflow-delivery';
       bodyGrp.add(workMethodHit);
     }
 
-    // Garden 思考庭院 3 个精选热点：左树影与石岸（Observations）、中景陶盆橄榄树与水池（Questions）、右远景赤陶矮墙与地中海拱门（Perspectives）
+    // Lab 实验室：右侧内墙挂装人机交接边界沙盒研究悬挂海报（可离绳翻转查看核心假设）
+    if (roomId === 'lab') {
+      const sbContent = STORE.getContent('workflow-sandbox');
+      const labPoster = window.RizetInteraction.createHangingPoster({
+        objectId: 'workflow-sandbox',
+        kicker: 'LAB · AGENT BOUNDARY',
+        num: '03',
+        title: sbContent.title,
+        subtitle: sbContent.subtitle,
+        backQuote: '按「可逆性 × 影响半径」把多步动作分级，只在不可逆关口停顿 3 秒请人拍板。',
+        backPoints: ['支持全自动 / 关键节点 / 逐步三种策略对比', '交互沙盒内置页内 iframe 沉浸体验', '与 Actape 安全机制双向互证'],
+        accent: '#a56f58',
+        width: 0.58,
+        height: 0.78,
+      });
+      labPoster.position.set(-3.45, 1.82, -6.78);
+      labPoster.rotation.y = 0;
+      bodyGrp.add(labPoster);
+    }
+
+    // Garden 思考庭院：绑定在原生景观主角上（左树影石岸 / 中景橄榄树水池 / 右远景赤陶拱门）
     if (roomId === 'courtyard') {
       const obsHit = new T.Mesh(new T.BoxGeometry(1.4, 2.0, 1.4), hitMat);
       obsHit.position.set(6.20, 1.65, -17.15);
@@ -454,7 +402,7 @@
       bodyGrp.add(pHit);
     }
 
-    // Notes 书房第 2/3 个精选热点：藏书墙左右分区热区（Product Notes / Research），配合书桌展屏（Essays）
+    // Notes 书房：藏书墙左右分区热区
     if (roomId === 'notes') {
       const researchHit = new T.Mesh(new T.BoxGeometry(0.55, 1.9, 2.1), hitMat);
       researchHit.position.set(-6.55, 1.85, -23.15);
@@ -467,7 +415,7 @@
       bodyGrp.add(notesHit);
     }
 
-    // About 个人档案室第 2/3 个精选热点：绑定在真实烘焙的左侧石膏展台雕塑（about-story）与下方深胡桃木长凳（about-craft）
+    // About 个人档案室：左侧石膏雕塑台与胡桃木长凳热区
     if (roomId === 'about') {
       const storyHit = new T.Mesh(new T.BoxGeometry(0.95, 1.85, 0.95), hitMat);
       storyHit.position.set(-6.40, 1.25, -26.80);
@@ -483,24 +431,7 @@
     return { body: bodyGrp, roof: roofGrp, manifest };
   }
 
-  /* ==================== 5. 碰撞边界与 3 段动态池 ==================== */
-  const solid = [];
-  for (const z of [-4, -10, -22, -28]) {
-    solid.push({ minX: -2.42, maxX: -1.98, minZ: z - 3.0, maxZ: z - 0.96 });
-    solid.push({ minX: -2.42, maxX: -1.98, minZ: z + 0.96, maxZ: z + 3.0 });
-    solid.push({ minX: -7.35, maxX: -7.02, minZ: z - 3.0, maxZ: z + 3.0 });
-    solid.push({ minX: -7.25, maxX: -2.20, minZ: z - 3.02, maxZ: z - 2.80 });
-    solid.push({ minX: -7.25, maxX: -2.20, minZ: z + 2.80, maxZ: z + 3.02 });
-  }
-  solid.push({ minX: -2.42, maxX: -1.98, minZ: -19.0, maxZ: -13.0 });
-  for (const z of [-4, -10, -22, -28]) {
-    solid.push({ minX: 1.98, maxX: 2.50, minZ: z - 3.0, maxZ: z + 3.0 });
-  }
-  solid.push({ minX: 1.98, maxX: 2.50, minZ: -19.0, maxZ: -17.6 });
-  solid.push({ minX: 1.98, maxX: 2.50, minZ: -14.4, maxZ: -13.0 });
-  solid.push({ minX: -5.52, maxX: -4.25, minZ: -5.32, maxZ: -2.52 });
-  solid.push({ minX: 4.45, maxX: 9.35, minZ: -22.5, maxZ: -8.5 });
-
+  /* ==================== 5. 3 段无限长廊循环池 & 资源启动 ==================== */
   const pool = [];
   const distantSegments = [];
   let activeIndex = null;
@@ -512,7 +443,6 @@
 
   function periodIndex(z) { return Math.floor((-1 - z) / PERIOD); }
   function mod(x, n) { return ((x % n) + n) % n; }
-  function localZ(z) { return -1 - mod(-1 - z, PERIOD); }
   function nearestWorldZ(z, ref) { return z + PERIOD * Math.round((ref - z) / PERIOD); }
   function nearestZone(z) {
     const ref = z - 2.4;
@@ -618,9 +548,7 @@
         if (!o.isMesh) return;
         const map = o.material?.map || null;
         if (map) { map.encoding = T.sRGBEncoding; map.anisotropy = maxAniso; }
-        o.material = new T.MeshLambertMaterial({
-          map, alphaTest: 0.36, transparent: false, side: T.DoubleSide, color: 0xffffff,
-        });
+        o.material = new T.MeshLambertMaterial({ map, alphaTest: 0.36, transparent: false, side: T.DoubleSide, color: 0xffffff });
       });
       unitBody.add(folG.scene);
       distantTemplate.add(folG.scene.clone(true));
@@ -631,7 +559,7 @@
       distantTemplate.add(waterG.scene.clone(true));
     }
 
-    // 加载 5 个已烘焙主题房间（体与屋顶严格分离，供全景剖面与室内探索共享）
+    // 加载 5 个主题房间
     const roomIds = ['lab', 'work', 'courtyard', 'notes', 'about'];
     const loadedRooms = await Promise.all(roomIds.map(id => loadBakedRoom(id, updatedAboutTex)));
     for (let i = 0; i < roomIds.length; i++) {
@@ -642,7 +570,26 @@
       roomManifests[roomIds[i]] = res.manifest;
     }
 
-    // 加载 5 扇精雕拱形实体门，并动态覆盖最新 Instrument Sans 门面贴图（实验工坊/产品实践/思考庭院/AI 与产品笔记/关于我）
+    // 在长廊 Lab 与 Work 门之间的石膏墙面挂装一幅长廊策展悬挂海报（指向深度文章《从对话框到工作台》）
+    const essayContent = STORE.getContent('essay-chat-to-workbench');
+    const essayDetail = STORE.getDetail('essay-chat-to-workbench');
+    const corridorPoster = window.RizetInteraction.createHangingPoster({
+      objectId: 'essay-chat-to-workbench',
+      kicker: 'NOTES · ESSAY',
+      num: '04',
+      title: '从对话框到工作台',
+      subtitle: essayContent.summary,
+      backQuote: essayDetail.quote,
+      backPoints: ['选中即上下文，省去反复口头复述', '修改即原地对比，Diff 一次确认', '对话退居逃生通道，对象重回主角'],
+      accent: '#594536',
+      width: 0.64,
+      height: 0.86,
+    });
+    corridorPoster.position.set(-1.97, 1.66, -6.10);
+    corridorPoster.rotation.y = Math.PI * 0.5;
+    unitBody.add(corridorPoster);
+
+    // 加载 5 扇实体门
     const doorTemplates = {};
     await Promise.all(
       zones.map(async z => {
@@ -658,7 +605,9 @@
           if (/DoorArtFront|DoorArtBack/i.test(nm)) {
             o.material = new T.MeshLambertMaterial({
               map: freshDoorTex || map,
-              color: 0xfbf6ec,
+              color: 0xf4eee2,
+              emissive: new T.Color(0x000000),
+              emissiveIntensity: 0,
               side: T.DoubleSide,
             });
             o.userData.doorFace = true;
@@ -682,12 +631,39 @@
       })
     );
 
-    // 实例化 3 段核心循环池 + 4 段远景视觉延展段
+    // 实例化 3 段循环池 + 绑定所有真实场景物件到 InteractionManager
     for (let i = 0; i < 3; i++) {
       const group = new T.Group();
       const body = unitBody.clone(true);
       const roof = unitRoof.clone(true);
       const doors = [];
+
+      // 为每一段独立克隆画作/屏幕/海报材质并注册至统一四态交互系统（严禁在 userData 存 Object3D 引用！）
+      body.traverse(o => {
+        if (o.userData?.isHangingPoster) {
+          const sheet = o.children.find(c => c.userData?.isPosterSheet);
+          if (sheet) {
+            let frontMat = null;
+            sheet.traverse(child => {
+              if (child.isMesh && child.material?.userData?.isSketchReveal) {
+                const mc = child.material.clone();
+                mc.uniforms = {
+                  uMap: { value: child.material.uniforms.uMap.value },
+                  uReveal: { value: 0.44 },
+                  uGlow: { value: 0.0 },
+                };
+                child.material = mc;
+                frontMat = mc;
+              }
+            });
+            interactionMgr.registerPoster(o, sheet, frontMat);
+          }
+        } else if (o.isMesh && o.userData?.registerKind === 'painting') {
+          interactionMgr.registerPainting(o, o.userData.exhibitId);
+        } else if (o.isMesh && o.userData?.registerKind === 'screen') {
+          interactionMgr.registerScreen(o, o.userData.exhibitId);
+        }
+      });
 
       for (const z of zones) {
         const pivot = new T.Group();
@@ -702,9 +678,18 @@
           openSign: isWest ? 1 : -1,
           angle: 0,
           isOpen: false,
+          hoverGlow: 0,
+          faceMats: [],
         };
         pivot.rotation.y = pivot.userData.baseYaw;
-        pivot.add(doorTemplates[z.id].clone(true));
+        const doorClone = doorTemplates[z.id].clone(true);
+        doorClone.traverse(m => {
+          if (m.isMesh && m.userData.doorFace) {
+            m.material = m.material.clone();
+            pivot.userData.faceMats.push(m.material);
+          }
+        });
+        pivot.add(doorClone);
         body.add(pivot);
         doors.push(pivot);
       }
@@ -721,14 +706,12 @@
       distantSegments.push(farSeg);
     }
 
-    // 房间材质与着色器预热（借鉴 ITom RoomWarmup）：隐藏加载幕前完成一次 GPU 编译，消除首次进房掉帧卡顿
+    // 房间材质与着色器 GPU 预热
     const warmStart = performance.now();
     syncSegments(ORIGIN, false);
-    camera.position.set(0, 1.54, -14);
+    camera.position.set(0, EYE, -14);
     camera.lookAt(-5, 1.4, -14);
-    try {
-      renderer.compile(scene, camera);
-    } catch {}
+    try { renderer.compile(scene, camera); } catch {}
     warmupMs = Math.round(performance.now() - warmStart);
 
     assetsReady = true;
@@ -736,24 +719,46 @@
     applyOverviewCameraInstant();
     bootMs = Math.round(performance.now() - bootStartMs);
     $('#loader').classList.add('done');
-    handleHashRoute();
+    handleHashRoute(true);
   }
 
-  /* ==================== 6. 统一 8 态相机状态机、双模式控制与单一转场交权 ==================== */
-  // 严格枚举：Overview | GuidedCorridor | GuidedRoom | ExploreRoom | RoomTransition | ObjectFocus | ContentReader | DemoExperience
+  /* ==================== 6. 统一相机状态机与纯第一人称 Explore 集成 ==================== */
   let camState = 'Overview';
-  let mode = 'overview'; // overview | guided | room | explore | reading（供 CSS data-mode 与兼容探针使用）
-  let navMode = (() => {
-    try { return localStorage.getItem('rizet_nav_mode') === 'explore' ? 'explore' : 'guided'; }
-    catch { return 'guided'; }
-  })();
-  const exploreCtrl = new window.RizetExplore.ExploreController(scene, reduced);
+  let mode = 'overview'; // overview | guided | room | explore | reading
+  let navMode = 'guided'; // 首次访问默认 Guided 空间导览
   let p = 0;
   let targetP = 0;
-  let enteredDeepCorridor = false; // 记录是否已深入无限长廊（防止在无限长廊后退时误触退回全景）
+  let enteredDeepCorridor = false;
   let overviewExitAccum = 0;
+  let customCameraLock = false;
 
-  // 光学中心偏移比例（1 = 桌面首页建筑居中于右侧 ~70% 视域；0 = 长廊/房间标准居中）
+  // 第一人称动态门通行检查：在 Explore 模式下靠近任意门自动开启或角度 >= 30° 即可穿门通行
+  function isDoorPassableForExplore(doorId, worldZ) {
+    for (const seg of pool) {
+      for (const door of seg.doors) {
+        const d = door.userData;
+        if (d.doorId !== doorId) continue;
+        const wz = d.stationZ + seg.group.position.z;
+        if (Math.abs(wz - worldZ) < 3.5) {
+          return Math.abs(d.angle) >= 0.45;
+        }
+      }
+    }
+    return false;
+  }
+
+  const exploreCtrl = new window.RizetExplore.FirstPersonExploreController(canvas, reduced, {
+    isDoorPassable: isDoorPassableForExplore,
+    onPointerLockChange: locked => {
+      syncExploreUI();
+      if (!locked) {
+        hideObjectTag(true);
+        hideCrosshairLabel();
+      }
+    },
+  });
+
+  // 光学中心偏移（桌面首页建筑稳居右侧 ~71%）
   let viewOffsetWeight = 1;
   function applyCameraViewOffset(weight) {
     viewOffsetWeight = clamp(weight, 0, 1);
@@ -771,7 +776,6 @@
     return innerWidth < 1360 ? 48.0 : 45.0;
   }
 
-  // 全景轨道相机参数（默认 3/4 建筑模型黄金视角，留足上方纯净暖象牙画幅给建筑长引线）
   const orbitTarget = V(0.5, 0.8, -16.0);
   const orbit = {
     az: 0.62,
@@ -782,47 +786,57 @@
     targetRadius: overviewDesktopRadius(),
   };
 
-  // Guided 长廊自由观察（鼠标移动即可阻尼观察，滚轮平滑回正并缓存回正期间的滚轮输入）
+  // Guided 长廊免拖拽自由观察与滚轮平滑回正
   let corridorLookYaw = 0;
   let corridorLookPitch = 0;
   let corridorTargetYaw = 0;
   let corridorTargetPitch = 0;
-  let corridorManualHold = false; // 拖拽后保持观察角直至滚轮回正
+  let corridorManualHold = false;
   let recenteringLook = false;
   let queuedCorridorWheel = 0;
-  let lastMouseExplore = null;
 
-  // 兼容旧键盘状态集合（Explore 内部独立维护按键，统一在此清理）
-  const pose = V(0, 0, ORIGIN);
-  const vel = V(0, 0, 0);
-  const keys = new Set();
-
-  // 当前所在房间与返回记录
   let room = null;
   let roomReturnP = 0;
-
-  // 相机实时状态
   const pos = camera.position;
-  const look = V(0, 1.54, -16);
+  const look = V(0, EYE, -16);
   const ray = new T.Raycaster();
   const pointerNDC = new T.Vector2();
 
-  // 单一平滑转场控制器（防冲突、支持随时打断并从当前位置无缝接续）
   let transition = null;
   let transitionSeq = 0;
-
-  // 展品聚焦与阅读前视角快照（确保关闭阅读器后 100% 精准还原！）
   let preReadSnapshot = null;
+  let preFocusSnapshot = null;
 
-  // 首次引导状态（操作后即消隐，不再重复打扰）
   let overviewGuideDismissed = false;
   let corridorGuideShown = false;
   let corridorGuideTimer = 0;
-
-  // 指针交互追踪（准确区分点击 vs 拖动观察）
   let pointerState = null;
+
+  // 实体门两步交互状态（Hover → Inspect → Open）
+  let hoveredDoorId = null;
+  let inspectedDoor = null; // { zone, worldZ }
   let activeDoorCue = null;
+
+  // 建筑全览图纸标签预览状态
+  let overviewSelectedRoomId = null;
+
+  // 浮层管理状态
   let hoveredExhibit = null;
+  let hoveredExhibitObj = null;
+  let pendingHoverId = null;
+  let pendingHoverObj = null;
+  let pendingHoverPos = { x: 0, y: 0 };
+  let hoverShowTimer = 0;
+  let hoverHideTimer = 0;
+  let pointerOnPreview = false;
+
+  let activeObjectDetailId = null;
+  let objectDetailSuspended = false;
+  let activeDemoId = null;
+  let demoReturnTo = 'space';
+  let readerReturnTo = 'space';
+  let activeRoomDrawerId = null;
+  let readerRenderSeq = 0;
 
   function curvePoint(t) { return V(0, EYE, ORIGIN - PERIOD * t); }
   function progressFor(z) { return (ORIGIN - z) / PERIOD; }
@@ -889,9 +903,54 @@
     transition = null;
   }
 
+  function isOverlayBlocking3D() {
+    return !demoOverlay.hidden || !readerOverlay.hidden || !objectDetailEl.hidden
+      || !roomDrawerEl.hidden || spacesMap.isOpen || !doorInspectCard.hidden;
+  }
+
+  function syncExploreUI() {
+    const isExp = mode === 'explore' && !transition;
+    const blocked = isOverlayBlocking3D();
+    const isMob = innerWidth < 780;
+
+    // 准星仅在桌面 Pointer Lock 激活且无遮挡面板时显现
+    const showCrosshair = isExp && !blocked && exploreCtrl.pointerLocked && !isMob;
+    exploreCrosshair.hidden = !showCrosshair;
+
+    // 主动门控条：桌面 Explore 未捕获鼠标且无面板遮挡时显现（绝不自动捕获鼠标！）
+    const showGate = isExp && !blocked && !exploreCtrl.pointerLocked && !isMob;
+    exploreGate.hidden = !showGate;
+    if (showGate) {
+      $('#exploreStartBtn').textContent = exploreCtrl.hasStarted ? '继续探索' : '开始探索';
+    }
+
+    // 移动端 Explore 显示方向垫与跳跃键（不强制 Pointer Lock）
+    mobilePad.hidden = !(isExp && !blocked && isMob);
+
+    // Explore 漫游进某房间时，顶部 #roomBar 同步允许查看本室全部内容
+    if (isExp) {
+      const zId = exploreCtrl.currentZoneId;
+      const inNamedRoom = zId && zId !== 'corridor';
+      $('#roomBar').hidden = !inNamedRoom;
+      if (inNamedRoom) {
+        const st = STORE.getRoom(zId);
+        if (st) {
+          room = { station: st, z: nearestWorldZ(st.z, exploreCtrl.feetPos.z) };
+          document.body.dataset.room = st.id;
+        }
+      } else {
+        delete document.body.dataset.room;
+      }
+    }
+  }
+
+  function hideCrosshairLabel() {
+    exploreCrosshair.classList.remove('is-interactive');
+    crosshairLabel.hidden = true;
+  }
+
   function setNavModePreference(next, applyNow = false) {
     navMode = next === 'explore' ? 'explore' : 'guided';
-    try { localStorage.setItem('rizet_nav_mode', navMode); } catch {}
     document.body.dataset.navMode = navMode;
     const gBtn = $('#modeGuided');
     const eBtn = $('#modeExplore');
@@ -902,144 +961,91 @@
       eBtn.setAttribute('aria-pressed', String(navMode === 'explore'));
     }
     const primaryBtn = $('#heroPrimaryAction');
-    if (primaryBtn) primaryBtn.textContent = navMode === 'explore' ? '开始探索' : '进入长廊';
+    if (primaryBtn) primaryBtn.textContent = navMode === 'explore' ? '进入自由探索' : '进入长廊';
     const hintText = $('#overviewHintText');
     if (hintText) {
       hintText.textContent = navMode === 'explore'
-        ? '拖动环绕建筑 · 点击房间或「开始探索」进入室内'
+        ? '拖动环绕建筑 · 点击「进入自由探索」步入第一人称空间'
         : '拖动环绕建筑 · 滚动进入长廊';
     }
     if (!applyNow || mode === 'reading' || isOverlayBlocking3D()) return;
+
     if (navMode === 'explore') {
-      if (mode === 'room' && room) {
-        activateExploreInCurrentRoom();
-      } else if (mode === 'guided') {
-        const nearest = nearestZone(curvePoint(p).z);
-        enterRoom(nearest.id, { enterExploreAfter: true });
+      if (mode === 'overview') {
+        enterCorridorFromOverview({ enterExploreAfter: true });
+      } else if (mode === 'guided' || mode === 'room') {
+        activateFirstPersonExplore();
       }
     } else {
-      if (mode === 'explore' && room) {
-        exitExploreToGuidedRoom();
+      if (mode === 'explore') {
+        exitExploreToGuided();
       }
     }
   }
-  setNavModePreference(navMode, false);
 
-  function activateExploreInCurrentRoom() {
-    if (!room || transition) return;
-    if (navMode !== 'explore') setNavModePreference('explore', false);
-    const st = room.station;
-    syncSegments(room.z, false);
-    exploreCtrl.enter(st.id, room.z, pos, look);
-    setModeUI('explore', st);
-    camera.fov = innerWidth < 780 ? 60 : 54;
+  function activateFirstPersonExplore() {
+    if (transition) return;
+    closeDoorInspect();
+    hideOverviewPreview();
+    collapseIsland(true);
+    const zoneHint = room ? room.station.id : 'corridor';
+    syncSegments(pos.z, false);
+    exploreCtrl.enterAt(pos, look, zoneHint);
+    setModeUI('explore', room?.station || null);
+    camera.fov = innerWidth < 780 ? 62 : 56;
+    applyCameraViewOffset(0);
     camera.updateProjectionMatrix();
-    updateExploreCueUI();
+    syncExploreUI();
   }
 
-  function exitExploreToGuidedRoom() {
-    if (!room) return;
-    const st = room.station;
-    const dest = roomCameraPose(st, room.z);
-    room.position.copy(dest.position);
-    room.target.copy(dest.target);
-    room.fov = dest.fov;
+  function exitExploreToGuided() {
+    const zId = exploreCtrl.currentZoneId;
+    const curZ = exploreCtrl.feetPos.z;
     exploreCtrl.leave();
-    updateExploreCueUI();
-    setModeUI('room', st);
-    startTransition({
-      duration: 0.62,
-      fromPos: pos,
-      midPos: pos.clone().lerp(dest.position, 0.5),
-      toPos: dest.position,
-      fromLook: look,
-      toLook: dest.target,
-      fromFov: camera.fov,
-      toFov: dest.fov,
-      onDone: () => {
-        camState = 'GuidedRoom';
-      },
-    });
-  }
+    syncExploreUI();
 
-  function updateExploreCueUI(stepInfo = null) {
-    const cue = $('#exploreCue');
-    const txt = $('#exploreCueText');
-    const btn = $('#exploreCueAction');
-    const pad = $('#mobilePad');
-    if (!cue || !pad) return;
-
-    const isExplore = mode === 'explore' && !transition;
-    pad.hidden = !(isExplore && innerWidth < 780);
-    if (!isExplore) {
-      cue.hidden = true;
-      return;
-    }
-
-    const b = exploreCtrl.getBounds();
-    const curRoomId = exploreCtrl.roomId;
-    if (stepInfo?.wallLift) {
-      txt.textContent = `正在近赏 ${stepInfo.wallLift.title} · 按 Esc 或移动退出`;
-      btn.textContent = '查看完整案例';
-      btn.hidden = false;
-      btn.onclick = () => {
-        const id = stepInfo.wallLift.exhibitId;
-        openReader({ scope: 'work', itemId: id });
-      };
-      cue.hidden = false;
-    } else if (stepInfo?.surface === 'desk') {
-      txt.textContent = '已跃上工作台 · 走到桌缘或点击可落回地面';
-      btn.textContent = '落回地面';
-      btn.hidden = false;
-      btn.onclick = () => exploreCtrl.startAutoDismount(1, 0);
-      cue.hidden = false;
-    } else if (stepInfo?.nearExit) {
-      txt.textContent = '已靠近房间门洞 · 继续前行或点击返回长廊';
-      btn.textContent = '穿过门洞回长廊';
-      btn.hidden = false;
-      btn.onclick = () => leaveRoom(0);
-      cue.hidden = false;
-    } else if (curRoomId === 'lab' && b.autoMount) {
-      const am = b.autoMount;
-      const dz = exploreCtrl.charPos.z - exploreCtrl.roomZ;
-      const nearDesk = exploreCtrl.charPos.x >= am.triggerMinX - 0.35 && exploreCtrl.charPos.x <= am.triggerMaxX + 0.35
-        && dz >= am.triggerMinDz - 0.3 && dz <= am.triggerMaxDz + 0.3;
-      if (nearDesk) {
-        txt.textContent = '胡桃木工作台 · 持续朝桌面行走或点击跃上桌面';
-        btn.textContent = '跃上桌面';
-        btn.hidden = false;
-        btn.onclick = () => exploreCtrl.startAutoMount();
-        cue.hidden = false;
-      } else {
-        txt.textContent = 'WASD 移动 · 鼠标观察 · 滚轮调节距离 · F 切导览';
-        btn.hidden = true;
-        cue.hidden = false;
-      }
-    } else if (curRoomId === 'work' && b.wallLifts) {
-      const nearWl = b.wallLifts.find(wl => Math.hypot(exploreCtrl.charPos.x - wl.triggerX, (exploreCtrl.charPos.z - exploreCtrl.roomZ) - wl.triggerDz) < 1.35);
-      if (nearWl) {
-        txt.textContent = `${nearWl.title} 展框 · 靠近墙面即可悬升近赏`;
-        btn.textContent = '悬升近赏';
-        btn.hidden = false;
-        btn.onclick = () => exploreCtrl.startWallLift(nearWl);
-        cue.hidden = false;
-      } else {
-        txt.textContent = 'WASD 移动 · 鼠标观察 · 滚轮调节距离 · F 切导览';
-        btn.hidden = true;
-        cue.hidden = false;
-      }
+    if (zId && zId !== 'corridor') {
+      const st = STORE.getRoom(zId);
+      const wz = nearestWorldZ(st.z, curZ);
+      const dest = roomCameraPose(st, wz);
+      room = { station: st, z: wz, ...dest };
+      setModeUI('room', st);
+      startTransition({
+        duration: 0.56,
+        fromPos: pos,
+        midPos: pos.clone().lerp(dest.position, 0.5),
+        toPos: dest.position,
+        fromLook: look,
+        toLook: dest.target,
+        fromFov: camera.fov,
+        toFov: dest.fov,
+        onDone: () => { camState = 'GuidedRoom'; },
+      });
     } else {
-      txt.textContent = 'WASD 移动 · 鼠标观察 · 滚轮调节距离 · F 切导览';
-      btn.hidden = true;
-      cue.hidden = false;
+      room = null;
+      p = targetP = progressFor(curZ);
+      if (p > 0.22) enteredDeepCorridor = true;
+      const destPos = curvePoint(p);
+      const destLook = destPos.clone().add(V(0, 0, -14));
+      setModeUI('guided');
+      startTransition({
+        duration: 0.52,
+        fromPos: pos,
+        midPos: pos.clone().lerp(destPos, 0.5),
+        toPos: destPos,
+        fromLook: look,
+        toLook: destLook,
+        fromFov: camera.fov,
+        toFov: innerWidth < 780 ? 58 : 44,
+        onDone: () => { camState = 'GuidedCorridor'; },
+      });
     }
   }
 
   function dismissOverviewGuide() {
     if (overviewGuideDismissed) return;
     overviewGuideDismissed = true;
-    const hint = $('#overviewHint');
-    if (hint) hint.classList.add('is-dismissed');
+    $('#overviewHint')?.classList.add('is-dismissed');
   }
 
   function showCorridorGuideOnce() {
@@ -1076,45 +1082,48 @@
     else delete document.body.dataset.room;
 
     const isOverview = newMode === 'overview';
-    const inRoom = newMode === 'room' || newMode === 'explore';
+    const inRoom = newMode === 'room';
     $('#overviewHero').classList.toggle('is-hidden', !isOverview);
     $('#overviewCallouts').classList.toggle('is-hidden', !isOverview);
     $('#calloutSvg').classList.toggle('is-hidden', !isOverview);
     $('#roomBar').hidden = !inRoom;
-    // 任务书第六章：全景不显示灵动岛；长廊与房间显示；阅读器打开时隐藏
     const isl = $('#island');
     if (isl) isl.hidden = isOverview || newMode === 'reading';
 
-    if (newMode !== 'guided') hideDoorAction();
-    if (!inRoom) hideObjectTag();
-    updateExploreCueUI();
+    if (!isOverview) hideOverviewPreview();
+    if (newMode !== 'guided') {
+      hideDoorAction();
+      closeDoorInspect();
+    }
+    if (newMode === 'overview' || newMode === 'reading') hideObjectTag(true);
+    syncExploreUI();
     updateIslandState();
   }
 
-  // 全景 → 长廊：连续平滑推拉降落穿入入口（零黑屏！）
-  function enterCorridorFromOverview() {
+  function enterCorridorFromOverview({ enterExploreAfter = false, targetZ = ORIGIN } = {}) {
     if (transition) return;
-    if (mode !== 'overview') return;
     dismissOverviewGuide();
+    hideOverviewPreview();
     collapseIsland(true);
     exploreCtrl.leave();
-    p = targetP = 0;
-    enteredDeepCorridor = false;
+    p = targetP = progressFor(targetZ);
+    enteredDeepCorridor = p > 0.22;
     overviewExitAccum = 0;
     corridorLookYaw = corridorTargetYaw = 0;
     corridorLookPitch = corridorTargetPitch = 0;
     corridorManualHold = false;
     recenteringLook = false;
     queuedCorridorWheel = 0;
-    const targetPos = curvePoint(0);
+
+    const targetPos = curvePoint(p);
     const targetLook = targetPos.clone().add(V(0, 0, -14));
-    const midPos = V(0.5, 4.2, 5.2);
+    const midPos = V(0.5, 4.2, targetPos.z + 5.2);
     const targetFov = innerWidth < 780 ? 58 : 44;
 
     setModeUI('guided');
     let switchedToCorridor = false;
     startTransition({
-      duration: 1.12,
+      duration: 1.06,
       fromPos: pos,
       midPos,
       toPos: targetPos,
@@ -1125,29 +1134,68 @@
       onProgress: t => {
         if (!switchedToCorridor && t > 0.56) {
           switchedToCorridor = true;
-          syncSegments(ORIGIN, false);
+          syncSegments(targetPos.z, false);
         }
       },
       onDone: () => {
-        camState = 'GuidedCorridor';
-        syncSegments(ORIGIN, false);
-        showCorridorGuideOnce();
+        syncSegments(targetPos.z, false);
+        if (enterExploreAfter || navMode === 'explore') {
+          activateFirstPersonExplore();
+        } else {
+          camState = 'GuidedCorridor';
+          showCorridorGuideOnce();
+        }
       },
     });
   }
 
-  // 长廊/房间 → 全景总览：平滑升空回到建筑剖面总览
+  function jumpToWaypoint(waypointId) {
+    const wp = STORE.waypoints[waypointId];
+    if (!wp || transition) return;
+    closeAllOverlays(true);
+    const wasOverview = mode === 'overview';
+    const wasExplore = mode === 'explore';
+    if (wasOverview) {
+      enterCorridorFromOverview({ enterExploreAfter: navMode === 'explore', targetZ: wp.z });
+      return;
+    }
+    if (wasExplore) exploreCtrl.leave();
+    room = null;
+    p = targetP = progressFor(wp.z);
+    enteredDeepCorridor = waypointId === 'corridor';
+    corridorLookYaw = corridorTargetYaw = 0;
+    corridorLookPitch = corridorTargetPitch = 0;
+    corridorManualHold = false;
+    recenteringLook = false;
+    queuedCorridorWheel = 0;
+    const destPos = curvePoint(p);
+    const destLook = destPos.clone().add(V(0, 0, -14));
+    setModeUI('guided');
+    syncSegments(destPos.z, false);
+    startTransition({
+      duration: 0.78,
+      fromPos: pos,
+      midPos: pos.clone().lerp(destPos, 0.5),
+      toPos: destPos,
+      fromLook: look,
+      toLook: destLook,
+      fromFov: camera.fov,
+      toFov: innerWidth < 780 ? 58 : 44,
+      onDone: () => {
+        syncSegments(destPos.z, false);
+        if (wasExplore || navMode === 'explore') activateFirstPersonExplore();
+        else camState = 'GuidedCorridor';
+      },
+    });
+  }
+
   function returnToOverview() {
     if (mode === 'overview' && !transition && !isOverlayBlocking3D()) return;
-    closeDemoExperience(true);
-    if (!readerOverlay.hidden) closeReader(true);
-    closeObjectDetail(true);
+    closeAllOverlays(true);
     cancelTransition();
     collapseIsland(true);
     exploreCtrl.leave();
     room = null;
-    keys.clear();
-    vel.set(0, 0, 0);
     corridorLookYaw = corridorTargetYaw = 0;
     corridorLookPitch = corridorTargetPitch = 0;
     corridorManualHold = false;
@@ -1160,9 +1208,10 @@
     const midPos = V(pos.x * 0.5 + toPos.x * 0.5, Math.max(pos.y + 6.5, 10.5), pos.z * 0.4 + toPos.z * 0.6);
 
     setModeUI('overview');
+    clearUrlHashIfManaged();
     let switchedToDiorama = false;
     startTransition({
-      duration: 1.05,
+      duration: 1.02,
       fromPos: pos,
       midPos,
       toPos,
@@ -1205,23 +1254,18 @@
     return { position: V(portrait ? -2.15 : -2.65, 1.54, worldZ + 0.15), target: V(-6.8, 1.48, worldZ), fov: portrait ? 66 : 56 };
   }
 
-  // 进入目标房间（统一防连点状态锁；自动区分全景直达与真实穿门进房，支持自动衔接 Explore 模式）
-  function enterRoom(roomId, { enterExploreAfter = null } = {}) {
-    if (transition) return; // 状态保护：同一时间仅允许一个转场，防连点叠动画！
-    const station = zones.find(z => z.id === roomId);
+  function enterRoom(roomId, { enterExploreAfter = null, pushHistory = true } = {}) {
+    if (transition) return;
+    const station = STORE.getRoom(roomId);
     if (!station) return;
     if (room && room.station.id === roomId && (mode === 'room' || mode === 'explore') && !isOverlayBlocking3D()) {
-      if (enterExploreAfter === true && mode === 'room') activateExploreInCurrentRoom();
+      if (enterExploreAfter === true && mode === 'room') activateFirstPersonExplore();
       return;
     }
-    closeDemoExperience(true);
-    if (!readerOverlay.hidden) closeReader(true);
-    closeObjectDetail(true);
+    closeAllOverlays(true);
     collapseIsland(true);
     dismissOverviewGuide();
     dismissCorridorGuide();
-    keys.clear();
-    vel.set(0, 0, 0);
 
     const wasOverview = mode === 'overview';
     const wasExplore = mode === 'explore';
@@ -1243,17 +1287,17 @@
     recenteringLook = false;
     queuedCorridorWheel = 0;
 
-    // 真实拱门通道中点（从长廊穿过真实拱门进入室内；从全景沿更短流畅弧线降落）
     const doorwayMid = wasOverview
       ? V(station.side < 0 ? 1.8 : 4.2, 6.2, worldZ + 3.2)
       : V(station.side * 1.05, 1.54, worldZ + 0.12);
 
     setModeUI('room', station);
     if (!wasOverview) syncSegments(worldZ, false);
+    if (pushHistory) syncUrlHash('room', roomId, true);
 
     let revealedInterior = !wasOverview;
     startTransition({
-      duration: wasOverview ? 1.08 : 0.88,
+      duration: wasOverview ? 1.05 : 0.86,
       fromPos: pos,
       midPos: doorwayMid,
       toPos: dest.position,
@@ -1270,7 +1314,7 @@
       onDone: () => {
         syncSegments(worldZ, false);
         if (shouldExplore) {
-          activateExploreInCurrentRoom();
+          activateFirstPersonExplore();
         } else {
           camState = 'GuidedRoom';
         }
@@ -1278,19 +1322,15 @@
     });
   }
 
-  // 反向穿门优雅退回长廊，精确恢复进入前长廊位置与浏览进度，并按滚轮方向衔接六段式导览
   function leaveRoom(extraDelta = 0) {
     if (transition) return;
     if (!room && mode !== 'room' && mode !== 'explore') return;
-    closeDemoExperience(true);
-    if (!readerOverlay.hidden) closeReader(true);
-    closeObjectDetail(true);
+    closeAllOverlays(true);
     if (mode === 'explore') exploreCtrl.leave();
     const curRoom = room;
     const restoreP = roomReturnP ?? p;
     const restorePos = curvePoint(restoreP);
     const restoreLook = restorePos.clone().add(V(0, 0, -14));
-    // 沿真实拱门出口回廊：先转向门洞并穿过真实入口回到长廊轴线
     const doorwayMid = curRoom
       ? V(curRoom.station.side * 0.95, 1.54, curRoom.z + 0.22)
       : pos.clone().lerp(restorePos, 0.5);
@@ -1303,9 +1343,10 @@
     recenteringLook = false;
     queuedCorridorWheel = 0;
     setModeUI('guided');
+    clearUrlHashIfManaged();
 
     startTransition({
-      duration: 0.82,
+      duration: 0.80,
       fromPos: pos,
       midPos: doorwayMid,
       toPos: restorePos,
@@ -1324,23 +1365,52 @@
     });
   }
 
-  /* ==================== 7. 首页五个建筑式长引线标签（Architectural Callouts） ==================== */
+  /* ==================== 7. 首页建筑图纸式长引线标签（先预览、后明确进入） ==================== */
   const calloutSvg = $('#calloutSvg');
   const calloutHost = $('#overviewCallouts');
   const mobileOverviewBar = $('#mobileOverviewBar');
+  const overviewRoomPreview = $('#overviewRoomPreview');
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const callouts = {};
-  let hoveredCalloutId = null;
 
   function setCalloutHover(roomId) {
-    hoveredCalloutId = roomId;
     for (const z of zones) {
-      const on = z.id === roomId;
+      const on = z.id === roomId || z.id === overviewSelectedRoomId;
       roomHighlights[z.id].target = on ? 0.92 : 0;
-      callouts[z.id].el.classList.toggle('is-active', on);
+      callouts[z.id].el.classList.toggle('is-active', z.id === roomId);
+      callouts[z.id].el.classList.toggle('is-selected', z.id === overviewSelectedRoomId);
       callouts[z.id].svgGroup.classList.toggle('is-active', on);
     }
   }
+
+  function showOverviewPreview(roomId) {
+    const r = STORE.getRoom(roomId);
+    if (!r) return;
+    overviewSelectedRoomId = roomId;
+    setCalloutHover(roomId);
+    $('#orpCode').textContent = `${r.num} / ${r.code}`;
+    $('#orpTitle').textContent = `${r.label} · ${r.zh}`;
+    $('#orpDesc').textContent = r.shortDesc;
+    overviewRoomPreview.hidden = false;
+  }
+
+  function hideOverviewPreview() {
+    overviewSelectedRoomId = null;
+    overviewRoomPreview.hidden = true;
+    setCalloutHover(null);
+  }
+
+  $('#orpClose').onclick = () => hideOverviewPreview();
+  $('#orpEnter').onclick = () => {
+    const rid = overviewSelectedRoomId;
+    hideOverviewPreview();
+    if (rid) enterRoom(rid);
+  };
+  $('#orpOpenMap').onclick = () => {
+    const rid = overviewSelectedRoomId;
+    hideOverviewPreview();
+    openSpacesMap(rid);
+  };
 
   for (const z of zones) {
     const g = document.createElementNS(SVG_NS, 'g');
@@ -1360,7 +1430,7 @@
     btn.type = 'button';
     btn.className = 'arch-callout';
     btn.dataset.room = z.id;
-    btn.setAttribute('aria-label', `${z.num} ${z.label} ${z.zh}`);
+    btn.setAttribute('aria-label', `${z.num} ${z.label} ${z.zh} 预览空间`);
     btn.innerHTML = `
       <span class="arch-callout-code">${z.num} / ${z.code}</span>
       <span class="arch-callout-zh">${z.zh}</span>
@@ -1372,8 +1442,8 @@
     btn.addEventListener('focus', () => setCalloutHover(z.id));
     btn.addEventListener('blur', () => setCalloutHover(null));
     btn.addEventListener('click', () => {
-      setCalloutHover(null);
-      enterRoom(z.id);
+      dismissOverviewGuide();
+      showOverviewPreview(z.id);
     });
     calloutHost.append(btn);
 
@@ -1382,7 +1452,10 @@
     mobBtn.className = 'mob-room-btn';
     mobBtn.dataset.room = z.id;
     mobBtn.innerHTML = `<strong>${z.num} ${z.label}</strong><span>${z.zh}</span>`;
-    mobBtn.addEventListener('click', () => enterRoom(z.id));
+    mobBtn.addEventListener('click', () => {
+      dismissOverviewGuide();
+      showOverviewPreview(z.id);
+    });
     mobileOverviewBar.append(mobBtn);
 
     callouts[z.id] = { z, el: btn, svgGroup: g, poly, dot, ring, lastPts: null };
@@ -1393,36 +1466,13 @@
     return ccw(a, c, d) !== ccw(b, c, d) && ccw(a, b, c) !== ccw(a, b, d);
   }
 
-  function distributeSlots(items, minY, maxY, minGap) {
-    items.sort((a, b) => a.desiredY - b.desiredY);
-    for (let i = 0; i < items.length; i++) {
-      items[i].ly = clamp(items[i].desiredY, minY, maxY);
-      if (i > 0 && items[i].ly < items[i - 1].ly + minGap) {
-        items[i].ly = items[i - 1].ly + minGap;
-      }
-    }
-    if (items.length && items[items.length - 1].ly > maxY) {
-      let over = items[items.length - 1].ly - maxY;
-      for (let i = items.length - 1; i >= 0; i--) {
-        items[i].ly = Math.max(minY, items[i].ly - over);
-        if (i > 0 && items[i - 1].ly > items[i].ly - minGap) {
-          over = items[i - 1].ly - (items[i].ly - minGap);
-        } else {
-          over = 0;
-        }
-      }
-    }
-  }
-
   function updateOverviewCallouts() {
-    if (mode !== 'overview' || !assetsReady) return;
+    if (mode !== 'overview' || !assetsReady || customCameraLock) return;
     const W = innerWidth;
     const H = innerHeight;
     const portrait = isCompactOverview();
 
-    if (!portrait) {
-      calloutSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    }
+    if (!portrait) calloutSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
 
     const items = [];
     const camPos = camera.position;
@@ -1430,7 +1480,7 @@
 
     for (const z of zones) {
       const isGarden = z.id === 'courtyard';
-      const anchor = V(isGarden ? 5.2 : -4.75, isGarden ? 1.35 : 2.55, z.z);
+      const anchor = V(z.anchor.x, z.anchor.y, z.anchor.z);
       const p3 = anchor.clone().project(camera);
       const c = callouts[z.id];
       if (p3.z > 1 || p3.z < -1) {
@@ -1446,8 +1496,7 @@
       const ax = (p3.x + 1) * 0.5 * W;
       const ay = (1 - p3.y) * 0.5 * H;
       const dist = camPos.distanceTo(anchor);
-      // 背面环绕建筑外墙时，远侧房间锚点轻柔弱化（不遮蔽主体、悬停可立刻高亮）
-      const occluded = !isGarden && camPos.x < -7.6 && dist > centerDist + 1.2
+      const occluded = (!isGarden && camPos.x < -7.6 && dist > centerDist + 1.2)
         || (isGarden && camPos.x < -9.5 && dist > centerDist + 4.5);
 
       c.el.classList.toggle('is-occluded', occluded);
@@ -1458,13 +1507,12 @@
         c,
         ax,
         ay,
-        w: Math.max(106, c.el.offsetWidth || 112),
-        h: Math.max(38, c.el.offsetHeight || 42),
+        w: Math.max(118, c.el.offsetWidth || 126),
+        h: Math.max(46, c.el.offsetHeight || 50),
       });
     }
 
     if (portrait) {
-      // 移动端：紧凑编号圆点直接落在建筑锚点上，做轻量防重叠排斥
       for (const it of items) {
         it.px = clamp(it.ax, 28, W - 28);
         it.py = clamp(it.ay, 215, H - 110);
@@ -1488,24 +1536,18 @@
         }
       }
       for (const it of items) {
-        it.c.el.classList.remove('is-right-aligned');
         it.c.el.style.transform = `translate(${it.px.toFixed(1)}px, ${it.py.toFixed(1)}px) translate(-50%, -50%)`;
       }
       return;
     }
 
-    // 桌面端：经典建筑剖面制图长引线 —— 统一向上引出至建筑上缘之外的纯净暖象牙留白带！
-    // 按锚点屏幕 X 从左到右严格单调排布，确保：
-    // 1) 文字全部落在建筑上方纯净浅底上，零树叶/深墙遮挡；
-    // 2) 左界严格 >= 33% 绝不碰触左侧品牌叙事；右界严格留边；
-    // 3) 5 条垂直+轻微斜折 1px 建筑标尺引线在任意环绕角度 100% 零交叉、零文字重叠！
+    // 桌面端建筑图纸式水平长引线标签：严格位于建筑上方纯净暖象牙留白带，零交叉、零重叠、不挡左侧叙事
     const byX = [...items].sort((a, b) => a.ax - b.ax);
-    const bandLeft = Math.max(W * 0.34, 424);
-    const bandRight = W - 40;
-    const minColGap = 18;
-    const topBandY = 128; // 顶栏下方纯净暖象牙留白带基准高度（位于建筑轮廓之上）
+    const bandLeft = Math.max(W * 0.34, 426);
+    const bandRight = W - 36;
+    const minColGap = 14;
+    const topBandY = 146;
 
-    // 水平防重叠分布：每个标签尽量贴近自己锚点的 X，再双向推开确保零碰撞
     for (const it of byX) {
       it.lx = clamp(it.ax - it.w * 0.5, bandLeft, bandRight - it.w);
     }
@@ -1527,25 +1569,20 @@
       }
     }
 
-    // 阶梯错落高度（按锚点真实前后景微调高低，避免任意斜折线穿过邻项水平底线）
     for (let i = 0; i < byX.length; i++) {
       const it = byX[i];
-      const maxTopY = Math.min(234, it.ay - 48);
-      // 奇数项略低 28px，若右侧紧邻项锚点更靠左则抬高 28px 让出折线通道
-      const stepOffset = i % 2 === 1 ? 30 : 0;
-      it.ly = clamp(topBandY + stepOffset, 118, Math.max(118, maxTopY));
+      const maxTopY = Math.min(238, it.ay - 48);
+      const stepOffset = i % 2 === 1 ? 36 : 0;
+      it.ly = clamp(topBandY + stepOffset, 128, Math.max(128, maxTopY));
     }
 
     for (let i = 0; i < byX.length; i++) {
       const it = byX[i];
       const anchorX = it.ax;
       const anchorY = it.ay;
-      // 尽量从标签靠锚点一侧垂直引出，避免长斜线扫过相邻标签底线
-      const stemX = clamp(anchorX, it.lx + 2, it.lx + it.w - 2);
-      const lineEndX = Math.abs(stemX - it.lx) <= Math.abs(stemX - (it.lx + it.w)) ? it.lx + it.w : it.lx;
+      const stemX = clamp(anchorX, it.lx + 10, it.lx + it.w - 10);
 
-      it.c.el.classList.remove('is-right-aligned');
-      it.c.el.style.transform = `translate(${it.lx.toFixed(1)}px, ${(it.ly - it.h + 4).toFixed(1)}px)`;
+      it.c.el.style.transform = `translate(${it.lx.toFixed(1)}px, ${(it.ly - it.h).toFixed(1)}px)`;
       it.c.dot.setAttribute('cx', anchorX.toFixed(1));
       it.c.dot.setAttribute('cy', anchorY.toFixed(1));
       it.c.ring.setAttribute('cx', anchorX.toFixed(1));
@@ -1553,28 +1590,27 @@
 
       const bendY = Math.min(anchorY - 14, it.ly + 16);
       const pts = Math.abs(anchorX - stemX) < 5
-        ? `${anchorX.toFixed(1)},${anchorY.toFixed(1)} ${stemX.toFixed(1)},${it.ly.toFixed(1)} ${lineEndX.toFixed(1)},${it.ly.toFixed(1)}`
-        : `${anchorX.toFixed(1)},${anchorY.toFixed(1)} ${anchorX.toFixed(1)},${Math.max(it.ly + 12, bendY).toFixed(1)} ${stemX.toFixed(1)},${it.ly.toFixed(1)} ${lineEndX.toFixed(1)},${it.ly.toFixed(1)}`;
+        ? `${anchorX.toFixed(1)},${anchorY.toFixed(1)} ${stemX.toFixed(1)},${it.ly.toFixed(1)}`
+        : `${anchorX.toFixed(1)},${anchorY.toFixed(1)} ${anchorX.toFixed(1)},${Math.max(it.ly + 12, bendY).toFixed(1)} ${stemX.toFixed(1)},${it.ly.toFixed(1)}`;
       it.c.poly.setAttribute('points', pts);
       it.c.lastPts = [
         { x: anchorX, y: anchorY },
         { x: stemX, y: it.ly },
-        { x: lineEndX, y: it.ly },
       ];
     }
   }
 
-  /* ==================== 8. 底部唯一导航：六节点暖润灵动岛（单容器形变） ==================== */
+  /* ==================== 8. 底部六段式灵动岛（严格顺序：Lab / Work / Garden / Notes / About / Corridor） ==================== */
   const ISLAND_NODES = [
+    ...zones.map(z => ({ ...z, shortLabel: z.label })),
     {
       id: 'corridor',
       label: 'Corridor',
-      shortLabel: '长廊',
-      zh: '长廊',
-      doorImg: 'assets/doors/lab.jpg',
-      shortPreview: '地中海暖白拱廊，连接五个主题空间',
+      shortLabel: 'Corridor',
+      zh: '无限长廊',
+      doorImg: STORE.waypoints.corridor.doorImg,
+      shortDesc: STORE.waypoints.corridor.shortDesc,
     },
-    ...zones.map(z => ({ ...z, shortLabel: z.label })),
   ];
 
   const islandEl = $('#island');
@@ -1584,14 +1620,12 @@
   let islandCloseTimer = 0;
 
   for (const node of ISLAND_NODES) {
-    // 静默态：六个小点 + 极简短文字标签
     const pill = document.createElement('span');
     pill.className = 'island-pill-node';
     pill.dataset.node = node.id;
     pill.innerHTML = `<i class="island-pill-dot" aria-hidden="true"></i><span class="island-pill-txt">${node.shortLabel}</span>`;
     islandCompact.append(pill);
 
-    // 展开态：英文名 + 中文副名 + 悬停内联单条微预览
     const item = document.createElement('button');
     item.type = 'button';
     item.className = 'island-item';
@@ -1622,7 +1656,7 @@
     if (!islandExpanded) return;
     $('#islandPreviewImg').src = node.doorImg;
     $('#islandPreviewTitle').textContent = `${node.label} · ${node.zh}`;
-    $('#islandPreviewDesc').textContent = node.shortPreview;
+    $('#islandPreviewDesc').textContent = node.shortDesc || node.shortPreview || '';
     islandEl.classList.add('has-preview');
   }
 
@@ -1649,9 +1683,7 @@
     else islandCloseTimer = setTimeout(doClose, 260);
   }
 
-  islandEl.addEventListener('pointerenter', e => {
-    if (e.pointerType === 'mouse') expandIsland();
-  });
+  islandEl.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') expandIsland(); });
   islandEl.addEventListener('pointerleave', e => {
     if (e.pointerType === 'mouse') {
       hideIslandPreview();
@@ -1676,7 +1708,7 @@
       if (!islandEl.contains(document.activeElement) && !islandEl.matches(':hover')) collapseIsland(true);
     }, 180);
   });
-  // 灵动岛区域绝不劫持画布滚轮穿行
+  // 长廊滚动时不抢夺滚轮事件
   islandEl.addEventListener('wheel', e => {
     e.preventDefault();
     handleWheelScroll(e.deltaY * (e.deltaMode === 1 ? 16 : 1));
@@ -1685,15 +1717,10 @@
     if (islandExpanded && !islandEl.contains(e.target)) collapseIsland(true);
   });
 
-  function currentZoneObj() {
-    if (mode === 'overview') return null;
-    if (room) return room.station;
-    return nearestZone(curvePoint(p).z);
-  }
-
   function currentIslandNodeId() {
     if (mode === 'overview') return null;
-    if ((mode === 'room' || mode === 'explore') && room) return room.station.id;
+    if (mode === 'explore') return exploreCtrl.currentZoneId || 'corridor';
+    if (mode === 'room' && room) return room.station.id;
     return 'corridor';
   }
 
@@ -1710,19 +1737,51 @@
     });
   }
 
-  /* ==================== 9. 实体门 82° 充分展开与贴近动作提示 ==================== */
+  /* ==================== 9. 实体门四态交互（Hover 微开显色 → Inspect 空间简介 → Open 充分展开入室） ==================== */
   const doorActionEl = $('#doorAction');
+  const doorInspectCard = $('#doorInspectCard');
+
   function hideDoorAction() {
     activeDoorCue = null;
     doorActionEl.hidden = true;
   }
+
+  function openDoorInspect(roomId, worldZ = null) {
+    const st = STORE.getRoom(roomId);
+    if (!st) return;
+    if (mode === 'explore') exploreCtrl.releaseLock();
+    hideDoorAction();
+    hideObjectTag(true);
+    collapseIsland(true);
+    inspectedDoor = { zone: st, worldZ: worldZ ?? nearestWorldZ(st.z, pos.z) };
+    $('#dicCode').textContent = `${st.num} / ${st.code}`;
+    $('#dicTitle').textContent = `${st.label} · ${st.zh}`;
+    $('#dicDesc').textContent = st.shortDesc;
+    doorInspectCard.hidden = false;
+    syncExploreUI();
+  }
+
+  function closeDoorInspect() {
+    inspectedDoor = null;
+    doorInspectCard.hidden = true;
+    syncExploreUI();
+  }
+
   doorActionEl.addEventListener('click', () => {
-    if (activeDoorCue) enterRoom(activeDoorCue.id);
+    if (activeDoorCue) openDoorInspect(activeDoorCue.id);
   });
+  $('#dicClose').onclick = () => closeDoorInspect();
+  $('#dicCancel').onclick = () => closeDoorInspect();
+  $('#dicEnter').onclick = () => {
+    const rid = inspectedDoor?.zone?.id;
+    closeDoorInspect();
+    if (rid) enterRoom(rid);
+  };
 
   function updateDoors(dt) {
     const isGuided = mode === 'guided' && !transition;
     const isOverview = mode === 'overview';
+    const isExplore = mode === 'explore' && !transition;
     let bestDoor = null;
     let bestScore = Infinity;
 
@@ -1731,46 +1790,76 @@
         const d = door.userData;
         const worldZ = d.stationZ + seg.group.position.z;
         const ahead = pos.z - worldZ;
+        const distToDoor = Math.hypot(pos.x - (d.side < 0 ? -2.06 : 2.06), pos.z - worldZ);
+        const isHovered = hoveredDoorId === d.doorId && distToDoor < 10.5;
+        const isInspected = inspectedDoor?.zone?.id === d.doorId && Math.abs(worldZ - inspectedDoor.worldZ) < 3.5;
+
         let targetAngle = 0;
+        let targetGlow = 0;
 
         if (isOverview) {
-          // 全景建筑模型状态下：五扇艺术拱门保持轻巧微开 28°，既展示门面艺术又露出室内通透空间
           targetAngle = d.openSign * Math.PI * 0.16;
+        } else if (isExplore) {
+          // 纯第一人称自由探索：靠近门洞 < 2.65m 时自动大方展开至 86°，解除碰撞盒供玩家自由步入/步出五房间！
+          if (distToDoor < 2.65) {
+            d.isOpen = true;
+          } else if (distToDoor > 3.6) {
+            d.isOpen = false;
+          }
+          if (d.isOpen) {
+            targetAngle = d.openSign * Math.PI * 0.48;
+            targetGlow = 0.22;
+          } else if (isHovered || isInspected) {
+            targetAngle = d.openSign * Math.PI * 0.12;
+            targetGlow = 0.28;
+          }
         } else if (isGuided) {
-          // 滞回防抖：接近进入 [1.0, 8.2] 区间充分展开至约 82°（Math.PI * 0.455），离开后平稳收回
-          if (!d.isOpen && ahead >= 1.2 && ahead <= 7.8) d.isOpen = true;
-          else if (d.isOpen && (ahead < 0.35 || ahead > 8.8)) d.isOpen = false;
+          if (isInspected) {
+            targetAngle = d.openSign * Math.PI * 0.18;
+            targetGlow = 0.30;
+          } else if (isHovered) {
+            // HOVER 态：门扇微开 ~16° + 门面显色提亮
+            targetAngle = d.openSign * Math.PI * 0.10;
+            targetGlow = 0.28;
+          }
+          // 靠近门洞自然迎客微开与提示（保持优雅仪式感，点击后先预览再确认入室）
+          if (!d.isOpen && ahead >= 1.2 && ahead <= 7.6) d.isOpen = true;
+          else if (d.isOpen && (ahead < 0.35 || ahead > 8.6)) d.isOpen = false;
 
           if (d.isOpen) {
-            const ramp = clamp((8.2 - ahead) / 2.2, 0.35, 1) * clamp((ahead - 0.3) / 1.4, 0.35, 1);
-            targetAngle = d.openSign * (0.455 * Math.PI) * ramp;
-            if (Math.abs(d.angle) > 0.72 && Math.abs(ahead - 4.2) < bestScore) {
+            const ramp = clamp((8.0 - ahead) / 2.2, 0.35, 1) * clamp((ahead - 0.3) / 1.4, 0.35, 1);
+            const proximityAngle = d.openSign * (isInspected ? 0.28 : 0.455) * Math.PI * ramp;
+            if (Math.abs(proximityAngle) > Math.abs(targetAngle)) targetAngle = proximityAngle;
+            if (Math.abs(d.angle) > 0.65 && Math.abs(ahead - 4.2) < bestScore) {
               bestScore = Math.abs(ahead - 4.2);
-              bestDoor = { door, worldZ, zone: zones.find(z => z.id === d.doorId) };
+              bestDoor = { door, worldZ, zone: STORE.getRoom(d.doorId) };
             }
           }
-        } else if (mode === 'room' || mode === 'explore') {
+        } else if (mode === 'room') {
           targetAngle = d.openSign * Math.PI * 0.94;
         }
 
-        door.visible = !((mode === 'room' || mode === 'explore') && room && d.doorId === room.station.id && !transition && !exploreCtrl.nearExit);
-        d.angle = reduced ? targetAngle : lerp(d.angle, targetAngle, 1 - Math.exp(-dt * 6.8));
+        door.visible = !(mode === 'room' && room && d.doorId === room.station.id && !transition);
+        const damp = reduced ? 1 : 1 - Math.exp(-dt * 7.2);
+        d.angle = lerp(d.angle, targetAngle, damp);
+        d.hoverGlow = lerp(d.hoverGlow || 0, targetGlow, damp);
         door.rotation.y = d.baseYaw + d.angle;
+        for (const fm of d.faceMats || []) {
+          fm.emissive.setRGB(0.28 * d.hoverGlow, 0.22 * d.hoverGlow, 0.16 * d.hoverGlow);
+        }
         door.updateMatrixWorld(true);
       }
     }
 
-    // 靠近且门充分展开时，在门侧外下缘温和展示单一轻量动作提示（绝不遮挡门画主角，也不重复堆叠房间名）
-    if (bestDoor && isGuided && !islandExpanded) {
+    if (bestDoor && isGuided && !islandExpanded && !inspectedDoor && !isOverlayBlocking3D()) {
       const anchor = V(bestDoor.zone.side * 1.62, 0.88, bestDoor.worldZ + 0.72);
       const prj = anchor.project(camera);
       if (prj.z > -1 && prj.z < 1 && Math.abs(prj.x) < 0.88) {
         activeDoorCue = bestDoor.zone;
-        const lbl = $('#doorActionLabel');
-        if (lbl) lbl.textContent = `${bestDoor.zone.label} · ${bestDoor.zone.zh}`;
-        doorActionEl.setAttribute('aria-label', `进入 ${bestDoor.zone.label} ${bestDoor.zone.zh}`);
+        $('#doorActionLabel').textContent = `${bestDoor.zone.label} · ${bestDoor.zone.zh}`;
+        doorActionEl.setAttribute('aria-label', `查看 ${bestDoor.zone.label} ${bestDoor.zone.zh} 空间介绍`);
         doorActionEl.hidden = false;
-        const sx = clamp((prj.x + 1) * 0.5 * innerWidth, 100, innerWidth - 100);
+        const sx = clamp((prj.x + 1) * 0.5 * innerWidth, 110, innerWidth - 110);
         const sy = clamp((1 - prj.y) * 0.5 * innerHeight, 96, innerHeight - 110);
         doorActionEl.style.left = `${sx.toFixed(1)}px`;
         doorActionEl.style.top = `${sy.toFixed(1)}px`;
@@ -1782,36 +1871,56 @@
     }
   }
 
-  /* ==================== 10. 房间稳定 Hover Preview、差异化 Object Detail 与页内 iframe Demo ==================== */
+  /* ==================== 10. 展品微预览、INSPECT 飞入/翻转展陈层、房间抽屉与 Spaces ==================== */
   const objectTagEl = $('#objectTag');
   const objectDetailEl = $('#objectDetail');
   const objectDetailBody = $('#objectDetailBody');
   const objectDetailKind = $('#objectDetailKind');
+  const roomDrawerEl = $('#roomDrawer');
+  const roomDrawerBody = $('#roomDrawerBody');
   const demoOverlay = $('#demoOverlay');
   const demoFrame = $('#demoFrame');
   const readerOverlay = $('#readerOverlay');
   const readerSidebar = $('#readerSidebar');
   const readerArticle = $('#readerArticle');
   const readerProgress = $('#readerProgress');
+  const exploreCrosshair = $('#exploreCrosshair');
+  const crosshairLabel = $('#crosshairLabel');
+  const exploreGate = $('#exploreGate');
+  const mobilePad = $('#mobilePad');
 
-  let hoveredExhibitObj = null;
-  let pendingHoverId = null;
-  let pendingHoverObj = null;
-  let pendingHoverPos = { x: 0, y: 0 };
-  let hoverShowTimer = 0;
-  let hoverHideTimer = 0;
-  let pointerOnPreview = false;
+  // 初始化 Spaces 建筑平面图控制器
+  const spacesMap = new window.RizetSpacesMap.SpacesMapController({
+    onEnterRoom: rid => enterRoom(rid),
+    onJumpWaypoint: wpId => jumpToWaypoint(wpId),
+    onClose: () => {
+      syncExploreUI();
+      canvas.focus({ preventScroll: true });
+    },
+  });
 
-  let activeObjectDetailId = null;
-  let objectDetailSuspended = false;
-  let preFocusSnapshot = null;
-  let activeDemoId = null;
-  let demoReturnTo = 'space'; // 'space' | 'detail' | 'reader'
-  let readerReturnTo = 'space'; // 'space' | 'detail'
-  let readerRenderSeq = 0;
+  function openSpacesMap(preselectRoomId = null) {
+    if (mode === 'explore') exploreCtrl.releaseLock();
+    hideObjectTag(true);
+    closeDoorInspect();
+    collapseIsland(true);
+    const locId = mode === 'overview' ? 'overview'
+      : mode === 'explore' ? (exploreCtrl.currentZoneId || 'corridor')
+      : room ? room.station.id : 'corridor';
+    spacesMap.open(locId);
+    if (preselectRoomId) spacesMap.selectRoom(preselectRoomId);
+    syncExploreUI();
+  }
 
-  function isOverlayBlocking3D() {
-    return !demoOverlay.hidden || !readerOverlay.hidden || !objectDetailEl.hidden;
+  function closeAllOverlays(instant = false) {
+    closeDemoExperience(instant);
+    if (!readerOverlay.hidden) closeReader(instant);
+    closeRoomDrawer();
+    closeObjectDetail(instant);
+    closeDoorInspect();
+    hideOverviewPreview();
+    if (spacesMap.isOpen) spacesMap.close(true);
+    hideObjectTag(true);
   }
 
   function captureSpaceSnapshot() {
@@ -1836,8 +1945,8 @@
     corridorLookPitch = corridorTargetPitch = snap.corridorLookPitch;
     exploreCtrl.clearInput();
 
-    const targetOffset = snap.offset ?? (snap.mode === 'overview' && innerWidth >= 780 ? 1 : 0);
-    if (instant || (pos.distanceTo(snap.pos) < 0.04 && look.distanceTo(snap.look) < 0.04)) {
+    const targetOffset = snap.offset ?? (snap.mode === 'overview' && !isCompactOverview() ? 1 : 0);
+    if (instant || snap.mode === 'explore' || (pos.distanceTo(snap.pos) < 0.04 && look.distanceTo(snap.look) < 0.04)) {
       pos.copy(snap.pos);
       look.copy(snap.look);
       camera.fov = snap.fov;
@@ -1859,27 +1968,27 @@
         fromOffset: viewOffsetWeight,
         toOffset: targetOffset,
         onDone: () => {
-          camState = snap.camState || (snap.mode === 'explore' ? 'ExploreRoom' : snap.mode === 'room' ? 'GuidedRoom' : snap.mode === 'overview' ? 'Overview' : 'GuidedCorridor');
+          camState = snap.camState || (snap.mode === 'room' ? 'GuidedRoom' : snap.mode === 'overview' ? 'Overview' : 'GuidedCorridor');
         },
       });
     }
+    syncExploreUI();
   }
 
   function renderObjectTagNow(exhibitId, exhibitObj, clientX, clientY) {
-    const info = exhibitMeta[exhibitId];
-    if (!info || isOverlayBlocking3D()) return hideObjectTag(true);
+    const bind = STORE.getObjectBinding(exhibitId);
+    if (!bind || !bind.content || isOverlayBlocking3D()) return hideObjectTag(true);
     hoveredExhibit = exhibitId;
     hoveredExhibitObj = exhibitObj || hoveredExhibitObj;
-    $('#objectTagCategory').textContent = info.category;
-    const statusEl = $('#objectTagStatus');
-    if (statusEl) statusEl.textContent = info.status || '';
-    $('#objectTagTitle').textContent = info.title;
-    $('#objectTagDesc').textContent = info.desc;
-    $('#objectTagBtn').textContent = info.action;
+    $('#objectTagCategory').textContent = bind.category;
+    $('#objectTagStatus').textContent = bind.content.status || '';
+    $('#objectTagTitle').textContent = bind.content.title;
+    $('#objectTagDesc').textContent = bind.content.summary;
+    $('#objectTagBtn').textContent = bind.action;
     objectTagEl.hidden = false;
 
     const cardW = 286;
-    const cardH = 148;
+    const cardH = 152;
     const px = clientX + 18 + cardW > innerWidth - 16
       ? Math.max(16, clientX - cardW - 18)
       : Math.max(16, clientX + 18);
@@ -1890,7 +1999,7 @@
 
   function scheduleObjectTag(exhibitId, exhibitObj, clientX, clientY) {
     clearTimeout(hoverHideTimer);
-    if (!exhibitMeta[exhibitId] || isOverlayBlocking3D()) {
+    if (!STORE.getObjectBinding(exhibitId) || isOverlayBlocking3D()) {
       hideObjectTag(true);
       return;
     }
@@ -1904,7 +2013,7 @@
     clearTimeout(hoverShowTimer);
     pendingHoverId = exhibitId;
     hoverShowTimer = setTimeout(() => {
-      if (pendingHoverId === exhibitId && !isOverlayBlocking3D() && (mode === 'room' || mode === 'explore') && !transition) {
+      if (pendingHoverId === exhibitId && !isOverlayBlocking3D() && !transition) {
         renderObjectTagNow(exhibitId, pendingHoverObj, pendingHoverPos.x, pendingHoverPos.y);
       }
     }, 200);
@@ -1932,14 +2041,8 @@
     }, 150);
   }
 
-  objectTagEl.addEventListener('pointerenter', () => {
-    pointerOnPreview = true;
-    clearTimeout(hoverHideTimer);
-  });
-  objectTagEl.addEventListener('pointerleave', () => {
-    pointerOnPreview = false;
-    hideObjectTag(false);
-  });
+  objectTagEl.addEventListener('pointerenter', () => { pointerOnPreview = true; clearTimeout(hoverHideTimer); });
+  objectTagEl.addEventListener('pointerleave', () => { pointerOnPreview = false; hideObjectTag(false); });
   $('#objectTagBtn').addEventListener('click', e => {
     e.stopPropagation();
     const id = hoveredExhibit;
@@ -1967,151 +2070,129 @@
     return a;
   }
 
-  function renderObjectDetailContent(exhibitId) {
-    const info = exhibitMeta[exhibitId];
-    if (!info) return;
-    objectDetailEl.className = `object-detail kind-${info.kind}`;
-    objectDetailKind.textContent = info.category;
+  function renderObjectDetailContent(objectId) {
+    const bind = STORE.getObjectBinding(objectId);
+    if (!bind || !bind.content) return;
+    const c = bind.content;
+    const d = bind.detail || {};
+
+    objectDetailEl.className = `object-detail kind-${c.type}`;
+    objectDetailKind.textContent = bind.category;
     objectDetailBody.replaceChildren();
 
-    const kind = info.kind;
-    if (kind === 'project') {
-      const proj = DATA.projects.find(p => p.id === info.itemId);
-      if (!proj) return;
-      const isEnTitle = /^[A-Za-z0-9\s.-]+$/.test(proj.title);
+    if (c.type === 'project') {
+      const isEnTitle = /^[A-Za-z0-9\s.-]+$/.test(c.title);
       objectDetailBody.innerHTML = `
         <div class="article-meta-row">
-          <span class="article-pill is-warm">${proj.status}</span>
-          <span>${proj.platform}</span>
+          <span class="article-pill is-warm">${c.status}</span>
+          <span>${d.platform || ''}</span>
           <span>·</span>
-          <span>${proj.date}</span>
+          <span>${c.date}</span>
         </div>
-        <h3 class="od-title${isEnTitle ? ' is-serif' : ''}">${proj.title}</h3>
-        <p class="od-sub">${proj.subtitle}</p>
-        ${proj.cover ? `<img class="od-cover" src="${proj.cover}" alt="${proj.title}">` : ''}
-        <div class="od-callout"><strong>核心产品判断：</strong>${proj.keyJudgment}</div>
+        <h3 class="od-title${isEnTitle ? ' is-serif' : ''}">${c.title}</h3>
+        <p class="od-sub">${c.subtitle}</p>
+        ${c.cover ? `<img class="od-cover" src="${c.cover}" alt="${c.title}">` : ''}
+        <div class="od-callout"><strong>核心产品判断：</strong>${d.keyJudgment || c.summary}</div>
         <div class="od-mini-grid">
-          <div class="od-mini-item"><h5>${proj.sections[0].heading}</h5><p>${proj.sections[0].body}</p></div>
-          <div class="od-mini-item"><h5>${proj.sections[3].heading}</h5><p>${proj.sections[3].body}</p></div>
-          <div class="od-mini-item"><h5>${proj.sections[9].heading}</h5><p>${proj.sections[9].body}</p></div>
+          <div class="od-mini-item"><h5>${d.sections[1].heading}</h5><p>${d.sections[1].body}</p></div>
+          <div class="od-mini-item"><h5>${d.sections[6].heading}</h5><p>${d.sections[6].body}</p></div>
         </div>
       `;
       const actions = document.createElement('div');
       actions.className = 'od-actions';
-      actions.append(makeDetailBtn('阅读完整 11 维案例', 'article-link-btn', () => {
-        openReader({ scope: 'work', itemId: proj.id, fromDetail: true });
+      actions.append(makeDetailBtn('阅读完整案例详情', 'article-link-btn', () => {
+        openReader({ contentId: c.id, fromDetail: true });
       }));
-      for (const lk of proj.links || []) {
-        if (lk.external && lk.url) {
-          actions.append(makeDetailLink(lk.label, lk.url, 'article-link-btn is-secondary'));
-        } else if (lk.action === 'openDemo' && lk.demoId) {
-          actions.append(makeDetailBtn(lk.label, 'article-link-btn is-secondary', () => {
-            openDemoExperience(lk.demoId, 'detail');
-          }));
-        }
+      for (const lk of d.links || []) {
+        if (lk.external && lk.url) actions.append(makeDetailLink(lk.label, lk.url, 'article-link-btn is-secondary'));
+        else if (lk.action === 'openDemo') actions.append(makeDetailBtn(lk.label, 'article-link-btn is-secondary', () => openDemoExperience(lk.demoId, 'detail')));
       }
       objectDetailBody.append(actions);
-    } else if (kind === 'experiment') {
-      const exp = DATA.experiments.find(e => e.id === info.itemId);
-      if (!exp) return;
+    } else if (c.type === 'experiment') {
       objectDetailBody.innerHTML = `
         <div class="article-meta-row">
-          <span class="article-pill ${exp.status === '进行中' ? 'is-warm' : ''}">${exp.status}</span>
+          <span class="article-pill ${c.status === '进行中' ? 'is-warm' : ''}">${c.status}</span>
           <span>Lab 实验原型</span>
           <span>·</span>
-          <span>${exp.date}</span>
+          <span>${c.date}</span>
         </div>
-        <h3 class="od-title">${exp.title}</h3>
-        <p class="od-sub">${exp.subtitle}</p>
-        <div class="od-callout"><strong>核心验证假设：</strong>${exp.flow.hypothesis}</div>
+        <h3 class="od-title">${c.title}</h3>
+        <p class="od-sub">${c.subtitle}</p>
+        <div class="od-callout"><strong>核心假设：</strong>${d.sections[1].body}</div>
         <div class="od-mini-grid">
-          <div class="od-mini-item"><h5>想解决的问题</h5><p>${exp.flow.problem}</p></div>
-          <div class="od-mini-item"><h5>AI 角色定位</h5><p>${exp.flow.aiRole}</p></div>
-          <div class="od-mini-item"><h5>阶段复盘与发现</h5><p>${exp.flow.learning}</p></div>
+          <div class="od-mini-item"><h5>${d.sections[0].heading}</h5><p>${d.sections[0].body}</p></div>
+          <div class="od-mini-item"><h5>${d.sections[7].heading}</h5><p>${d.sections[7].body}</p></div>
         </div>
       `;
       const actions = document.createElement('div');
       actions.className = 'od-actions';
-      if (exp.demoId) {
-        actions.append(makeDetailBtn('体验在线交互 Demo', 'article-link-btn', () => {
-          openDemoExperience(exp.demoId, 'detail');
-        }));
+      if (d.demoId) {
+        actions.append(makeDetailBtn('体验在线交互 Demo', 'article-link-btn', () => openDemoExperience(d.demoId, 'detail')));
       }
-      actions.append(makeDetailBtn('阅读完整实验记录', 'article-link-btn is-secondary', () => {
-        openReader({ scope: 'lab', itemId: exp.id, fromDetail: true });
-      }));
+      actions.append(makeDetailBtn('阅读完整实验记录', 'article-link-btn is-secondary', () => openReader({ contentId: c.id, fromDetail: true })));
       objectDetailBody.append(actions);
-    } else if (kind === 'thought') {
-      const list = DATA.thoughts.filter(t => !info.thoughtCategory || t.category === info.thoughtCategory);
+    } else if (c.type === 'thought') {
+      const list = STORE.getThoughtsBySubtype(bind.thoughtCategory);
       objectDetailBody.innerHTML = `
-        <h3 class="od-title">${info.title}</h3>
-        <p class="od-sub">${info.desc}</p>
+        <h3 class="od-title">${bind.category}</h3>
+        <p class="od-sub">${c.summary}</p>
       `;
       const grid = document.createElement('div');
       grid.className = 'od-mini-grid';
       for (const th of list) {
         const card = document.createElement('div');
         card.className = 'od-mini-item';
-        card.innerHTML = `
-          <h5>${th.tag} · ${th.date}</h5>
-          <p style="font-weight:600;color:var(--ink);margin-bottom:6px;">${th.question}</p>
-          <p>${th.view}</p>
-        `;
+        card.innerHTML = `<h5>${th.tags[0]} · ${th.date}</h5><p style="font-weight:600;color:var(--ink);margin-bottom:5px;">${th.question}</p><p>${th.view}</p>`;
         grid.append(card);
       }
       objectDetailBody.append(grid);
       const actions = document.createElement('div');
       actions.className = 'od-actions';
-      actions.append(makeDetailBtn('阅读全部思考庭院笔记', 'article-link-btn', () => {
-        openReader({ scope: 'courtyard', itemId: info.itemId, fromDetail: true });
-      }));
+      actions.append(makeDetailBtn('在阅读器浏览全部思考', 'article-link-btn', () => openReader({ contentId: c.id, fromDetail: true })));
       objectDetailBody.append(actions);
-    } else if (kind === 'notes') {
-      const list = DATA.notes.filter(n => !info.noteGroup || n.group === info.noteGroup);
+    } else if (c.type === 'essay' || c.type === 'product-note') {
+      const roomNotes = STORE.getRoomContents('notes');
+      const filtered = bind.noteGroup === 'essays' ? roomNotes.filter(n => n.subtype === 'essays')
+        : bind.noteGroup === 'product-notes' ? roomNotes.filter(n => n.type === 'product-note')
+        : bind.noteGroup === 'research' ? roomNotes.filter(n => n.subtype === 'research')
+        : roomNotes;
       objectDetailBody.innerHTML = `
-        <h3 class="od-title">${info.title}</h3>
-        <p class="od-sub">${info.desc}</p>
+        <h3 class="od-title">${c.title}</h3>
+        <p class="od-sub">${c.summary}</p>
       `;
-      for (const nt of list) {
+      for (const nt of filtered) {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'od-list-btn';
-        btn.innerHTML = `<strong>${nt.title}</strong><span>${nt.readTime} · ${nt.date} — ${nt.summary.slice(0, 44)}…</span>`;
-        btn.onclick = () => openReader({ scope: 'notes', itemId: nt.id, fromDetail: true });
+        btn.innerHTML = `<strong>${nt.title}</strong><span>${nt.subtitle} · ${nt.date}</span>`;
+        btn.onclick = () => openReader({ contentId: nt.id, fromDetail: true });
         objectDetailBody.append(btn);
       }
       const actions = document.createElement('div');
       actions.className = 'od-actions';
-      actions.append(makeDetailBtn('打开全部 AI 与产品笔记', 'article-link-btn', () => {
-        openReader({ scope: 'notes', itemId: info.itemId, fromDetail: true });
-      }));
+      actions.append(makeDetailBtn('阅读本篇详情', 'article-link-btn', () => openReader({ contentId: c.id, fromDetail: true })));
       objectDetailBody.append(actions);
-    } else if (kind === 'about') {
-      const ab = DATA.about;
-      const startIdx = clamp(info.focusDim ?? 0, 0, Math.max(0, ab.dimensions.length - 2));
-      const picked = ab.dimensions.slice(startIdx, startIdx + 2);
+    } else if (c.type === 'about') {
+      const startIdx = clamp(bind.focusDim ?? 0, 0, Math.max(0, d.sections.length - 2));
+      const picked = d.sections.slice(startIdx, startIdx + 2);
       objectDetailBody.innerHTML = `
-        <div class="article-meta-row">
-          <span class="article-pill">${ab.role}</span>
-        </div>
-        <h3 class="od-title is-serif">${ab.title}</h3>
-        <p class="od-sub">${ab.summary}</p>
+        <div class="article-meta-row"><span class="article-pill">${d.role}</span></div>
+        <h3 class="od-title is-serif">${c.title}</h3>
+        <p class="od-sub">${c.summary}</p>
       `;
       const grid = document.createElement('div');
       grid.className = 'od-mini-grid';
-      for (const dim of picked) {
+      for (const sec of picked) {
         const item = document.createElement('div');
         item.className = 'od-mini-item';
-        item.innerHTML = `<h5>${dim.heading}</h5><p>${dim.body}</p>`;
+        item.innerHTML = `<h5>${sec.heading}</h5><p>${sec.body}</p>`;
         grid.append(item);
       }
       objectDetailBody.append(grid);
       const actions = document.createElement('div');
       actions.className = 'od-actions';
-      actions.append(makeDetailBtn('阅读完整关于我', 'article-link-btn', () => {
-        openReader({ scope: 'about', itemId: ab.id, fromDetail: true });
-      }));
-      for (const ct of ab.contact.slice(0, 2)) {
+      actions.append(makeDetailBtn('阅读完整关于我', 'article-link-btn', () => openReader({ contentId: c.id, fromDetail: true })));
+      for (const ct of (d.contact || []).slice(0, 2)) {
         actions.append(makeDetailLink(ct.label, ct.href, 'article-link-btn is-secondary'));
       }
       objectDetailBody.append(actions);
@@ -2121,21 +2202,19 @@
   function openObjectDetail(exhibitObjOrId) {
     const isId = typeof exhibitObjOrId === 'string';
     const id = isId ? exhibitObjOrId : exhibitObjOrId?.userData?.exhibitId;
-    const info = exhibitMeta[id];
-    if (!info) return;
+    const bind = STORE.getObjectBinding(id);
+    if (!bind) return;
 
     const exhibitObj = isId
       ? activeExhibitPicks.find(o => o.userData.exhibitId === id) || null
       : exhibitObjOrId;
 
+    if (mode === 'explore') exploreCtrl.releaseLock();
     hideObjectTag(true);
+    closeDoorInspect();
     collapseIsland(true);
-    keys.clear();
-    exploreCtrl.clearInput();
 
-    if (!preFocusSnapshot) {
-      preFocusSnapshot = captureSpaceSnapshot();
-    }
+    if (!preFocusSnapshot) preFocusSnapshot = captureSpaceSnapshot();
     activeObjectDetailId = id;
     objectDetailSuspended = false;
     renderObjectDetailContent(id);
@@ -2143,13 +2222,19 @@
     document.body.classList.add('detail-open');
     objectDetailBody.scrollTop = 0;
 
-    if (exhibitObj && (mode === 'room' || mode === 'explore')) {
+    const kind = bind.interactionType || 'object';
+    // 画作与悬挂海报：启动实体 3D 飞入相机前方观察位（海报离绳 180° 翻转！）
+    if (kind === 'painting' || kind === 'poster') {
+      interactionMgr.beginInspectObject(id, exhibitObj, kind);
+      camState = 'ObjectFocus';
+    } else if (exhibitObj && mode === 'room') {
+      interactionMgr.beginInspectObject(id, exhibitObj, kind);
       const targetCenter = exhibitObj.getWorldPosition(V(0, 0, 0));
       const basePos = preFocusSnapshot.pos;
-      const focusPos = basePos.clone().lerp(targetCenter, 0.30);
-      focusPos.y = lerp(basePos.y, targetCenter.y, 0.24);
+      const focusPos = basePos.clone().lerp(targetCenter, 0.28);
+      focusPos.y = lerp(basePos.y, targetCenter.y, 0.22);
       startTransition({
-        duration: 0.42,
+        duration: 0.40,
         stateDuring: 'ObjectFocus',
         fromPos: pos,
         midPos: pos.clone().lerp(focusPos, 0.55),
@@ -2157,22 +2242,24 @@
         fromLook: look,
         toLook: targetCenter,
         fromFov: camera.fov,
-        toFov: Math.max(42, preFocusSnapshot.fov - 6),
-        onDone: () => {
-          camState = 'ObjectFocus';
-        },
+        toFov: Math.max(44, preFocusSnapshot.fov - 5),
+        onDone: () => { camState = 'ObjectFocus'; },
       });
     } else {
+      interactionMgr.beginInspectObject(id, exhibitObj, kind);
       camState = 'ObjectFocus';
     }
+    syncExploreUI();
   }
 
   function closeObjectDetail(instant = false) {
-    if (objectDetailEl.hidden && !objectDetailSuspended) return;
+    if (objectDetailEl.hidden && !objectDetailSuspended && !interactionMgr.inspected) return;
     objectDetailEl.hidden = true;
     objectDetailSuspended = false;
     activeObjectDetailId = null;
     document.body.classList.remove('detail-open');
+    interactionMgr.endInspectObject(instant);
+
     if (readerOverlay.hidden && demoOverlay.hidden) {
       const snap = preFocusSnapshot;
       preFocusSnapshot = null;
@@ -2180,47 +2267,125 @@
       clearUrlHashIfManaged();
       canvas.focus({ preventScroll: true });
     }
+    syncExploreUI();
   }
 
   $('#objectDetailClose').onclick = () => closeObjectDetail(false);
 
-  // 页内大尺寸独立 iframe Demo 体验层（不刷新主站、隔离底层 3D 滚动/按键、支持 Esc 退回原位）
+  /* ---------- 房间内 A 方案完整内容索引抽屉（Room Header / Featured / Collection） ---------- */
+  function openRoomDrawer(roomId) {
+    const r = STORE.getRoom(roomId);
+    if (!r) return;
+    if (mode === 'explore') exploreCtrl.releaseLock();
+    hideObjectTag(true);
+    closeDoorInspect();
+    collapseIsland(true);
+
+    activeRoomDrawerId = roomId;
+    $('#roomDrawerCode').textContent = `${r.num} / ${r.code}`;
+    $('#roomDrawerTitle').textContent = `${r.label} · ${r.zh}`;
+    $('#roomDrawerDesc').textContent = r.shortDesc;
+
+    const featured = STORE.getRoomFeatured(roomId);
+    const allItems = STORE.getRoomContents(roomId);
+
+    roomDrawerBody.replaceChildren();
+
+    const fTitle = document.createElement('h3');
+    fTitle.className = 'rd-section-label';
+    fTitle.textContent = 'Featured · 精选内容';
+    const fGrid = document.createElement('div');
+    fGrid.className = 'rd-featured-grid';
+    for (const item of featured) {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'rd-featured-card';
+      card.innerHTML = `
+        <div class="rd-card-meta">
+          <span class="rd-card-badge">${item.status}</span>
+          <span>${item.date}</span>
+          ${item.hasDemo ? '<span>· 含在线 Demo</span>' : ''}
+        </div>
+        <strong>${item.title}</strong>
+        <p>${item.summary}</p>
+      `;
+      card.onclick = () => {
+        closeRoomDrawer();
+        openReader({ contentId: item.id });
+      };
+      fGrid.append(card);
+    }
+
+    const cTitle = document.createElement('h3');
+    cTitle.className = 'rd-section-label';
+    cTitle.textContent = 'Collection · 本室全部内容';
+    const cList = document.createElement('div');
+    cList.className = 'rd-collection-list';
+    for (const item of allItems) {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'rd-collection-row';
+      row.innerHTML = `
+        <div>
+          <strong>${item.title}</strong>
+          <span>${item.subtitle} · ${item.date}</span>
+        </div>
+        <span class="rd-collection-arrow" aria-hidden="true">→</span>
+      `;
+      row.onclick = () => {
+        closeRoomDrawer();
+        openReader({ contentId: item.id });
+      };
+      cList.append(row);
+    }
+
+    roomDrawerBody.append(fTitle, fGrid, cTitle, cList);
+    roomDrawerEl.hidden = false;
+    document.body.classList.add('drawer-open');
+    syncExploreUI();
+  }
+
+  function closeRoomDrawer() {
+    if (roomDrawerEl.hidden) return;
+    roomDrawerEl.hidden = true;
+    activeRoomDrawerId = null;
+    document.body.classList.remove('drawer-open');
+    syncExploreUI();
+  }
+
+  $('#roomDrawerClose').onclick = () => closeRoomDrawer();
+  $('#roomDrawerBackdrop').onclick = () => closeRoomDrawer();
+
+  /* ---------- 页内大尺寸独立 iframe Demo 体验层 ---------- */
   function openDemoExperience(demoId, returnTo = null) {
-    const exp = DATA.experiments.find(e => e.demoId === demoId || e.id === demoId);
-    if (!exp || !exp.demoUrl) return;
+    const content = STORE.getContent(demoId);
+    const detail = STORE.getDetail(demoId);
+    if (!content || !detail?.demoUrl) return;
+    if (mode === 'explore') exploreCtrl.releaseLock();
     hideObjectTag(true);
     hideDoorAction();
+    closeDoorInspect();
     collapseIsland(true);
-    keys.clear();
-    exploreCtrl.clearInput();
 
     if (!preFocusSnapshot && !preReadSnapshot && mode !== 'reading') {
       preFocusSnapshot = captureSpaceSnapshot();
     }
-
-    if (returnTo) {
-      demoReturnTo = returnTo;
-    } else if (!readerOverlay.hidden) {
-      demoReturnTo = 'reader';
-    } else if (!objectDetailEl.hidden) {
-      demoReturnTo = 'detail';
-    } else {
-      demoReturnTo = 'space';
-    }
-
+    demoReturnTo = returnTo || (!readerOverlay.hidden ? 'reader' : !objectDetailEl.hidden ? 'detail' : 'space');
     if (demoReturnTo === 'detail' && !objectDetailEl.hidden) {
       objectDetailEl.hidden = true;
       objectDetailSuspended = true;
     }
 
-    activeDemoId = exp.demoId || exp.id;
-    $('#demoOverlayTitle').textContent = `${exp.title} — ${exp.subtitle}`;
-    $('#demoOpenNew').href = exp.demoUrl;
-    demoFrame.src = `${exp.demoUrl}?embed=1`;
+    activeDemoId = detail.demoId || content.id;
+    $('#demoOverlayTitle').textContent = `${content.title} — ${content.subtitle}`;
+    $('#demoOpenNew').href = detail.demoUrl;
+    demoFrame.src = `${detail.demoUrl}?embed=1`;
     demoOverlay.hidden = false;
     document.body.classList.add('demo-open');
     camState = 'DemoExperience';
-    syncUrlHash('demo', activeDemoId);
+    interactionMgr.markOpen();
+    syncUrlHash('demo', activeDemoId, true);
+    syncExploreUI();
   }
 
   function closeDemoExperience(instant = false) {
@@ -2245,52 +2410,59 @@
     preFocusSnapshot = null;
     if (snap) restoreSpaceSnapshot(snap, instant);
     clearUrlHashIfManaged();
+    syncExploreUI();
     canvas.focus({ preventScroll: true });
   }
 
   $('#demoClose').onclick = () => closeDemoExperience(false);
   $('#demoBackdrop').onclick = () => closeDemoExperience(false);
   window.addEventListener('message', e => {
-    if (e.data && e.data.type === 'rizet-demo-close') {
-      closeDemoExperience(false);
-    }
+    if (e.data && e.data.type === 'rizet-demo-close') closeDemoExperience(false);
   });
 
-  /* ==================== 11. 独立长文按需加载、宽适出版物阅读器与 URL Hash 路由 ==================== */
+  /* ==================== 11. 统一宽适内容阅读器（五大专属结构 + History 返回栈） ==================== */
   const articleLoadPromises = {};
-  function loadArticleBlocks(item) {
-    if (Array.isArray(item.blocks)) return Promise.resolve(item.blocks);
-    const cached = window.RIZET_ARTICLES?.[item.id];
+  function loadArticleBlocks(contentId, articleFile) {
+    const cached = window.RIZET_ARTICLES?.[contentId];
     if (Array.isArray(cached)) return Promise.resolve(cached);
-    if (!item.articleFile) return Promise.resolve([]);
-    if (!articleLoadPromises[item.id]) {
-      articleLoadPromises[item.id] = new Promise((resolve, reject) => {
+    if (!articleFile) return Promise.resolve([]);
+    if (!articleLoadPromises[contentId]) {
+      articleLoadPromises[contentId] = new Promise((resolve, reject) => {
         const s = document.createElement('script');
-        s.src = item.articleFile;
-        s.onload = () => resolve(window.RIZET_ARTICLES?.[item.id] || []);
-        s.onerror = () => reject(new Error(`加载文章文件失败: ${item.articleFile}`));
+        s.src = articleFile;
+        s.onload = () => resolve(window.RIZET_ARTICLES?.[contentId] || []);
+        s.onerror = () => reject(new Error(`文章加载失败: ${articleFile}`));
         document.head.append(s);
       });
     }
-    return articleLoadPromises[item.id];
+    return articleLoadPromises[contentId];
   }
 
   let managedHashActive = false;
-  function syncUrlHash(kind, id) {
+  let suppressHashHandler = false;
+
+  function syncUrlHash(kind, id, push = false) {
     const next = kind === 'about' ? '#about' : `#${kind}/${id}`;
-    if (location.hash !== next) {
-      try {
-        history.replaceState(null, '', next);
-        managedHashActive = true;
-      } catch {}
+    if (location.hash === next) return;
+    try {
+      suppressHashHandler = true;
+      if (push) history.pushState({ rizetKind: kind, rizetId: id }, '', next);
+      else history.replaceState({ rizetKind: kind, rizetId: id }, '', next);
+      managedHashActive = true;
+    } catch {} finally {
+      suppressHashHandler = false;
     }
   }
+
   function clearUrlHashIfManaged() {
     if (!managedHashActive && !location.hash) return;
     if (location.hash) {
       try {
+        suppressHashHandler = true;
         history.replaceState(null, '', location.pathname + location.search);
-      } catch {}
+      } catch {} finally {
+        suppressHashHandler = false;
+      }
     }
     managedHashActive = false;
   }
@@ -2301,18 +2473,12 @@
     readerProgress.style.width = `${(ratio * 100).toFixed(1)}%`;
   });
 
-  function findItemById(id) {
-    const all = [
-      ...DATA.projects,
-      ...DATA.experiments,
-      ...DATA.notes,
-      ...DATA.thoughts,
-      DATA.about,
-    ];
-    return all.find(x => x.id === id) || null;
-  }
+  function openReader({ contentId = null, scope = null, itemId = null, fromDetail = false, pushHistory = true } = {}) {
+    const targetId = contentId || itemId || (scope ? STORE.getRoomContents(scope)[0]?.id : 'actape');
+    const entry = STORE.getFullEntry(targetId);
+    if (!entry) return;
 
-  function openReader({ scope = 'all', itemId = null, fromDetail = false } = {}) {
+    if (mode === 'explore') exploreCtrl.releaseLock();
     if (fromDetail && !objectDetailEl.hidden) {
       objectDetailEl.hidden = true;
       objectDetailSuspended = true;
@@ -2321,84 +2487,56 @@
       readerReturnTo = 'space';
     }
 
-    if (!preReadSnapshot) {
-      preReadSnapshot = preFocusSnapshot || captureSpaceSnapshot();
-    }
-    keys.clear();
+    if (!preReadSnapshot) preReadSnapshot = preFocusSnapshot || captureSpaceSnapshot();
     exploreCtrl.clearInput();
-    vel.set(0, 0, 0);
     hideObjectTag(true);
     hideDoorAction();
+    closeDoorInspect();
     collapseIsland(true);
 
     document.body.classList.add('reader-open');
     mode = 'reading';
     camState = 'ContentReader';
+    interactionMgr.markOpen();
     document.body.dataset.mode = 'reading';
     readerOverlay.hidden = false;
 
-    const roomObj = zones.find(z => z.id === scope);
-    $('#readerRoomEn').textContent = roomObj ? roomObj.label : 'Index';
-    $('#readerRoomZh').textContent = roomObj ? roomObj.zh : '全站内容目录';
+    const rm = entry.room;
+    $('#readerRoomEn').textContent = rm ? rm.label : 'Space';
+    $('#readerRoomZh').textContent = rm ? rm.zh : '空间内容';
 
-    buildReaderSidebar(scope, itemId);
-    const defaultId = itemId || pickDefaultItem(scope);
-    renderReaderItem(defaultId, scope);
+    // 2.3 规则：取消全站混合目录，侧边栏始终只呈现当前房间的完整内容集合！
+    buildRoomReaderSidebar(rm.id, targetId);
+    renderReaderItem(targetId, pushHistory);
+    syncExploreUI();
     readerArticle.focus({ preventScroll: true });
   }
 
-  function pickDefaultItem(scope) {
-    if (scope === 'lab') return DATA.experiments[0].id;
-    if (scope === 'work') return DATA.projects[0].id;
-    if (scope === 'courtyard') return DATA.thoughts[0].id;
-    if (scope === 'notes') return DATA.notes[0].id;
-    if (scope === 'about') return DATA.about.id;
-    return DATA.projects[0].id;
-  }
-
-  function buildReaderSidebar(scope, activeId) {
+  function buildRoomReaderSidebar(roomId, activeId) {
     readerSidebar.replaceChildren();
-    const groups = [];
+    const rm = STORE.getRoom(roomId);
+    const items = STORE.getRoomContents(roomId);
+    if (!rm) return;
 
-    if (scope === 'all' || scope === 'work') {
-      groups.push({ title: 'Work · 产品实践', items: DATA.projects.map(x => ({ id: x.id, title: x.title, meta: `${x.status} · ${x.date}` })) });
-    }
-    if (scope === 'all' || scope === 'lab') {
-      groups.push({ title: 'Lab · 实验工坊', items: DATA.experiments.map(x => ({ id: x.id, title: x.title, meta: `${x.status} · 在线 Demo` })) });
-    }
-    if (scope === 'all' || scope === 'notes') {
-      groups.push({ title: 'Essays · 深度文章', items: DATA.notes.filter(n => n.group === 'essays').map(x => ({ id: x.id, title: x.title, meta: `${x.date} · ${x.readTime}` })) });
-      groups.push({ title: 'Product Notes · 拆解与测评', items: DATA.notes.filter(n => n.group === 'product-notes').map(x => ({ id: x.id, title: x.title, meta: `${x.readTime} · ${x.date}` })) });
-      groups.push({ title: 'Research · 研究记录', items: DATA.notes.filter(n => n.group === 'research').map(x => ({ id: x.id, title: x.title, meta: x.date })) });
-    }
-    if (scope === 'all' || scope === 'courtyard') {
-      groups.push({ title: 'Garden · 思考庭院', items: DATA.thoughts.map(x => ({ id: x.id, title: x.question.slice(0, 18) + '…', meta: `${x.categoryLabel.split(' · ')[0]} · ${x.tag}` })) });
-    }
-    if (scope === 'all' || scope === 'about') {
-      groups.push({ title: 'About · 关于我', items: [{ id: DATA.about.id, title: 'rizet ngan. 个人介绍', meta: 'AI 产品经理' }] });
-    }
+    const sec = document.createElement('div');
+    const h = document.createElement('h4');
+    h.className = 'sidebar-group-title';
+    h.textContent = `${rm.num} / ${rm.label} · ${rm.zh}`;
+    const list = document.createElement('div');
+    list.className = 'sidebar-list';
 
-    for (const grp of groups) {
-      const sec = document.createElement('div');
-      const h = document.createElement('h4');
-      h.className = 'sidebar-group-title';
-      h.textContent = grp.title;
-      const list = document.createElement('div');
-      list.className = 'sidebar-list';
-
-      for (const it of grp.items) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'sidebar-item';
-        btn.dataset.itemId = it.id;
-        btn.innerHTML = `<span class="sidebar-item-title">${it.title}</span><span class="sidebar-item-meta">${it.meta}</span>`;
-        btn.onclick = () => renderReaderItem(it.id, scope);
-        list.append(btn);
-      }
-      sec.append(h, list);
-      readerSidebar.append(sec);
+    for (const it of items) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sidebar-item';
+      btn.dataset.itemId = it.id;
+      btn.innerHTML = `<span class="sidebar-item-title">${it.title}</span><span class="sidebar-item-meta">${it.status} · ${it.date}</span>`;
+      btn.onclick = () => renderReaderItem(it.id, true);
+      list.append(btn);
     }
-    highlightSidebar(activeId || pickDefaultItem(scope));
+    sec.append(h, list);
+    readerSidebar.append(sec);
+    highlightSidebar(activeId);
   }
 
   function highlightSidebar(id) {
@@ -2437,141 +2575,163 @@
     }
   }
 
-  function renderReaderItem(id, scope) {
-    const item = findItemById(id);
-    if (!item) return;
+  function renderReaderItem(contentId, pushHistory = false) {
+    const entry = STORE.getFullEntry(contentId);
+    if (!entry) return;
+    const { content: c, detail: d, room: rm } = entry;
     const token = ++readerRenderSeq;
-    highlightSidebar(id);
+    highlightSidebar(contentId);
     readerArticle.scrollTop = 0;
     readerProgress.style.width = '0%';
 
-    // 同步可分享的 URL Hash（支持直达阅读）
-    if (item.type === 'project') syncUrlHash('project', item.id);
-    else if (item.type === 'experiment') syncUrlHash('experiment', item.id);
-    else if (item.type === 'essay' || item.type === 'research') syncUrlHash('article', item.id);
-    else if (item.type === 'product-breakdown' || item.type === 'product-review') syncUrlHash('note', item.id);
-    else if (item.type === 'thought') syncUrlHash('thought', item.id);
-    else if (item.type === 'about') syncUrlHash('about', item.id);
+    if (rm) {
+      $('#readerRoomEn').textContent = rm.label;
+      $('#readerRoomZh').textContent = rm.zh;
+    }
+    syncUrlHash('content', c.id, pushHistory);
 
     const inner = document.createElement('div');
     inner.className = 'article-inner';
 
-    if (item.type === 'project') {
-      const isEnTitle = /^[A-Za-z0-9\s.-]+$/.test(item.title);
+    if (c.type === 'project') {
+      const isEnTitle = /^[A-Za-z0-9\s.-]+$/.test(c.title);
       inner.innerHTML = `
         <div class="article-meta-row">
-          <span class="article-pill is-warm">${item.status}</span>
-          <span>${item.platform}</span>
+          <span class="article-pill is-warm">${c.status}</span>
+          <span>${d.platform || ''}</span>
           <span>·</span>
-          <span>${item.role}</span>
+          <span>${d.role || ''}</span>
           <span>·</span>
-          <span>${item.date}</span>
+          <span>${c.date}</span>
         </div>
-        <h2 id="readerTitle" class="article-title${isEnTitle ? '' : ' is-zh-heavy'}">${item.title}</h2>
-        <p class="article-lead">${item.subtitle}</p>
-        ${item.cover ? `<img class="article-cover" src="${item.cover}" alt="${item.title}">` : ''}
-        <blockquote class="article-quote"><strong>核心产品判断：</strong>${item.keyJudgment}</blockquote>
+        <h2 id="readerTitle" class="article-title${isEnTitle ? '' : ' is-zh-heavy'}">${c.title}</h2>
+        <p class="article-lead">${c.subtitle}</p>
+        ${c.cover ? `<img class="article-cover" src="${c.cover}" alt="${c.title}">` : ''}
+        <blockquote class="article-quote"><strong>核心产品判断：</strong>${d.keyJudgment || c.summary}</blockquote>
       `;
       const grid = document.createElement('div');
       grid.className = 'struct-grid';
-      for (const sec of item.sections) {
-        const c = document.createElement('section');
-        c.className = 'struct-card';
-        c.innerHTML = `<h4>${sec.heading}</h4><p>${sec.body}</p>`;
-        grid.append(c);
+      for (const sec of d.sections || []) {
+        const card = document.createElement('section');
+        card.className = 'struct-card';
+        card.innerHTML = `<h4>${sec.heading}</h4><p>${sec.body}</p>`;
+        grid.append(card);
       }
       inner.append(grid);
-      appendItemLinks(inner, item.links);
-    } else if (item.type === 'experiment') {
-      const f = item.flow;
+      appendItemLinks(inner, d.links);
+    } else if (c.type === 'experiment') {
       inner.innerHTML = `
         <div class="article-meta-row">
-          <span class="article-pill ${item.status === '进行中' ? 'is-warm' : ''}">${item.status}</span>
+          <span class="article-pill ${c.status === '进行中' ? 'is-warm' : ''}">${c.status}</span>
           <span>Lab 实验工坊</span>
           <span>·</span>
-          <span>${item.date}</span>
+          <span>${c.date}</span>
         </div>
-        <h2 id="readerTitle" class="article-title is-zh-heavy">${item.title}</h2>
-        <p class="article-lead">${item.subtitle}</p>
+        <h2 id="readerTitle" class="article-title is-zh-heavy">${c.title}</h2>
+        <p class="article-lead">${c.subtitle}</p>
       `;
 
-      // 独立大尺寸 Demo 启动条（支持页内 iframe 沉浸体验 + 新窗口独立访问）
       const launchRow = document.createElement('div');
       launchRow.className = 'article-actions';
       launchRow.style.marginTop = '0';
       launchRow.style.marginBottom = '22px';
-      if (item.demoId) {
-        const openBtn = document.createElement('button');
-        openBtn.type = 'button';
-        openBtn.className = 'article-link-btn';
-        openBtn.textContent = '打开大尺寸独立 Demo 体验';
-        openBtn.onclick = () => openDemoExperience(item.demoId, 'reader');
-        launchRow.append(openBtn);
+      if (d.demoId) {
+        launchRow.append(makeDetailBtn('打开大尺寸独立 Demo 体验', 'article-link-btn', () => openDemoExperience(d.demoId, 'reader')));
       }
-      if (item.demoUrl) {
-        const newTab = document.createElement('a');
-        newTab.className = 'article-link-btn is-secondary';
-        newTab.href = item.demoUrl;
-        newTab.target = '_blank';
-        newTab.rel = 'noopener';
-        newTab.textContent = '新窗口打开独立页 ↗';
-        launchRow.append(newTab);
+      if (d.demoUrl) {
+        launchRow.append(makeDetailLink('新窗口打开独立页 ↗', d.demoUrl, 'article-link-btn is-secondary'));
       }
       inner.append(launchRow);
 
-      // 6 维标准实验结构（Problem / Hypothesis / AI Role / Prototype / Evaluation / Learning）
       const grid = document.createElement('div');
       grid.className = 'struct-grid';
-      for (const [k, v] of [
-        ['1 · 问题（Problem）', f.problem],
-        ['2 · 假设（Hypothesis）', f.hypothesis],
-        ['3 · AI 角色定位（AI Role）', f.aiRole],
-        ['4 · 原型与实现（Prototype）', f.prototype],
-        ['5 · 评估方式（Evaluation）', f.evaluation],
-        ['6 · 经验与改进（Learning）', f.learning],
-      ]) {
-        const c = document.createElement('section');
-        c.className = 'struct-card';
-        c.innerHTML = `<h4>${k}</h4><p>${v}</p>`;
-        grid.append(c);
+      for (const sec of d.sections || []) {
+        const card = document.createElement('section');
+        card.className = 'struct-card';
+        card.innerHTML = `<h4>${sec.heading}</h4><p>${sec.body}</p>`;
+        grid.append(card);
       }
       inner.append(grid);
 
-      // 保留轻量原地快速试玩区（无缝兼容 2.1 内联体验）
-      if (item.demoId && DEMOS) {
+      if (d.demoId && DEMOS) {
         const demoHost = document.createElement('div');
         inner.append(demoHost);
-        DEMOS.mount(item.demoId, demoHost);
+        DEMOS.mount(d.demoId, demoHost);
       }
-      appendItemLinks(inner, item.links);
-    } else if (item.type === 'thought') {
+      appendItemLinks(inner, d.links);
+    } else if (c.type === 'essay') {
+      inner.innerHTML = `
+        <div class="article-meta-row">
+          <span class="article-pill">${d.category || c.subtitle}</span>
+          <span>${c.date}</span>
+          <span>·</span>
+          <span>${d.readTime || '深度文章'}</span>
+        </div>
+        <h2 id="readerTitle" class="article-title is-zh-heavy">${c.title}</h2>
+        <p class="article-lead">${c.summary}</p>
+        ${c.cover ? `<img class="article-cover" src="${c.cover}" alt="${c.title}">` : ''}
+      `;
+      const bodyHost = document.createElement('div');
+      bodyHost.className = 'article-body-host';
+      bodyHost.innerHTML = '<p class="article-p" style="color:var(--ink-muted);">正在加载独立文章正文…</p>';
+      inner.append(bodyHost);
+      loadArticleBlocks(c.id, d.articleFile).then(blocks => {
+        if (token !== readerRenderSeq) return;
+        bodyHost.replaceChildren();
+        appendArticleBlocks(bodyHost, blocks);
+      }).catch(() => {
+        if (token !== readerRenderSeq) return;
+        bodyHost.innerHTML = '<p class="article-p">正文加载失败，请刷新重试。</p>';
+      });
+      appendItemLinks(inner, d.links);
+    } else if (c.type === 'product-note') {
+      inner.innerHTML = `
+        <div class="article-meta-row">
+          <span class="article-pill is-warm">Product Note · ${d.noteKind || '产品笔记'}</span>
+          <span>${c.date}</span>
+          <span>·</span>
+          <span>分析对象：${d.targetProduct || ''}</span>
+        </div>
+        <h2 id="readerTitle" class="article-title is-zh-heavy">${c.title}</h2>
+        <p class="article-lead">${c.summary}</p>
+      `;
+      const grid = document.createElement('div');
+      grid.className = 'struct-grid';
+      for (const sec of d.sections || []) {
+        const card = document.createElement('section');
+        card.className = 'struct-card';
+        card.innerHTML = `<h4>${sec.heading}</h4><p>${sec.body}</p>`;
+        grid.append(card);
+      }
+      inner.append(grid);
+      appendItemLinks(inner, d.links);
+    } else if (c.type === 'thought') {
       inner.innerHTML = `
         <div class="article-meta-row">
           <span class="article-pill">Garden · 思考庭院</span>
           <span>Observations · Questions · Perspectives</span>
         </div>
-        <h2 id="readerTitle" class="article-title is-zh-heavy">思考庭院 · 观察、问题与判断</h2>
-        <p class="article-lead">这里不堆砌瞬时资讯流，按“观察 / 开放问题 / 产品判断”三类沉淀持续推敲的长期想法。</p>
+        <h2 id="readerTitle" class="article-title is-zh-heavy">思考庭院 · 正在生长的想法</h2>
+        <p class="article-lead">记录近期观察、阶段性判断与尚未定论的开放问题。</p>
       `;
-      const catDefs = [
-        { key: 'observations', label: 'Observations · 行业观察' },
-        { key: 'questions', label: 'Questions · 开放问题' },
-        { key: 'perspectives', label: 'Perspectives · 产品判断' },
-      ];
-      for (const cat of catDefs) {
-        const list = DATA.thoughts.filter(t => t.category === cat.key);
+      for (const [subKey, label] of [
+        ['observations', 'Observations · 近期观察'],
+        ['questions', 'Questions · 开放问题'],
+        ['perspectives', 'Perspectives · 阶段性观点'],
+      ]) {
+        const list = STORE.getThoughtsBySubtype(subKey);
         if (!list.length) continue;
         const h3 = document.createElement('h3');
         h3.className = 'article-h3';
-        h3.textContent = cat.label;
+        h3.textContent = label;
         inner.append(h3);
         const stack = document.createElement('div');
         stack.className = 'thought-stack';
         for (const th of list) {
           const card = document.createElement('div');
-          card.className = `thought-card${th.id === item.id ? ' is-highlighted' : ''}`;
+          card.className = `thought-card${th.id === c.id ? ' is-highlighted' : ''}`;
           card.innerHTML = `
-            <div class="article-meta-row"><span class="article-pill">${th.tag}</span><span>${th.date}</span></div>
+            <div class="article-meta-row"><span class="article-pill">${th.tags[0]}</span><span>${th.date}</span></div>
             <h3 class="thought-q">${th.question}</h3>
             <p class="article-p">${th.view}</p>
             <p class="thought-branch">${th.openBranch}</p>
@@ -2580,101 +2740,19 @@
         }
         inner.append(stack);
       }
-    } else if (item.type === 'product-breakdown') {
-      const b = item.breakdown;
+    } else if (c.type === 'about') {
       inner.innerHTML = `
-        <div class="article-meta-row">
-          <span class="article-pill is-warm">${item.groupLabel}</span>
-          <span>${item.date}</span>
-          <span>·</span>
-          <span>拆解对象：${item.targetProduct}</span>
-        </div>
-        <h2 id="readerTitle" class="article-title is-zh-heavy">${item.title}</h2>
-        <p class="article-lead">${item.summary}</p>
-      `;
-      const grid = document.createElement('div');
-      grid.className = 'struct-grid';
-      for (const [k, v] of [
-        ['1 · 解决的问题', b.problem],
-        ['2 · 目标用户', b.targetUsers],
-        ['3 · 核心场景', b.scenario],
-        ['4 · 产品逻辑', b.logic],
-        ['5 · 体验亮点', b.highlights],
-        ['6 · 存在的问题', b.issues],
-        ['7 · 改进建议', b.suggestions],
-      ]) {
-        const c = document.createElement('section');
-        c.className = 'struct-card';
-        c.innerHTML = `<h4>${k}</h4><p>${v}</p>`;
-        grid.append(c);
-      }
-      inner.append(grid);
-    } else if (item.type === 'product-review') {
-      const r = item.review;
-      inner.innerHTML = `
-        <div class="article-meta-row">
-          <span class="article-pill">${item.groupLabel}</span>
-          <span>${item.date}</span>
-          <span>·</span>
-          <span>测评对象：${item.targetProduct}</span>
-        </div>
-        <h2 id="readerTitle" class="article-title is-zh-heavy">${item.title}</h2>
-        <p class="article-lead">${item.summary}</p>
-      `;
-      const grid = document.createElement('div');
-      grid.className = 'struct-grid';
-      for (const [k, v] of [
-        ['1 · 真实使用时长', r.usageDuration],
-        ['2 · 使用场景', r.scenario],
-        ['3 · 适用人群', r.suitableFor],
-        ['4 · 优点', r.pros],
-        ['5 · 不足与局限', r.cons],
-        ['6 · 个人判断结论', r.verdict],
-      ]) {
-        const c = document.createElement('section');
-        c.className = 'struct-card';
-        c.innerHTML = `<h4>${k}</h4><p>${v}</p>`;
-        grid.append(c);
-      }
-      inner.append(grid);
-    } else if (item.type === 'essay' || item.type === 'research') {
-      inner.innerHTML = `
-        <div class="article-meta-row">
-          <span class="article-pill">${item.groupLabel}</span>
-          <span>${item.date}</span>
-          <span>·</span>
-          <span>${item.readTime}</span>
-        </div>
-        <h2 id="readerTitle" class="article-title is-zh-heavy">${item.title}</h2>
-        <p class="article-lead">${item.summary}</p>
-      `;
-      const bodyHost = document.createElement('div');
-      bodyHost.className = 'article-body-host';
-      bodyHost.innerHTML = '<p class="article-p" style="color:var(--ink-muted);">正在加载独立文章正文…</p>';
-      inner.append(bodyHost);
-      loadArticleBlocks(item).then(blocks => {
-        if (token !== readerRenderSeq) return;
-        bodyHost.replaceChildren();
-        appendArticleBlocks(bodyHost, blocks);
-      }).catch(() => {
-        if (token !== readerRenderSeq) return;
-        bodyHost.innerHTML = '<p class="article-p">正文加载失败，请刷新页面重试。</p>';
-      });
-    } else if (item.type === 'about') {
-      inner.innerHTML = `
-        <div class="article-meta-row">
-          <span class="article-pill">${item.role}</span>
-        </div>
-        <h2 id="readerTitle" class="article-title">${item.title}</h2>
-        <p class="article-lead">${item.summary}</p>
+        <div class="article-meta-row"><span class="article-pill">${d.role}</span></div>
+        <h2 id="readerTitle" class="article-title">${c.title}</h2>
+        <p class="article-lead">${c.summary}</p>
       `;
       const dimGrid = document.createElement('div');
       dimGrid.className = 'struct-grid';
-      for (const d of item.dimensions) {
-        const c = document.createElement('section');
-        c.className = 'struct-card';
-        c.innerHTML = `<h4>${d.heading}</h4><p>${d.body}</p>`;
-        dimGrid.append(c);
+      for (const sec of d.sections || []) {
+        const card = document.createElement('section');
+        card.className = 'struct-card';
+        card.innerHTML = `<h4>${sec.heading}</h4><p>${sec.body}</p>`;
+        dimGrid.append(card);
       }
       inner.append(dimGrid);
 
@@ -2685,14 +2763,8 @@
 
       const actions = document.createElement('div');
       actions.className = 'article-actions';
-      for (const ct of item.contact) {
-        const a = document.createElement('a');
-        a.className = 'article-link-btn is-secondary';
-        a.href = ct.href;
-        a.target = ct.external ? '_blank' : '_self';
-        a.rel = 'noopener';
-        a.textContent = ct.label;
-        actions.append(a);
+      for (const ct of d.contact || []) {
+        actions.append(makeDetailLink(ct.label, ct.href, 'article-link-btn is-secondary'));
       }
       inner.append(actions);
     }
@@ -2706,33 +2778,18 @@
     row.className = 'article-actions';
     for (const lk of links) {
       if (lk.external && lk.url) {
-        const a = document.createElement('a');
-        a.className = 'article-link-btn is-secondary';
-        a.href = lk.url;
-        a.target = '_blank';
-        a.rel = 'noopener';
-        a.textContent = lk.label;
-        row.append(a);
+        row.append(makeDetailLink(lk.label, lk.url, 'article-link-btn is-secondary'));
       } else if (lk.action === 'openDemo' && lk.demoId) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'article-link-btn';
-        btn.textContent = lk.label;
-        btn.onclick = () => openDemoExperience(lk.demoId, 'reader');
-        row.append(btn);
-      } else if (lk.targetId) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'article-link-btn';
-        btn.textContent = lk.label;
-        btn.onclick = () => {
-          const target = findItemById(lk.targetId);
-          if (target) {
-            buildReaderSidebar(target.room || 'all', target.id);
-            renderReaderItem(target.id, target.room || 'all');
+        row.append(makeDetailBtn(lk.label, 'article-link-btn', () => openDemoExperience(lk.demoId, 'reader')));
+      } else if (lk.contentId || lk.targetId) {
+        const tid = lk.contentId || lk.targetId;
+        row.append(makeDetailBtn(lk.label, 'article-link-btn', () => {
+          const entry = STORE.getFullEntry(tid);
+          if (entry) {
+            buildRoomReaderSidebar(entry.room.id, tid);
+            renderReaderItem(tid, true);
           }
-        };
-        row.append(btn);
+        }));
       }
     }
     parent.append(row);
@@ -2743,7 +2800,6 @@
     readerOverlay.hidden = true;
     document.body.classList.remove('reader-open');
 
-    // 若是从 Object Detail 打开的阅读器，先退回 Object Detail（遵循 Esc 逐级退出栈！）
     if (!instant && readerReturnTo === 'detail' && objectDetailSuspended && activeObjectDetailId) {
       readerReturnTo = 'space';
       const snap = preReadSnapshot;
@@ -2759,6 +2815,7 @@
       objectDetailEl.hidden = false;
       camState = 'ObjectFocus';
       clearUrlHashIfManaged();
+      syncExploreUI();
       return;
     }
 
@@ -2772,35 +2829,61 @@
       return;
     }
     restoreSpaceSnapshot(snap, instant);
-    clearUrlHashIfManaged();
+    if (snap.room) syncUrlHash('room', snap.room.station.id, false);
+    else clearUrlHashIfManaged();
     canvas.focus({ preventScroll: true });
   }
 
-  // URL Hash 独立访问路由（#project/<id> | #experiment/<id> | #article/<id> | #note/<id> | #thought/<id> | #demo/<id> | #about）
-  function handleHashRoute() {
+  // 直接 URL 访问与浏览器返回栈（优先关闭详情，再恢复房间状态）
+  function handleHashRoute(initial = false) {
+    if (suppressHashHandler) return;
     const raw = (location.hash || '').replace(/^#/, '').trim();
-    if (!raw) return;
+    if (!raw) {
+      if (!demoOverlay.hidden) closeDemoExperience(false);
+      else if (!readerOverlay.hidden) closeReader(false);
+      else if (!objectDetailEl.hidden) closeObjectDetail(false);
+      return;
+    }
     if (raw === 'about') {
-      openReader({ scope: 'about', itemId: DATA.about.id });
+      openReader({ contentId: 'about-me', pushHistory: false });
       return;
     }
     const [kind, id] = raw.split('/');
     if (!id) return;
-    if (kind === 'demo') {
+    if (kind === 'room') {
+      if (!demoOverlay.hidden) closeDemoExperience(true);
+      if (!readerOverlay.hidden) closeReader(true);
+      if (!objectDetailEl.hidden) closeObjectDetail(true);
+      if (STORE.getRoom(id)) enterRoom(id, { pushHistory: false });
+    } else if (kind === 'demo') {
       openDemoExperience(id, 'space');
-    } else if (kind === 'project') {
-      openReader({ scope: 'work', itemId: id });
-    } else if (kind === 'experiment') {
-      openReader({ scope: 'lab', itemId: id });
-    } else if (kind === 'article' || kind === 'note') {
-      openReader({ scope: 'notes', itemId: id });
-    } else if (kind === 'thought') {
-      openReader({ scope: 'courtyard', itemId: id });
+    } else if (['content', 'project', 'experiment', 'article', 'note', 'thought'].includes(kind)) {
+      if (STORE.getContent(id)) openReader({ contentId: id, pushHistory: false });
     }
   }
-  window.addEventListener('hashchange', handleHashRoute);
 
-  /* ==================== 12. 滚轮、鼠标、触摸与键盘事件（严格解耦与状态保护） ==================== */
+  window.addEventListener('popstate', () => {
+    if (!demoOverlay.hidden) {
+      closeDemoExperience(false);
+      return;
+    }
+    if (!readerOverlay.hidden) {
+      closeReader(false);
+      return;
+    }
+    if (!roomDrawerEl.hidden) {
+      closeRoomDrawer();
+      return;
+    }
+    if (!objectDetailEl.hidden) {
+      closeObjectDetail(false);
+      return;
+    }
+    handleHashRoute(false);
+  });
+  window.addEventListener('hashchange', () => handleHashRoute(false));
+
+  /* ==================== 12. 滚轮、鼠标、Pointer Lock、触摸与键盘输入 ==================== */
   let overviewScrollAccum = 0;
 
   function handleWheelScroll(deltaY) {
@@ -2818,28 +2901,19 @@
       return;
     }
 
-    // Explore 第三人称房间内：滚轮真实调节相机三维拉近/拉远，绝不改 FOV、绝不触发退房！
-    if (mode === 'explore') {
-      if (transition) return;
-      exploreCtrl.onWheelZoom(deltaY);
-      return;
-    }
+    // 2.3 规则：纯第一人称 Explore 取消滚轮调距，滚轮不改变视角或退出房间！
+    if (mode === 'explore') return;
 
-    // 处于转场动画期间保护：不因快速滚轮失控或打断门洞穿越
     if (transition) return;
 
     const step = clamp(deltaY, -1400, 1400) * 0.00024;
-
-    // Guided 房间内滚轮：平滑回正 → 转向真实出口 → 开门穿门回长廊 → 按滚轮方向继续六段式导览
     if (mode === 'room') {
       leaveRoom(step);
       return;
     }
 
-    // Guided 长廊导览态：检测偏离角 → 平滑回正且缓存回正期间滚轮输入 → 回正后自然续行
+    // Guided 长廊导览态：自由观察后滚轮自然平滑回正并缓存滚轮步进
     dismissCorridorGuide();
-
-    // 仅在刚进入长廊的入口段（未深入长廊循环且处于入口边界 p <= 0.04）继续向上滚轮时平滑退回全景；深入长廊后退绝不误触！
     if (step < 0 && !enteredDeepCorridor && p <= 0.04) {
       overviewExitAccum += Math.abs(deltaY);
       if (overviewExitAccum >= 240) {
@@ -2862,7 +2936,6 @@
       return;
     }
     if (recenteringLook) {
-      // 连续滚轮不重复重置回正，持续缓存滚轮步进！
       queuedCorridorWheel = clamp(queuedCorridorWheel + step, -0.45, 0.45);
       return;
     }
@@ -2888,8 +2961,37 @@
     return hits[0] || null;
   }
 
+  function raycastCenter(targets) {
+    pointerNDC.set(0, 0);
+    ray.setFromCamera(pointerNDC, camera);
+    const hits = ray.intersectObjects(targets, false);
+    return hits[0] || null;
+  }
+
+  // Pointer Lock 鼠标移动转视角（与普通鼠标移动严格分离！）
+  document.addEventListener('mousemove', e => {
+    if (mode === 'explore' && exploreCtrl.pointerLocked && !isOverlayBlocking3D() && !transition) {
+      exploreCtrl.onMouseMove(e.movementX || 0, e.movementY || 0);
+    }
+  });
+
   canvas.addEventListener('pointerdown', e => {
     if (mode === 'reading' || isOverlayBlocking3D()) return;
+    // Pointer Lock 激活态下左键直接触发第一人称中心准星交互！
+    if (mode === 'explore' && exploreCtrl.pointerLocked && e.button === 0) {
+      const exHit = raycastCenter(activeExhibitPicks);
+      if (exHit && exHit.distance < 7.5 && exHit.object.userData.exhibitId) {
+        openObjectDetail(exHit.object);
+        return;
+      }
+      const doorHit = raycastCenter(activeDoorPicks);
+      if (doorHit && doorHit.distance < 7.0 && doorHit.object.userData.doorId) {
+        openDoorInspect(doorHit.object.userData.doorId);
+        return;
+      }
+      return;
+    }
+
     canvas.focus({ preventScroll: true });
     pointerState = {
       x: e.clientX,
@@ -2906,6 +3008,7 @@
 
   canvas.addEventListener('pointermove', e => {
     if (mode === 'reading' || isOverlayBlocking3D()) return;
+    if (mode === 'explore' && exploreCtrl.pointerLocked) return; // Pointer Lock 下由中心准星接管，不混用普通光标 Hover
 
     if (pointerState) {
       const dx = e.clientX - pointerState.x;
@@ -2952,7 +3055,8 @@
           ));
           if (room) room.target.copy(look);
         } else if (mode === 'explore' && !transition) {
-          exploreCtrl.onMouseLook(dx, dy);
+          // 移动端或未锁定指针时可平滑拖动转视角
+          exploreCtrl.onMouseMove(dx * 1.25, dy * 1.15);
         }
       }
       pointerState.x = e.clientX;
@@ -2960,59 +3064,67 @@
       return;
     }
 
-    // 非拖拽态：桌面鼠标移动即可平滑自由观察（Guided 长廊 & Explore 房间），且不干扰 UI 点击与物件 Hover！
-    if (e.pointerType === 'mouse' && !transition && !islandExpanded) {
-      if (mode === 'guided' && !recenteringLook && !corridorManualHold) {
-        const nx = (e.clientX / Math.max(1, innerWidth)) * 2 - 1;
-        const ny = (e.clientY / Math.max(1, innerHeight)) * 2 - 1;
-        corridorTargetYaw = clamp(-nx * 0.40, -0.44, 0.44);
-        corridorTargetPitch = clamp(-ny * 0.16, -0.18, 0.18);
-      } else if (mode === 'explore') {
-        if (lastMouseExplore) {
-          const mdx = clamp(e.clientX - lastMouseExplore.x, -40, 40);
-          const mdy = clamp(e.clientY - lastMouseExplore.y, -40, 40);
-          exploreCtrl.onMouseLook(mdx * 0.42, mdy * 0.35);
-        }
-        lastMouseExplore = { x: e.clientX, y: e.clientY };
-      } else {
-        lastMouseExplore = null;
-      }
+    // Guided 长廊：无需按住鼠标即可自由观察视角
+    if (e.pointerType === 'mouse' && !transition && !islandExpanded && mode === 'guided' && !recenteringLook && !corridorManualHold) {
+      const nx = (e.clientX / Math.max(1, innerWidth)) * 2 - 1;
+      const ny = (e.clientY / Math.max(1, innerHeight)) * 2 - 1;
+      corridorTargetYaw = clamp(-nx * 0.40, -0.44, 0.44);
+      corridorTargetPitch = clamp(-ny * 0.16, -0.18, 0.18);
     }
 
-    // 悬停探测：200ms 延迟稳定微预览，不瞬闪、可移入点击
-    if ((mode === 'room' || mode === 'explore') && !transition) {
-      const hit = raycastAt(e.clientX, e.clientY, activeExhibitPicks);
-      if (hit && hit.distance < 11.5) {
+    // 普通鼠标 Hover 探测（严格区分普通 Hover 与 Pointer Lock 中心射线）
+    if ((mode === 'room' || mode === 'guided' || mode === 'explore') && !transition) {
+      const exHit = raycastAt(e.clientX, e.clientY, activeExhibitPicks);
+      if (exHit && exHit.distance < 11.5) {
+        hoveredDoorId = null;
         canvas.style.cursor = 'pointer';
-        scheduleObjectTag(hit.object.userData.exhibitId, hit.object, e.clientX, e.clientY);
-      } else {
-        canvas.style.cursor = 'grab';
-        hideObjectTag(false);
+        interactionMgr.setHover({ kind: 'exhibit', id: exHit.object.userData.exhibitId, object: exHit.object });
+        scheduleObjectTag(exHit.object.userData.exhibitId, exHit.object, e.clientX, e.clientY);
+        return;
       }
-    } else if (mode === 'guided') {
-      const hit = raycastAt(e.clientX, e.clientY, activeDoorPicks);
-      canvas.style.cursor = hit && hit.distance < 12 ? 'pointer' : 'grab';
+      hideObjectTag(false);
+
+      if (mode === 'guided' || mode === 'explore') {
+        const doorHit = raycastAt(e.clientX, e.clientY, activeDoorPicks);
+        if (doorHit && doorHit.distance < 12.5 && doorHit.object.userData.doorId) {
+          hoveredDoorId = doorHit.object.userData.doorId;
+          canvas.style.cursor = 'pointer';
+          interactionMgr.setHover({ kind: 'door', id: hoveredDoorId, object: doorHit.object });
+          return;
+        }
+      }
+      hoveredDoorId = null;
+      interactionMgr.clearHover();
+      canvas.style.cursor = 'grab';
     } else if (mode === 'overview') {
+      hoveredDoorId = null;
       canvas.style.cursor = 'grab';
     }
   });
 
-  canvas.addEventListener('pointerleave', () => { lastMouseExplore = null; hideObjectTag(false); });
+  canvas.addEventListener('pointerleave', () => {
+    hoveredDoorId = null;
+    interactionMgr.clearHover();
+    hideObjectTag(false);
+  });
 
   canvas.addEventListener('pointerup', e => {
     const st = pointerState;
     pointerState = null;
     if (!st || st.dragged || st.button !== 0 || mode === 'reading' || isOverlayBlocking3D() || transition) return;
+    if (mode === 'explore' && exploreCtrl.pointerLocked) return;
 
-    if (mode === 'guided') {
+    const exHit = raycastAt(e.clientX, e.clientY, activeExhibitPicks);
+    if (exHit && exHit.distance < 12.5 && (mode === 'room' || mode === 'guided' || mode === 'explore')) {
+      openObjectDetail(exHit.object);
+      return;
+    }
+
+    if (mode === 'guided' || mode === 'explore') {
       const doorHit = raycastAt(e.clientX, e.clientY, activeDoorPicks);
       if (doorHit && doorHit.distance < 14 && doorHit.object.userData.doorId) {
-        enterRoom(doorHit.object.userData.doorId);
-      }
-    } else if (mode === 'room' || mode === 'explore') {
-      const exHit = raycastAt(e.clientX, e.clientY, activeExhibitPicks);
-      if (exHit && exHit.distance < 12.5) {
-        openObjectDetail(exHit.object);
+        // 2.3 实体门两步进入：首次点击进入 INSPECT 展示空间介绍，二次明确点击「进入空间」后穿门入室！
+        openDoorInspect(doorHit.object.userData.doorId);
       }
     }
   });
@@ -3020,70 +3132,82 @@
   canvas.addEventListener('pointercancel', () => { pointerState = null; });
   canvas.addEventListener('contextmenu', e => e.preventDefault());
 
-  // 键盘事件：严格遵循 Esc 4 层退出优先级 + 输入隔离（浮层打开时屏蔽底层 3D 键盘）
+  // 键盘事件：严谨 Esc 优先级 + Explore (WASD / Shift / Space) + Guided 快捷键
   window.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-      // Esc 4 层退出优先级：1. Demo 体验层 → 2. 完整阅读器 → 3. 物件展陈层 → 4. 临时状态 / 空间层级
       if (!demoOverlay.hidden) {
         closeDemoExperience(false);
       } else if (!readerOverlay.hidden) {
         closeReader(false);
+      } else if (spacesMap.isOpen) {
+        spacesMap.close();
+      } else if (!roomDrawerEl.hidden) {
+        closeRoomDrawer();
       } else if (!objectDetailEl.hidden) {
         closeObjectDetail(false);
+      } else if (!doorInspectCard.hidden) {
+        closeDoorInspect();
+      } else if (!overviewRoomPreview.hidden) {
+        hideOverviewPreview();
       } else if (islandExpanded) {
         collapseIsland(true);
-      } else if (mode === 'explore' && exploreCtrl.activeWallLift) {
-        exploreCtrl.cancelWallLift();
-      } else if (mode === 'explore' && exploreCtrl.surface === 'desk') {
-        exploreCtrl.startAutoDismount(1, 0);
+      } else if (mode === 'explore' && exploreCtrl.pointerLocked) {
+        exploreCtrl.releaseLock();
       } else if (mode === 'guided' && Math.hypot(corridorLookYaw, corridorLookPitch) > 0.05) {
         corridorManualHold = false;
         corridorTargetYaw = corridorTargetPitch = 0;
         recenteringLook = true;
-      } else if (mode === 'room' || mode === 'explore') {
+      } else if (mode === 'room') {
         leaveRoom(0);
       }
       return;
     }
 
     if (mode === 'reading' || isOverlayBlocking3D() || e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('input,textarea')) return;
+
     const k = e.key.toLowerCase();
     if (k === 'f') {
       e.preventDefault();
       setNavModePreference(navMode === 'explore' ? 'guided' : 'explore', true);
       return;
     }
-    if (['w', 'a', 's', 'd'].includes(k)) {
+    if (k === 'm') {
       e.preventDefault();
-      if (mode === 'explore') {
+      openSpacesMap();
+      return;
+    }
+
+    if (mode === 'explore') {
+      if (['w', 'a', 's', 'd', 'shift', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
+        e.preventDefault();
         exploreCtrl.keys.add(k);
-      } else if (mode === 'room' && room && !transition) {
-        // 房间内按 WASD 自动切入 Explore 自由探索并立即响应移动！
-        setNavModePreference('explore', false);
-        activateExploreInCurrentRoom();
-        exploreCtrl.keys.add(k);
-      } else if (mode === 'guided' && !transition) {
-        if (k === 'w') handleWheelScroll(180);
-        else if (k === 's') handleWheelScroll(-180);
+      } else if (e.code === 'Space' || k === ' ') {
+        e.preventDefault();
+        exploreCtrl.queueJump();
       }
-    } else if (['arrowdown', 'arrowup', 'pageup', 'pagedown'].includes(k)) {
-      e.preventDefault();
-      handleWheelScroll(['arrowup', 'pageup'].includes(k) ? -260 : 260);
+      return;
+    }
+
+    if (mode === 'guided' && !transition) {
+      if (k === 'w' || k === 'arrowdown' || k === 'pagedown') {
+        e.preventDefault();
+        handleWheelScroll(240);
+      } else if (k === 's' || k === 'arrowup' || k === 'pageup') {
+        e.preventDefault();
+        handleWheelScroll(-240);
+      }
     }
   });
+
   window.addEventListener('keyup', e => {
     const k = e.key.toLowerCase();
-    keys.delete(k);
     exploreCtrl.keys.delete(k);
   });
   window.addEventListener('blur', () => {
-    keys.clear();
     exploreCtrl.clearInput();
-    vel.set(0, 0, 0);
   });
 
-  // 移动端 Explore 轻量方向触控垫绑定
-  const mobilePad = $('#mobilePad');
+  // 移动端方向触控垫 + 跳跃按钮
   if (mobilePad) {
     const padDirs = { up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0] };
     mobilePad.querySelectorAll('.pad-btn').forEach(btn => {
@@ -3104,33 +3228,51 @@
       btn.addEventListener('pointercancel', release);
       btn.addEventListener('pointerleave', release);
     });
+    const jumpBtn = $('#mobileJumpBtn');
+    if (jumpBtn) {
+      jumpBtn.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        exploreCtrl.queueJump();
+      });
+    }
   }
 
-  /* ==================== 13. 按钮绑定与响应式 ==================== */
+  /* ==================== 13. 顶栏、首页与 Explore 门控按钮绑定 ==================== */
   $('#home').onclick = () => returnToOverview();
   $('#roomBack').onclick = () => leaveRoom(0);
-  $('#roomBrowse').onclick = () => openReader({ scope: room ? room.station.id : 'all' });
-  $('#indexBtn').onclick = () => openReader({ scope: 'all' });
+  $('#roomBrowse').onclick = () => {
+    const rid = room?.station?.id || (exploreCtrl.currentZoneId !== 'corridor' ? exploreCtrl.currentZoneId : 'work');
+    openRoomDrawer(rid);
+  };
+  $('#spacesBtn').onclick = () => openSpacesMap();
   $('#readerClose').onclick = () => closeReader(false);
   $('#readerBackdrop').onclick = () => closeReader(false);
 
   $('#modeGuided').onclick = () => setNavModePreference('guided', true);
   $('#modeExplore').onclick = () => setNavModePreference('explore', true);
 
+  $('#exploreStartBtn').onclick = () => {
+    exploreCtrl.requestLock();
+    syncExploreUI();
+  };
+  $('#exploreBackGuided').onclick = () => setNavModePreference('guided', true);
+
   $('#heroPrimaryAction').onclick = () => {
     dismissOverviewGuide();
-    if (navMode === 'explore') enterRoom('lab', { enterExploreAfter: true });
+    if (navMode === 'explore') enterCorridorFromOverview({ enterExploreAfter: true });
     else enterCorridorFromOverview();
   };
   $('#heroSecondaryAction').onclick = () => {
     dismissOverviewGuide();
-    openReader({ scope: 'work', itemId: 'actape' });
+    openSpacesMap();
   };
+
+  setNavModePreference('guided', false);
 
   window.addEventListener('resize', () => {
     renderer.setSize(innerWidth, innerHeight, false);
     camera.aspect = innerWidth / innerHeight;
-    if (mode === 'overview') {
+    if (mode === 'overview' && !customCameraLock) {
       const compact = isCompactOverview();
       orbit.targetRadius = compact ? (innerWidth < 780 ? 52.0 : 48.0) : overviewDesktopRadius();
       orbit.targetEl = compact ? 0.62 : 0.52;
@@ -3142,8 +3284,8 @@
       camera.fov = room.fov;
     } else if (mode === 'explore') {
       applyCameraViewOffset(0);
-      camera.fov = innerWidth < 780 ? 60 : 54;
-      updateExploreCueUI();
+      camera.fov = innerWidth < 780 ? 62 : 56;
+      syncExploreUI();
     } else if (mode === 'guided') {
       applyCameraViewOffset(0);
       camera.fov = innerWidth < 780 ? 58 : 44;
@@ -3153,14 +3295,54 @@
     camera.updateProjectionMatrix();
   });
 
-  /* ==================== 14. 主渲染循环（单一主相机控制权） ==================== */
+  /* ==================== 14. 主渲染循环 ==================== */
   let lastTime = performance.now();
   let frameTick = 0;
+
+  function updatePointerLockCrosshairTarget() {
+    if (mode !== 'explore' || !exploreCtrl.pointerLocked || isOverlayBlocking3D() || transition) {
+      hideCrosshairLabel();
+      return;
+    }
+    const exHit = raycastCenter(activeExhibitPicks);
+    if (exHit && exHit.distance < 7.5 && exHit.object.userData.exhibitId) {
+      const bind = STORE.getObjectBinding(exHit.object.userData.exhibitId);
+      if (bind?.content) {
+        hoveredDoorId = null;
+        interactionMgr.setHover({ kind: 'exhibit', id: exHit.object.userData.exhibitId, object: exHit.object });
+        exploreCrosshair.classList.add('is-interactive');
+        crosshairLabel.textContent = `${bind.content.title} · 点击查看`;
+        crosshairLabel.hidden = false;
+        return;
+      }
+    }
+    const doorHit = raycastCenter(activeDoorPicks);
+    if (doorHit && doorHit.distance < 7.0 && doorHit.object.userData.doorId) {
+      const st = STORE.getRoom(doorHit.object.userData.doorId);
+      if (st) {
+        hoveredDoorId = st.id;
+        interactionMgr.setHover({ kind: 'door', id: st.id, object: doorHit.object });
+        exploreCrosshair.classList.add('is-interactive');
+        crosshairLabel.textContent = `${st.label} · ${st.zh}（点击查看）`;
+        crosshairLabel.hidden = false;
+        return;
+      }
+    }
+    hoveredDoorId = null;
+    interactionMgr.clearHover();
+    hideCrosshairLabel();
+  }
 
   function tick(now) {
     const dt = Math.min(0.045, (now - lastTime) / 1000);
     lastTime = now;
     waterUniforms.uTime.value += dt;
+
+    if (customCameraLock) {
+      renderer.render(scene, camera);
+      requestAnimationFrame(tick);
+      return;
+    }
 
     if (transition) {
       transition.elapsed += dt;
@@ -3204,7 +3386,6 @@
           corridorLookYaw = 0;
           corridorLookPitch = 0;
           recenteringLook = false;
-          // 回正完成后释放缓存的滚轮步进，丝滑沿目标方向继续推进！
           if (Math.abs(queuedCorridorWheel) > 1e-4) {
             targetP += queuedCorridorWheel;
             if (targetP > 0.22) enteredDeepCorridor = true;
@@ -3228,33 +3409,33 @@
     } else if (mode === 'room' && room) {
       syncSegments(room.z, false);
       camera.lookAt(look);
-    } else if (mode === 'explore' && room) {
-      syncSegments(room.z, false);
-      if (isOverlayBlocking3D()) {
+    } else if (mode === 'explore') {
+      const paused = isOverlayBlocking3D();
+      const stepInfo = exploreCtrl.update(dt, paused);
+      if (stepInfo) {
+        syncSegments(stepInfo.camPos.z, false);
+        pos.copy(stepInfo.camPos);
+        look.copy(stepInfo.camLook);
         camera.lookAt(look);
-      } else {
-        const stepInfo = exploreCtrl.update(dt);
-        if (stepInfo) {
-          pos.copy(stepInfo.camPos);
-          look.copy(stepInfo.camLook);
-          camera.lookAt(look);
-          if (frameTick % 6 === 0) updateExploreCueUI(stepInfo);
-          if (stepInfo.requestDoorExit) {
-            leaveRoom(0);
-          }
+        if (frameTick % 6 === 0) {
+          syncExploreUI();
+          updatePointerLockCrosshairTarget();
         }
       }
     }
 
     skyDome.position.set(pos.x, 0, pos.z);
-    if (assetsReady) updateDoors(dt);
+    if (assetsReady) {
+      updateDoors(dt);
+      interactionMgr.update(dt);
+    }
     if (++frameTick % 8 === 0) updateIslandState();
 
     renderer.render(scene, camera);
     requestAnimationFrame(tick);
   }
 
-  /* ==================== 15. 全维度自动化验收探针 ==================== */
+  /* ==================== 15. 全维度自动化验收与局部剖面拍摄探针 ==================== */
   window.__rizetQA = {
     state: () => ({
       ready: assetsReady,
@@ -3264,27 +3445,25 @@
       camState,
       mode,
       navMode,
+      interactionState: interactionMgr.state,
+      inspectedObject: interactionMgr.inspected?.id || null,
+      inspectedKind: interactionMgr.inspected?.kind || null,
       p,
       targetP,
       transitioning: !!transition,
-      zone: currentZoneObj()?.id || 'overview',
       islandNode: currentIslandNodeId(),
-      room: room?.station.id || null,
+      islandOrder: ISLAND_NODES.map(n => n.id),
+      room: room?.station?.id || null,
       camera: pos.toArray(),
       fov: camera.fov,
       direction: camera.getWorldDirection(V(0, 0, 0)).toArray(),
       corridorLook: [corridorLookYaw, corridorLookPitch],
-      recenteringLook,
-      orbit: { az: orbit.az, el: orbit.el, radius: orbit.radius },
-      explore: {
-        active: exploreCtrl.active,
-        roomId: exploreCtrl.roomId,
-        charPos: exploreCtrl.charPos.toArray(),
-        surface: exploreCtrl.surface,
-        orbitDist: exploreCtrl.orbitDist,
-        wallLift: exploreCtrl.activeWallLift?.id || null,
-        nearExit: exploreCtrl.nearExit,
-      },
+      explore: exploreCtrl.getDebugState(),
+      spacesOpen: spacesMap.isOpen,
+      spacesSelected: spacesMap.selectedId,
+      roomDrawerOpen: !roomDrawerEl.hidden,
+      doorInspectOpen: !doorInspectCard.hidden,
+      overviewPreviewOpen: !overviewRoomPreview.hidden,
       islandExpanded,
       islandHidden: islandEl.hidden,
       reading: !readerOverlay.hidden,
@@ -3307,15 +3486,23 @@
     returnToOverview,
     enterRoom,
     leaveRoom,
+    jumpToWaypoint,
+    openSpacesMap,
+    closeSpacesMap: () => spacesMap.close(),
+    selectSpacesRoom: rid => spacesMap.selectRoom(rid),
+    openRoomDrawer,
+    closeRoomDrawer,
+    openDoorInspect,
+    closeDoorInspect,
+    showOverviewPreview,
+    hideOverviewPreview,
     setNavMode: (m, applyNow = true) => setNavModePreference(m, applyNow),
-    startAutoMount: () => exploreCtrl.startAutoMount(),
-    startAutoDismount: () => exploreCtrl.startAutoDismount(1, 0),
-    startWallLift: id => {
-      const b = exploreCtrl.getBounds();
-      const wl = (b.wallLifts || []).find(x => x.id === id);
-      return wl ? exploreCtrl.startWallLift(wl) : false;
+    exploreMoveKey: (key, down) => {
+      if (down) exploreCtrl.keys.add(key);
+      else exploreCtrl.keys.delete(key);
     },
-    cancelWallLift: () => exploreCtrl.cancelWallLift(),
+    exploreJump: () => exploreCtrl.queueJump(),
+    exploreTurn: (dx, dy) => exploreCtrl.onMouseMove(dx, dy),
     openReader,
     closeReader,
     openObjectDetail,
@@ -3346,6 +3533,21 @@
     setOrbit: (az, el) => {
       orbit.az = orbit.targetAz = az;
       orbit.el = orbit.targetEl = el;
+    },
+    // 专供离屏脚本拍摄 5 房间真实局部无屋顶三维建筑剖面素材
+    setCustomCutawayView: (posArr, lookArr, fov = 34) => {
+      customCameraLock = true;
+      syncSegments(ORIGIN, true);
+      applyCameraViewOffset(0);
+      camera.fov = fov;
+      camera.position.set(posArr[0], posArr[1], posArr[2]);
+      camera.lookAt(lookArr[0], lookArr[1], lookArr[2]);
+      camera.updateProjectionMatrix();
+      renderer.render(scene, camera);
+    },
+    releaseCustomCutawayView: () => {
+      customCameraLock = false;
+      applyOverviewCameraInstant();
     },
     calloutsAudit: () => {
       const heroRect = $('#overviewHero').getBoundingClientRect();

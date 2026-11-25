@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>rizet ngan. — AI Product Manager</title>
-  <meta name="description" content="rizet ngan. 的 AI 产品经理个人品牌空间：AI 产品实践、产品判断、原型实验、产品拆解与深度文章。">
+  <title>Rizet Ngan — AI Product Manager</title>
+  <meta name="description" content="Rizet Ngan 的 AI 产品经理个人品牌空间：AI 产品实践、产品判断、原型实验、产品拆解与深度文章。">
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,18 +12,18 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-mode="overview" data-nav-mode="guided">
-  <canvas id="view" aria-label="rizet ngan. AI 产品经理个人三维空间" tabindex="0"></canvas>
+  <canvas id="view" aria-label="Rizet Ngan AI 产品经理个人三维空间" tabindex="0"></canvas>
 
-  <!-- 顶部极简栏：左上品牌字标（点击返全景）+ 右上 Guided/Explore 双模式切换（彻底移除重复空间导航） -->
+  <!-- 顶部极简栏：左上 Rizet Ngan（Hover Tooltip Back to overview，不加地图图标）+ 右上 Guided/Explore 切换 + Spaces 建筑地图 -->
   <header class="topbar">
     <div class="topbar-left">
-      <button id="home" class="brand" type="button" aria-label="返回建筑全景总览">
-        rizet ngan<span class="dot">.</span>
+      <button id="home" class="brand" type="button" data-tooltip="Back to overview" aria-label="Rizet Ngan — Back to overview">
+        Rizet Ngan
       </button>
       <div id="roomBar" class="room-bar" hidden>
         <button id="roomBack" class="room-back" type="button" aria-label="返回长廊">← 返回长廊</button>
         <span class="room-bar-sep" aria-hidden="true">/</span>
-        <button id="roomBrowse" class="room-browse" type="button">浏览本室内容</button>
+        <button id="roomBrowse" class="room-browse" type="button">本室全部内容</button>
       </div>
     </div>
     <div class="topbar-right">
@@ -37,11 +37,17 @@
           <span class="mode-zh">自由探索</span>
         </button>
       </div>
-      <button id="indexBtn" class="index-trigger" type="button" aria-label="打开全站内容目录">内容目录</button>
+      <button id="spacesBtn" class="spaces-trigger" type="button" aria-label="打开 Spaces 建筑空间导航">
+        <svg class="spaces-icon" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2.5 5.2 7.2 3.3 12.8 5.4 17.5 3.6v11.2l-4.7 1.9-5.6-2.1-4.7 1.8V5.2Z"/>
+          <path d="M7.2 3.3v11.3M12.8 5.4v11.3"/>
+        </svg>
+        <span class="spaces-label">Spaces</span>
+      </button>
     </div>
   </header>
 
-  <!-- 首页：The House Overview 建筑编辑式左侧品牌叙事（占左侧 ~29%，绝不与右侧建筑全景碰撞） -->
+  <!-- 首页：建筑编辑式左侧品牌叙事（占左侧 ~29%，绝不与右侧建筑全景碰撞） -->
   <section id="overviewHero" class="overview-hero" aria-label="AI 产品经理品牌叙事">
     <p class="hero-kicker">AI PRODUCT MANAGER</p>
     <h1 class="hero-headline">
@@ -51,7 +57,7 @@
     <p class="hero-sub">AI 产品实践 · 产品判断 · 原型实验</p>
     <div class="hero-actions">
       <button id="heroPrimaryAction" class="hero-btn-primary" type="button">进入长廊</button>
-      <button id="heroSecondaryAction" class="hero-btn-secondary" type="button">直接查看作品</button>
+      <button id="heroSecondaryAction" class="hero-btn-secondary" type="button">探索建筑地图</button>
     </div>
   </section>
 
@@ -61,11 +67,25 @@
     <span id="overviewHintText">拖动环绕建筑 · 滚动进入长廊</span>
   </div>
 
-  <!-- 首页五个建筑式长引线标签层（1px 暖灰引线 + 实时 3D 锚点投影 + 自动防交叉） -->
+  <!-- 首页五个建筑图纸式长引线标签层（1px 暖灰引线 + 独立标签框 + 实时 3D 锚点投影 + 自动避让） -->
   <svg id="calloutSvg" class="callout-svg" aria-hidden="true"></svg>
   <div id="overviewCallouts" class="overview-callouts" aria-label="建筑空间导视"></div>
 
-  <!-- 移动端首页紧凑空间快捷条（小屏替代长引线，确保建筑清晰完整） -->
+  <!-- 全景点击房间图纸标签后的轻量空间预览卡（明确操作后再穿门入室） -->
+  <div id="overviewRoomPreview" class="overview-room-preview" role="region" aria-label="空间预览" hidden>
+    <div class="orp-head">
+      <span id="orpCode" class="orp-code">01 / LAB</span>
+      <button id="orpClose" class="orp-close" type="button" aria-label="关闭空间预览">×</button>
+    </div>
+    <h3 id="orpTitle" class="orp-title">Lab · 实验工坊</h3>
+    <p id="orpDesc" class="orp-desc"></p>
+    <div class="orp-actions">
+      <button id="orpEnter" class="orp-enter-btn" type="button">进入空间</button>
+      <button id="orpOpenMap" class="orp-map-btn" type="button">在建筑地图查看</button>
+    </div>
+  </div>
+
+  <!-- 移动端 / 平板竖屏首页紧凑空间快捷条 -->
   <div id="mobileOverviewBar" class="mobile-overview-bar" aria-label="空间快捷入口"></div>
 
   <!-- 首次进入长廊轻量提示（短暂出现后淡出，不常驻） -->
@@ -73,13 +93,58 @@
     <span id="corridorGuideText">滚动前进 · 移动鼠标观察</span>
   </div>
 
-  <!-- 靠近实体门并展开时的轻量入室动作提示 -->
+  <!-- 实体门 HOVER 轻量空间名提示（第一步交互） -->
   <button id="doorAction" class="door-action" type="button" hidden>
     <span id="doorActionLabel" class="door-action-label">Lab · 实验工坊</span>
-    <span class="door-action-go">进入房间</span>
+    <span class="door-action-go">查看空间</span>
   </button>
 
-  <!-- 房间内悬停可交互展品时的稳定微预览（200ms 延迟、可移入点击、不重复房间名） -->
+  <!-- 实体门首次点击 INSPECT 态：空间介绍与二次明确“进入空间”确认卡 -->
+  <div id="doorInspectCard" class="door-inspect-card" role="dialog" aria-modal="false" aria-label="空间入口介绍" hidden>
+    <div class="dic-top">
+      <span id="dicCode" class="dic-code">01 / LAB</span>
+      <button id="dicClose" class="dic-close" type="button" aria-label="取消进入">×</button>
+    </div>
+    <h3 id="dicTitle" class="dic-title">Lab · 实验工坊</h3>
+    <p id="dicDesc" class="dic-desc"></p>
+    <div class="dic-actions">
+      <button id="dicEnter" class="dic-enter-btn" type="button">进入空间</button>
+      <button id="dicCancel" class="dic-cancel-btn" type="button">留在长廊</button>
+    </div>
+  </div>
+
+  <!-- 第一人称 Explore 极克制中心准星（仅 Pointer Lock 激活时显现） -->
+  <div id="exploreCrosshair" class="explore-crosshair" aria-hidden="true" hidden>
+    <span class="crosshair-dot"></span>
+    <span id="crosshairLabel" class="crosshair-label" hidden></span>
+  </div>
+
+  <!-- 第一人称 Explore 主动门控提示（用户明确点击「开始探索 / 继续探索」后才捕获鼠标） -->
+  <div id="exploreGate" class="explore-gate" role="region" aria-label="第一人称探索启动" hidden>
+    <div class="explore-gate-meta">
+      <span class="explore-gate-badge">Explore · 第一人称探索</span>
+      <span id="exploreGateKeys" class="explore-gate-keys">WASD 行走 · Shift 跑步 · Space 跳跃 · 鼠标观察 · 左键交互 · Esc 释放鼠标</span>
+    </div>
+    <div class="explore-gate-actions">
+      <button id="exploreStartBtn" class="explore-start-btn" type="button">开始探索</button>
+      <button id="exploreBackGuided" class="explore-back-btn" type="button">切回导览</button>
+    </div>
+  </div>
+
+  <!-- 移动端 Explore 轻量方向触控垫 + 跳跃按钮（移动端不强制 Pointer Lock） -->
+  <div id="mobilePad" class="mobile-pad" aria-label="移动端自由移动控制" hidden>
+    <div class="pad-dpad">
+      <button class="pad-btn pad-up" type="button" data-dir="up" aria-label="向前">↑</button>
+      <div class="pad-mid">
+        <button class="pad-btn pad-left" type="button" data-dir="left" aria-label="向左">←</button>
+        <button class="pad-btn pad-down" type="button" data-dir="down" aria-label="向后">↓</button>
+        <button class="pad-btn pad-right" type="button" data-dir="right" aria-label="向右">→</button>
+      </div>
+    </div>
+    <button id="mobileJumpBtn" class="pad-jump" type="button" aria-label="跳跃">跳</button>
+  </div>
+
+  <!-- 房间内悬停/准星对准可交互展品时的稳定微预览（200ms 防抖延迟、可移入点击） -->
   <div id="objectTag" class="object-preview" role="region" aria-label="物件预览" hidden>
     <div class="object-preview-top">
       <span id="objectTagCategory" class="object-preview-cat">Project</span>
@@ -87,19 +152,79 @@
     </div>
     <strong id="objectTagTitle" class="object-preview-title"></strong>
     <p id="objectTagDesc" class="object-preview-desc"></p>
-    <button id="objectTagBtn" class="object-preview-btn" type="button">查看案例</button>
+    <button id="objectTagBtn" class="object-preview-btn" type="button">近赏预览</button>
   </div>
 
-  <!-- 点击物件后的差异化编辑式 Object Detail 展陈层（按 Project/Experiment/Thought/Notes/About 差异排版） -->
-  <aside id="objectDetail" class="object-detail" role="dialog" aria-modal="false" aria-label="展品详情" hidden>
+  <!-- 点击物件进入 INSPECT 态后的差异化展陈卡（配合 3D 画框飞入 / 海报翻转动画） -->
+  <aside id="objectDetail" class="object-detail" role="dialog" aria-modal="false" aria-label="展品预览详情" hidden>
     <div class="object-detail-head">
       <span id="objectDetailKind" class="object-detail-kind">WORK · 产品实践</span>
-      <button id="objectDetailClose" class="object-detail-close" type="button" aria-label="关闭展品详情">返回视角<span class="esc-hint"> · Esc</span></button>
+      <button id="objectDetailClose" class="object-detail-close" type="button" aria-label="放回展品并恢复视角">放回原位<span class="esc-hint"> · Esc</span></button>
     </div>
     <div id="objectDetailBody" class="object-detail-body"></div>
   </aside>
 
-  <!-- 页内大尺寸独立 iframe Demo 体验层（不刷新主页面、屏蔽 3D 空间滚轮与键盘、支持 Esc 退回原位） -->
+  <!-- 房间内 A 方案完整内容索引抽屉（Room Header / Featured / Collection → 直通 Content Detail） -->
+  <div id="roomDrawer" class="room-drawer-overlay" role="dialog" aria-modal="true" aria-labelledby="roomDrawerTitle" hidden>
+    <div id="roomDrawerBackdrop" class="room-drawer-backdrop"></div>
+    <aside class="room-drawer-panel">
+      <header class="room-drawer-header">
+        <div>
+          <span id="roomDrawerCode" class="rd-code">02 / WORK</span>
+          <h2 id="roomDrawerTitle" class="rd-title">Work · 产品实践</h2>
+          <p id="roomDrawerDesc" class="rd-desc"></p>
+        </div>
+        <button id="roomDrawerClose" class="reader-close" type="button" aria-label="关闭本室内容列表">关闭<span class="esc-hint"> · Esc</span></button>
+      </header>
+      <div id="roomDrawerBody" class="room-drawer-body"></div>
+    </aside>
+  </div>
+
+  <!-- Spaces · 建筑平面图与局部三维剖面空间导航（大型暖纸浮动面板，75%–85% 宽，max 1120px） -->
+  <div id="spacesOverlay" class="spaces-overlay" role="dialog" aria-modal="true" aria-labelledby="spacesModalTitle" hidden>
+    <div id="spacesBackdrop" class="spaces-backdrop"></div>
+    <div class="spaces-shell">
+      <header class="spaces-header">
+        <div class="spaces-title-group">
+          <span class="spaces-kicker">SPACES · 建筑空间导航</span>
+          <h2 id="spacesModalTitle" class="spaces-heading">Rizet Ngan 空间平面图</h2>
+        </div>
+        <button id="spacesClose" class="reader-close" type="button" aria-label="关闭空间导航">关闭<span class="esc-hint"> · Esc</span></button>
+      </header>
+      <div class="spaces-body">
+        <aside class="spaces-sidebar" aria-label="五个正式空间列表">
+          <div id="spacesList" class="spaces-list"></div>
+          <p class="spaces-sidebar-note">点击任意空间可查看局部三维剖面，也可在右侧平面图直接跳转入口或长廊。</p>
+        </aside>
+        <section class="spaces-plan-col" aria-label="可交互建筑平面图">
+          <div id="spacesPlanWrap" class="spaces-plan-wrap">
+            <div id="spacesPlanCanvas" class="spaces-plan-canvas"></div>
+            <!-- C 方案：选中房间原地转化为真实局部三维无屋顶剖面 -->
+            <div id="spacesCutawayStage" class="spaces-cutaway-stage" hidden>
+              <div class="spaces-cutaway-frame">
+                <img id="spacesCutawayImg" class="spaces-cutaway-img" src="" alt="">
+                <span id="spacesCutawayBadge" class="spaces-cutaway-badge">01 / LAB</span>
+              </div>
+            </div>
+          </div>
+          <!-- 选中态操作条：空间名称、简短介绍与明确「进入空间」按钮 -->
+          <div id="spacesSelectedPanel" class="spaces-selected-bar" hidden>
+            <div class="spaces-sel-info">
+              <span id="spacesSelCode" class="spaces-sel-code">01 / LAB</span>
+              <strong id="spacesSelTitle" class="spaces-sel-title">Lab · 实验工坊</strong>
+              <span id="spacesSelDesc" class="spaces-sel-desc"></span>
+            </div>
+            <div class="spaces-sel-actions">
+              <button id="spacesBackToPlan" class="spaces-sec-btn" type="button">返回全图</button>
+              <button id="spacesEnterBtn" class="spaces-enter-btn" type="button">进入空间</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- 页内大尺寸独立 iframe Demo 体验层 -->
   <div id="demoOverlay" class="demo-overlay" role="dialog" aria-modal="true" aria-label="在线交互 Demo 体验" hidden>
     <div id="demoBackdrop" class="demo-backdrop"></div>
     <div class="demo-shell">
@@ -119,8 +244,8 @@
     </div>
   </div>
 
-  <!-- 底部唯一导航：六节点暖润灵动岛（静默态六点自带极简短标签，展开态同容器向两侧舒展；全景隐藏，廊室显示） -->
-  <nav id="island" class="island" aria-label="六节点空间导航" hidden>
+  <!-- 底部六段式灵动岛导航：固定顺序 1.Lab / 2.Work / 3.Garden / 4.Notes / 5.About / 6.Corridor（不含 Entrance） -->
+  <nav id="island" class="island" aria-label="底部六段式空间导航" hidden>
     <div id="islandPreview" class="island-preview" aria-hidden="true">
       <img id="islandPreviewImg" class="island-preview-thumb" src="assets/doors/lab.jpg" alt="">
       <div class="island-preview-meta">
@@ -129,28 +254,12 @@
       </div>
     </div>
     <div class="island-core">
-      <div id="islandCompact" class="island-compact" role="button" tabindex="0" aria-expanded="false" aria-controls="islandList" aria-label="展开六节点空间导航"></div>
+      <div id="islandCompact" class="island-compact" role="button" tabindex="0" aria-expanded="false" aria-controls="islandList" aria-label="展开六段式空间导航"></div>
       <div id="islandList" class="island-list" role="list"></div>
     </div>
   </nav>
 
-  <!-- Explore 室内轻量上下文提示（仅在 Explore 靠近桌面/展框/出口时轻柔浮现，不常驻） -->
-  <div id="exploreCue" class="explore-cue" aria-live="polite" hidden>
-    <span id="exploreCueText">WASD 移动 · 鼠标观察 · 滚轮调节距离</span>
-    <button id="exploreCueAction" class="explore-cue-btn" type="button" hidden>跃上桌面</button>
-  </div>
-
-  <!-- 移动端 Explore 轻量方向触控垫（仅移动屏且主动切换 Explore 时显现） -->
-  <div id="mobilePad" class="mobile-pad" aria-label="移动端自由移动控制" hidden>
-    <button class="pad-btn pad-up" type="button" data-dir="up" aria-label="向前">↑</button>
-    <div class="pad-mid">
-      <button class="pad-btn pad-left" type="button" data-dir="left" aria-label="向左">←</button>
-      <button class="pad-btn pad-down" type="button" data-dir="down" aria-label="向后">↓</button>
-      <button class="pad-btn pad-right" type="button" data-dir="right" aria-label="向右">→</button>
-    </div>
-  </div>
-
-  <!-- 宽适编辑出版物级内容阅读层 -->
+  <!-- 统一宽适编辑出版物级内容阅读器（仅显示当前房间关联内容，五大专属结构） -->
   <div id="readerOverlay" class="reader-overlay" role="dialog" aria-modal="true" aria-labelledby="readerTitle" hidden>
     <div id="readerBackdrop" class="reader-backdrop"></div>
     <div class="reader-shell">
@@ -161,12 +270,12 @@
         <div class="reader-crumb">
           <span id="readerRoomEn" class="crumb-en">Notes</span>
           <span class="crumb-sep">/</span>
-          <span id="readerRoomZh" class="crumb-zh">AI 与产品笔记</span>
+          <span id="readerRoomZh" class="crumb-zh">产品笔记</span>
         </div>
         <button id="readerClose" class="reader-close" type="button" aria-label="关闭阅读界面">关闭<span class="esc-hint"> · Esc</span></button>
       </div>
       <div class="reader-layout">
-        <aside id="readerSidebar" class="reader-sidebar" aria-label="内容列表"></aside>
+        <aside id="readerSidebar" class="reader-sidebar" aria-label="本室内容列表"></aside>
         <article id="readerArticle" class="reader-article" tabindex="0"></article>
       </div>
     </div>
@@ -175,22 +284,24 @@
   <!-- 首次加载温和过渡幕 -->
   <div id="loader" class="loader" aria-live="polite">
     <div class="loader-inner">
-      <span class="loader-mark">rizet ngan<span class="dot">.</span></span>
+      <span class="loader-mark">Rizet Ngan</span>
       <span class="loader-sub">AI Product Manager</span>
     </div>
   </div>
 
   <!-- WebGL 不可用时的优雅无障碍直达兜底 -->
   <div id="fallback" class="fallback-box" hidden>
-    <p>当前环境暂不支持 WebGL 三维空间渲染，你可以直接浏览全部作品、实验与文章。</p>
-    <button id="fallbackOpenIndex" type="button">直接阅读全部内容</button>
+    <p>当前环境暂不支持复杂三维渲染，你可以按五个空间直接浏览全部作品、实验、笔记与个人介绍。</p>
+    <button id="fallbackOpenIndex" type="button">按空间浏览全部内容</button>
   </div>
 
   <script src="vendor/three-r128.min.js"></script>
   <script src="vendor/GLTFLoader-r128.js"></script>
   <script src="content.js"></script>
   <script src="demos.js"></script>
+  <script src="interaction.js"></script>
   <script src="explore.js"></script>
+  <script src="spaces-map.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

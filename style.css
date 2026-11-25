@@ -2335,3 +2335,1120 @@ body[data-mode="overview"] .island {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* ==========================================================================
+ * Spatial Experience 2.3 增量视觉与组件体系
+ * 覆盖：顶部品牌 Tooltip & Spaces 入口、建筑图纸式全景标签框、全景空间预览卡、
+ *       Spaces 建筑平面图与局部三维剖面、纯第一人称准星与门控、实体门两步预览、
+ *       房间 A 方案完整内容抽屉与移动端适配。
+ * ========================================================================== */
+
+/* 1. 左上角 Rizet Ngan 品牌字标 Hover Tooltip（Back to overview）与右上角 Spaces 地图按钮 */
+.brand {
+  position: relative;
+}
+
+.brand::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 0;
+  top: calc(100% + 10px);
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(41, 42, 37, 0.92);
+  color: var(--paper);
+  font-family: var(--font-sans-en);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.24s var(--ease-spring);
+  box-shadow: 0 8px 20px rgba(41, 42, 37, 0.2);
+}
+
+.brand:hover::after,
+.brand:focus-visible::after {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+body[data-mode="overview"] .brand::after {
+  display: none;
+}
+
+.spaces-trigger {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(245, 242, 234, 0.88);
+  border: 1px solid var(--border-warm);
+  backdrop-filter: blur(12px);
+  color: var(--ink);
+  font-family: var(--font-sans-en);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  box-shadow: 0 4px 14px rgba(41, 42, 37, 0.08);
+  transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease, transform 0.22s var(--ease-spring);
+}
+
+.spaces-trigger:hover,
+.spaces-trigger:focus-visible {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.spaces-icon {
+  flex-shrink: 0;
+}
+
+/* 2. 建筑全览标签升级：建筑图纸式独立标签盒（水平可读、清晰边界、与长引线浑然一体） */
+@media (min-width: 961px) {
+  .arch-callout {
+    padding: 7px 12px 7px 11px;
+    border-radius: 4px;
+    background: rgba(245, 242, 234, 0.90);
+    border: 1px solid rgba(89, 69, 54, 0.24);
+    border-left: 2.5px solid var(--stone);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 6px 18px rgba(41, 42, 37, 0.07);
+    transition: border-color 0.24s ease, background 0.24s ease, box-shadow 0.24s ease, opacity 0.28s ease;
+  }
+
+  .arch-callout.is-active,
+  .arch-callout.is-selected {
+    background: rgba(251, 249, 244, 0.98);
+    border-color: rgba(165, 111, 88, 0.48);
+    border-left-color: var(--terra);
+    box-shadow: 0 10px 26px rgba(41, 42, 37, 0.12);
+  }
+}
+
+/* 全景点击图纸标签后的轻量空间预览卡 */
+.overview-room-preview {
+  position: fixed;
+  right: 36px;
+  bottom: 32px;
+  z-index: 16;
+  width: min(336px, calc(100vw - 32px));
+  padding: 18px 20px;
+  border-radius: 10px;
+  background: rgba(247, 244, 237, 0.96);
+  border: 1px solid rgba(89, 69, 54, 0.26);
+  border-top: 2.5px solid var(--terra);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 18px 46px rgba(41, 42, 37, 0.18);
+  animation: orpIn 0.26s var(--ease-spring);
+}
+
+@keyframes orpIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+.orp-head,
+.dic-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.orp-code,
+.dic-code {
+  font-family: var(--font-sans-en);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--terra);
+}
+
+.orp-close,
+.dic-close {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: var(--ink-muted);
+  font-size: 17px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.orp-close:hover,
+.dic-close:hover {
+  background: rgba(89, 69, 54, 0.1);
+  color: var(--ink);
+}
+
+.orp-title,
+.dic-title {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.orp-desc,
+.dic-desc {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ink-muted);
+}
+
+.orp-actions,
+.dic-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.orp-enter-btn,
+.dic-enter-btn,
+.spaces-enter-btn,
+.explore-start-btn {
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 13px;
+  font-weight: 500;
+  transition: background 0.2s ease, transform 0.2s var(--ease-spring);
+}
+
+.orp-enter-btn:hover,
+.dic-enter-btn:hover,
+.spaces-enter-btn:hover,
+.explore-start-btn:hover {
+  background: var(--terra);
+  transform: translateY(-1px);
+}
+
+.orp-map-btn,
+.dic-cancel-btn,
+.spaces-sec-btn,
+.explore-back-btn {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-warm);
+  background: rgba(251, 249, 244, 0.82);
+  color: var(--ink-body);
+  font-size: 12.5px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.orp-map-btn:hover,
+.dic-cancel-btn:hover,
+.spaces-sec-btn:hover,
+.explore-back-btn:hover {
+  background: var(--ivory);
+  color: var(--ink);
+}
+
+/* 3. 实体门首次点击 INSPECT 确认卡（两步进入） */
+.door-inspect-card {
+  position: fixed;
+  left: 50%;
+  bottom: 92px;
+  transform: translateX(-50%);
+  z-index: 18;
+  width: min(360px, calc(100vw - 28px));
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: rgba(247, 244, 237, 0.96);
+  border: 1px solid rgba(89, 69, 54, 0.28);
+  border-top: 2.5px solid var(--olive);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 22px 54px rgba(41, 42, 37, 0.24);
+  animation: orpIn 0.26s var(--ease-spring);
+}
+
+/* 4. 第一人称 Explore 中心克制准星 & 主动开始门控条 */
+.explore-crosshair {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 17;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.crosshair-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(41, 42, 37, 0.78);
+  box-shadow: 0 0 0 1.5px rgba(245, 242, 234, 0.85);
+  transition: width 0.18s var(--ease-spring), height 0.18s var(--ease-spring), background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.explore-crosshair.is-interactive .crosshair-dot {
+  width: 12px;
+  height: 12px;
+  background: rgba(165, 111, 88, 0.26);
+  box-shadow: 0 0 0 2px var(--terra);
+}
+
+.crosshair-label {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(245, 242, 234, 0.92);
+  border: 1px solid rgba(89, 69, 54, 0.24);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(41, 42, 37, 0.14);
+}
+
+.explore-gate {
+  position: fixed;
+  left: 50%;
+  bottom: 88px;
+  transform: translateX(-50%);
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  width: min(720px, calc(100vw - 28px));
+  padding: 13px 18px;
+  border-radius: 14px;
+  background: rgba(247, 244, 237, 0.95);
+  border: 1px solid rgba(89, 69, 54, 0.28);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 18px 44px rgba(41, 42, 37, 0.2);
+}
+
+.explore-gate-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.explore-gate-badge {
+  font-family: var(--font-sans-en);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--olive);
+}
+
+.explore-gate-keys {
+  font-size: 12.5px;
+  color: var(--ink-body);
+}
+
+.explore-gate-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* 移动端跳跃键 */
+.mobile-pad {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  left: 16px;
+  right: 16px;
+  bottom: 84px;
+  pointer-events: none;
+}
+
+.pad-dpad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.pad-jump {
+  pointer-events: auto;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: rgba(245, 242, 234, 0.9);
+  border: 1px solid var(--border-warm);
+  backdrop-filter: blur(10px);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 6px 16px rgba(41, 42, 37, 0.16);
+}
+
+.pad-jump:active {
+  background: var(--terra);
+  color: var(--paper);
+}
+
+/* 5. Spaces · 建筑平面图与局部三维剖面大型浮动面板（75%–85% 视口宽，max 1120px） */
+.spaces-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 34;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.spaces-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(34, 33, 28, 0.34);
+  backdrop-filter: blur(6px);
+}
+
+.spaces-shell {
+  position: relative;
+  width: min(1120px, 84vw);
+  max-height: min(86vh, 760px);
+  background: rgba(247, 244, 237, 0.98);
+  border: 1px solid rgba(89, 69, 54, 0.24);
+  border-radius: 14px;
+  box-shadow: 0 34px 92px rgba(28, 25, 20, 0.28);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: readerIn 0.32s var(--ease-spring);
+}
+
+.spaces-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 26px 15px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: rgba(234, 230, 220, 0.56);
+  flex-shrink: 0;
+}
+
+.spaces-kicker {
+  display: block;
+  font-family: var(--font-sans-en);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--olive);
+  margin-bottom: 2px;
+}
+
+.spaces-heading {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.spaces-body {
+  display: grid;
+  grid-template-columns: 310px 1fr;
+  flex: 1;
+  min-height: 0;
+}
+
+.spaces-sidebar {
+  border-right: 1px solid var(--border-subtle);
+  padding: 18px 16px 18px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow-y: auto;
+  background: rgba(238, 234, 225, 0.42);
+}
+
+.spaces-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.spaces-room-item {
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: rgba(251, 249, 244, 0.72);
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.22s var(--ease-spring);
+}
+
+.spaces-room-item:hover,
+.spaces-room-item.is-hovered {
+  border-color: rgba(119, 128, 100, 0.55);
+  background: #fffdf8;
+}
+
+.spaces-room-item.is-selected {
+  border-color: var(--terra);
+  background: #fffdf8;
+  box-shadow: 0 8px 20px rgba(41, 42, 37, 0.08);
+}
+
+.spaces-room-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 3px;
+}
+
+.spaces-room-num {
+  font-family: var(--font-sans-en);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--terra);
+}
+
+.spaces-room-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--stone);
+  transition: background 0.2s ease;
+}
+
+.spaces-room-item.is-current .spaces-room-dot {
+  background: var(--olive);
+}
+
+.spaces-room-item.is-selected .spaces-room-dot {
+  background: var(--terra);
+}
+
+.spaces-room-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.spaces-room-title strong {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.spaces-room-here {
+  font-size: 10.5px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--olive-soft);
+  color: var(--olive);
+  font-weight: 600;
+}
+
+.spaces-room-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+.spaces-sidebar-note {
+  margin: 14px 4px 0;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+
+.spaces-plan-col {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 26px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.spaces-plan-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 360px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #f5f2ea;
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+.spaces-plan-canvas {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+
+.floorplan-svg {
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  display: block;
+}
+
+.fp-grid line {
+  stroke: rgba(89, 69, 54, 0.06);
+  stroke-width: 1;
+}
+
+.fp-plinth {
+  fill: rgba(234, 230, 220, 0.55);
+  stroke: rgba(89, 69, 54, 0.22);
+  stroke-width: 1.2;
+}
+
+.fp-lawn-bg {
+  fill: rgba(119, 128, 100, 0.12);
+  stroke: rgba(119, 128, 100, 0.22);
+  stroke-width: 1;
+}
+
+.fp-corridor-fill {
+  fill: #efeae0;
+  stroke: rgba(89, 69, 54, 0.34);
+  stroke-width: 1.3;
+  transition: fill 0.2s ease, stroke 0.2s ease;
+}
+
+.fp-pillar {
+  fill: #77746b;
+}
+
+.fp-beam {
+  stroke: rgba(89, 69, 54, 0.15);
+  stroke-width: 1;
+}
+
+.fp-waypoint-label {
+  font-family: var(--font-sans-en), var(--font-zh);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  fill: var(--ink-muted);
+}
+
+.fp-waypoint {
+  cursor: pointer;
+}
+
+.fp-waypoint:hover .fp-corridor-fill,
+.fp-waypoint.is-current .fp-corridor-fill {
+  fill: rgba(119, 128, 100, 0.18);
+  stroke: var(--olive);
+}
+
+.fp-entrance-fill {
+  fill: rgba(165, 111, 88, 0.12);
+  stroke: rgba(165, 111, 88, 0.5);
+  stroke-width: 1.3;
+  transition: fill 0.2s ease;
+}
+
+.fp-entrance:hover .fp-entrance-fill {
+  fill: rgba(165, 111, 88, 0.26);
+}
+
+.fp-entrance-arrow {
+  fill: none;
+  stroke: var(--terra);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fp-ent-en {
+  font-family: var(--font-sans-en);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  fill: var(--terra);
+}
+
+.fp-ent-zh {
+  font-size: 10px;
+  fill: var(--ink-muted);
+}
+
+.fp-solid-wall-block {
+  fill: rgba(201, 194, 183, 0.32);
+  stroke: rgba(89, 69, 54, 0.18);
+  stroke-dasharray: 4 3;
+}
+
+.fp-arch-note {
+  font-family: var(--font-sans-en);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  fill: var(--ink-muted);
+  opacity: 0.65;
+}
+
+.fp-room {
+  cursor: pointer;
+  transition: opacity 0.3s ease;
+}
+
+.fp-room-rect {
+  fill: #fbf9f4;
+  stroke: rgba(89, 69, 54, 0.42);
+  stroke-width: 1.4;
+  transition: fill 0.22s ease, stroke 0.22s ease, stroke-width 0.22s ease;
+}
+
+.fp-furn {
+  fill: rgba(89, 69, 54, 0.08);
+  stroke: rgba(89, 69, 54, 0.28);
+  stroke-width: 1;
+}
+
+.fp-frame-line {
+  stroke: var(--terra);
+  stroke-width: 2.2;
+}
+
+.fp-door-arc {
+  fill: none;
+  stroke: rgba(89, 69, 54, 0.36);
+  stroke-width: 1;
+  stroke-dasharray: 2.5 2.5;
+}
+
+.fp-pool {
+  fill: rgba(96, 128, 152, 0.24);
+  stroke: rgba(96, 128, 152, 0.48);
+  stroke-width: 1;
+}
+
+.fp-tree {
+  fill: rgba(119, 128, 100, 0.35);
+  stroke: rgba(119, 128, 100, 0.68);
+  stroke-width: 1;
+}
+
+.fp-room-num {
+  font-family: var(--font-sans-en);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  fill: var(--ink-muted);
+}
+
+.fp-room-zh {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.fp-here-dot {
+  fill: var(--olive);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.fp-room.is-current .fp-here-dot {
+  opacity: 1;
+}
+
+.fp-room:hover .fp-room-rect,
+.fp-room.is-hovered .fp-room-rect {
+  fill: #fffdf7;
+  stroke: var(--olive);
+  stroke-width: 2;
+}
+
+.fp-room.is-selected .fp-room-rect {
+  fill: rgba(165, 111, 88, 0.14);
+  stroke: var(--terra);
+  stroke-width: 2.2;
+}
+
+.fp-legend {
+  font-family: var(--font-sans-en), var(--font-zh);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  fill: var(--ink-muted);
+}
+
+/* C 方案：选中某空间时，平面图其余区域柔和淡化，对应房间原地转化为局部三维剖面 */
+.spaces-plan-canvas.has-selection .fp-room:not(.is-selected),
+.spaces-plan-canvas.has-selection .fp-waypoint {
+  opacity: 0.32;
+}
+
+.spaces-cutaway-stage {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: min(360px, 54%);
+  z-index: 4;
+  pointer-events: none;
+  animation: cutawayRise 0.38s var(--ease-spring);
+}
+
+@keyframes cutawayRise {
+  from { opacity: 0; transform: translate(-50%, -44%) scale(0.84); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.spaces-cutaway-frame {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid rgba(165, 111, 88, 0.52);
+  background: var(--ivory);
+  box-shadow: 0 22px 54px rgba(41, 42, 37, 0.26), 0 0 0 6px rgba(245, 242, 234, 0.72);
+}
+
+.spaces-cutaway-img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+}
+
+.spaces-cutaway-badge {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(41, 42, 37, 0.84);
+  color: var(--paper);
+  font-family: var(--font-sans-en);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.spaces-selected-bar {
+  margin-top: 14px;
+  padding: 13px 16px;
+  border-radius: 10px;
+  background: rgba(251, 249, 244, 0.94);
+  border: 1px solid rgba(165, 111, 88, 0.34);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  animation: orpIn 0.24s var(--ease-spring);
+}
+
+.spaces-sel-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.spaces-sel-code {
+  font-family: var(--font-sans-en);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--terra);
+}
+
+.spaces-sel-title {
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.spaces-sel-desc {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.spaces-sel-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* 6. 房间内 A 方案完整内容索引抽屉（Room Header / Featured / Collection） */
+.room-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 28;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.room-drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(34, 33, 28, 0.34);
+  backdrop-filter: blur(5px);
+}
+
+.room-drawer-panel {
+  position: relative;
+  width: min(560px, 100vw);
+  height: 100%;
+  background: var(--paper);
+  border-left: 1px solid rgba(89, 69, 54, 0.22);
+  box-shadow: -20px 0 64px rgba(24, 22, 18, 0.24);
+  display: flex;
+  flex-direction: column;
+  animation: detailIn 0.3s var(--ease-spring);
+}
+
+.room-drawer-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 24px 26px 18px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: rgba(234, 230, 220, 0.56);
+}
+
+.rd-code {
+  display: block;
+  font-family: var(--font-sans-en);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--terra);
+  margin-bottom: 4px;
+}
+
+.rd-title {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.rd-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+
+.room-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 22px 26px 36px;
+}
+
+.rd-section-label {
+  margin: 0 0 12px;
+  font-family: var(--font-sans-en);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--olive);
+}
+
+.rd-featured-grid {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 26px;
+}
+
+.rd-featured-card {
+  text-align: left;
+  width: 100%;
+  padding: 15px 17px;
+  border-radius: 10px;
+  background: #fffdf8;
+  border: 1px solid rgba(89, 69, 54, 0.2);
+  border-left: 3px solid var(--terra);
+  transition: transform 0.22s var(--ease-spring), border-color 0.2s ease, box-shadow 0.22s ease;
+}
+
+.rd-featured-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--terra);
+  box-shadow: 0 10px 24px rgba(41, 42, 37, 0.08);
+}
+
+.rd-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  margin-bottom: 5px;
+}
+
+.rd-card-badge {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--terra-soft);
+  color: var(--terra);
+  font-weight: 600;
+}
+
+.rd-featured-card strong {
+  display: block;
+  font-size: 15.5px;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.rd-featured-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+
+.rd-collection-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rd-collection-row {
+  text-align: left;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: rgba(251, 249, 244, 0.85);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.rd-collection-row:hover {
+  border-color: var(--walnut);
+  background: #fffdf8;
+}
+
+.rd-collection-row strong {
+  display: block;
+  font-size: 14px;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+
+.rd-collection-row span {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.rd-collection-arrow {
+  font-size: 14px;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+body.spaces-open .island,
+body.drawer-open .island,
+body.demo-open .island {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 16px);
+}
+
+/* 7. 平板与手机端 Spaces / Explore Gate / 预览卡适配 */
+@media (max-width: 960px) {
+  .spaces-shell {
+    width: min(94vw, 820px);
+    max-height: 88vh;
+  }
+
+  .spaces-body {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+
+  .spaces-sidebar {
+    border-right: 0;
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 14px 16px;
+  }
+
+  .spaces-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .spaces-plan-col {
+    padding: 14px 16px 18px;
+  }
+
+  .spaces-plan-wrap {
+    min-height: 260px;
+  }
+
+  .spaces-cutaway-stage {
+    width: min(290px, 66%);
+  }
+
+  .overview-room-preview {
+    left: 16px;
+    right: 16px;
+    bottom: 84px;
+    width: auto;
+  }
+}
+
+@media (max-width: 780px) {
+  .spaces-trigger {
+    padding: 5px 10px;
+    font-size: 12px;
+    gap: 5px;
+  }
+
+  .spaces-overlay {
+    padding: 0;
+  }
+
+  .spaces-shell {
+    width: 100%;
+    max-height: 100%;
+    height: 100%;
+    border-radius: 0;
+    border: 0;
+  }
+
+  .spaces-list {
+    grid-template-columns: 1fr;
+  }
+
+  .spaces-selected-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .explore-gate {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    bottom: 82px;
+  }
+
+  .explore-gate-keys {
+    display: none;
+  }
+}
