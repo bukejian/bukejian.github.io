@@ -1,7 +1,8 @@
-/* rizet ngan. — Spatial Experience 2.1
+/* rizet ngan. — Spatial Experience 2.2
  * AI Product Manager 个人品牌三维空间运行时
- * 涵盖：建筑剖面全景总览与环绕、防重叠导视牌、全景↔长廊无缝推拉、长廊稳定推进与左键自由观察、
- *       82° 充分展开实体门、真实穿门转场、暖润灵动岛单容器导航、展品平滑聚焦与杂志级阅读器。
+ * 涵盖：建筑编辑式全景与长引线导视、Guided/Explore 双模式与 8 态统一相机状态机、
+ *       82° 实体门、六节点暖润灵动岛、五房间精选展品聚焦与差异化展陈层、
+ *       独立长文出版物阅读器、页内大尺寸 iframe Demo、分级渲染与房间 Shader 预热。
  */
 (() => {
   'use strict';
@@ -15,6 +16,25 @@
   const clamp = T.MathUtils.clamp;
   const lerp = T.MathUtils.lerp;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isCompactOverview = () => innerWidth < 960;
+  const bootStartMs = performance.now();
+  let bootMs = 0;
+  let warmupMs = 0;
+
+  // 性能分级（借鉴 ITom PerformanceContext：HIGH / MEDIUM / LOW 动态匹配像素比与各向异性过滤）
+  const perfTier = (() => {
+    const cores = navigator.hardwareConcurrency || 4;
+    const mem = navigator.deviceMemory || 8;
+    const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || innerWidth < 780;
+    if (cores <= 2 || mem <= 2) return 'LOW';
+    if (isMobile || cores <= 4 || mem <= 4) return 'MEDIUM';
+    return 'HIGH';
+  })();
+  const PERF_CONFIG = {
+    HIGH: { maxDpr: 1.75, aniso: 8, antialias: true },
+    MEDIUM: { maxDpr: 1.35, aniso: 4, antialias: true },
+    LOW: { maxDpr: 1.0, aniso: 1, antialias: false },
+  }[perfTier];
 
   const PERIOD = 30;
   const ORIGIN = -0.35;
@@ -25,15 +45,23 @@
   /* ==================== 1. WebGL 渲染器与基础光照 ==================== */
   let renderer;
   try {
-    renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer = new T.WebGLRenderer({ canvas, antialias: PERF_CONFIG.antialias, powerPreference: 'high-performance' });
   } catch (err) {
-    $('#fallback').hidden = false;
+    const fb = $('#fallback');
+    fb.hidden = false;
     $('#loader').classList.add('done');
-    $('#fallbackOpenIndex').onclick = () => openReader({ scope: 'all' });
+    $('#fallbackOpenIndex').onclick = () => {
+      const links = [
+        ...DATA.projects.map(p => `<li><strong>Work</strong> · ${p.title} — ${p.subtitle}</li>`),
+        ...DATA.experiments.map(e => `<li><strong>Lab</strong> · <a href="${e.demoUrl}" target="_blank" rel="noopener">${e.title} ↗</a></li>`),
+        ...DATA.notes.map(n => `<li><strong>Notes</strong> · ${n.title} (${n.date})</li>`),
+      ].join('');
+      fb.innerHTML = `<h2>rizet ngan. — AI Product Manager</h2><ul style="text-align:left;max-width:560px;line-height:1.9;">${links}</ul>`;
+    };
     return;
   }
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, PERF_CONFIG.maxDpr));
   renderer.setSize(innerWidth, innerHeight, false);
   renderer.outputEncoding = T.sRGBEncoding;
   renderer.toneMapping = T.NoToneMapping; // Cycles 烘焙图已内置 AgX 电影级色彩管理
@@ -57,7 +85,7 @@
   scene.add(sunLight, hemiLight, fillLight);
 
   const texLoader = new T.TextureLoader();
-  const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const maxAniso = Math.min(PERF_CONFIG.aniso, renderer.capabilities.getMaxAnisotropy());
   const loadTex = (url, flipY = false) => new Promise((resolve, reject) => {
     texLoader.load(url, t => {
       t.encoding = T.sRGBEncoding;
@@ -693,9 +721,20 @@
       distantSegments.push(farSeg);
     }
 
+    // 房间材质与着色器预热（借鉴 ITom RoomWarmup）：隐藏加载幕前完成一次 GPU 编译，消除首次进房掉帧卡顿
+    const warmStart = performance.now();
+    syncSegments(ORIGIN, false);
+    camera.position.set(0, 1.54, -14);
+    camera.lookAt(-5, 1.4, -14);
+    try {
+      renderer.compile(scene, camera);
+    } catch {}
+    warmupMs = Math.round(performance.now() - warmStart);
+
     assetsReady = true;
     syncSegments(ORIGIN, true);
     applyOverviewCameraInstant();
+    bootMs = Math.round(performance.now() - bootStartMs);
     $('#loader').classList.add('done');
     handleHashRoute();
   }
@@ -718,8 +757,8 @@
   let viewOffsetWeight = 1;
   function applyCameraViewOffset(weight) {
     viewOffsetWeight = clamp(weight, 0, 1);
-    const portrait = innerWidth < 780;
-    if (!portrait && viewOffsetWeight > 0.001) {
+    const compact = isCompactOverview();
+    if (!compact && viewOffsetWeight > 0.001) {
       const shiftX = -Math.round(innerWidth * 0.165 * viewOffsetWeight);
       const shiftY = -Math.round(innerHeight * 0.045 * viewOffsetWeight);
       camera.setViewOffset(innerWidth, innerHeight, shiftX, shiftY, innerWidth, innerHeight);
@@ -797,13 +836,13 @@
   }
 
   function applyOverviewCameraInstant() {
-    const portrait = innerWidth < 780;
-    orbit.radius = orbit.targetRadius = portrait ? 52.0 : overviewDesktopRadius();
-    orbit.el = orbit.targetEl = portrait ? 0.64 : 0.52;
+    const compact = isCompactOverview();
+    orbit.radius = orbit.targetRadius = compact ? (innerWidth < 780 ? 52.0 : 48.0) : overviewDesktopRadius();
+    orbit.el = orbit.targetEl = compact ? 0.62 : 0.52;
     pos.copy(getOrbitPos(orbit.az, orbit.el, orbit.radius));
     look.copy(orbitTarget);
-    camera.fov = portrait ? 44 : 36;
-    applyCameraViewOffset(portrait ? 0 : 1);
+    camera.fov = compact ? 44 : 36;
+    applyCameraViewOffset(compact ? 0 : 1);
     camera.updateProjectionMatrix();
     camera.lookAt(look);
   }
@@ -888,6 +927,7 @@
 
   function activateExploreInCurrentRoom() {
     if (!room || transition) return;
+    if (navMode !== 'explore') setNavModePreference('explore', false);
     const st = room.station;
     syncSegments(room.z, false);
     exploreCtrl.enter(st.id, room.z, pos, look);
@@ -1006,6 +1046,8 @@
     if (corridorGuideShown) return;
     corridorGuideShown = true;
     const g = $('#corridorGuide');
+    const txt = $('#corridorGuideText');
+    if (txt) txt.textContent = innerWidth < 780 ? '上下滑动前进 · 左右拖动观察' : '滚动前进 · 移动鼠标观察';
     g.hidden = false;
     g.classList.remove('is-fading');
     clearTimeout(corridorGuideTimer);
@@ -1111,9 +1153,9 @@
     corridorManualHold = false;
     recenteringLook = false;
     queuedCorridorWheel = 0;
-    const portrait = innerWidth < 780;
-    orbit.targetRadius = portrait ? 52.0 : overviewDesktopRadius();
-    orbit.targetEl = portrait ? 0.64 : 0.52;
+    const compact = isCompactOverview();
+    orbit.targetRadius = compact ? (innerWidth < 780 ? 52.0 : 48.0) : overviewDesktopRadius();
+    orbit.targetEl = compact ? 0.62 : 0.52;
     const toPos = getOrbitPos(orbit.az, orbit.targetEl, orbit.targetRadius);
     const midPos = V(pos.x * 0.5 + toPos.x * 0.5, Math.max(pos.y + 6.5, 10.5), pos.z * 0.4 + toPos.z * 0.6);
 
@@ -1127,9 +1169,9 @@
       fromLook: look,
       toLook: orbitTarget,
       fromFov: camera.fov,
-      toFov: portrait ? 44 : 36,
+      toFov: compact ? 44 : 36,
       fromOffset: viewOffsetWeight,
-      toOffset: portrait ? 0 : 1,
+      toOffset: compact ? 0 : 1,
       onProgress: t => {
         if (!switchedToDiorama && t > 0.32) {
           switchedToDiorama = true;
@@ -1376,7 +1418,7 @@
     if (mode !== 'overview' || !assetsReady) return;
     const W = innerWidth;
     const H = innerHeight;
-    const portrait = W < 780;
+    const portrait = isCompactOverview();
 
     if (!portrait) {
       calloutSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -3089,11 +3131,11 @@
     renderer.setSize(innerWidth, innerHeight, false);
     camera.aspect = innerWidth / innerHeight;
     if (mode === 'overview') {
-      const portrait = innerWidth < 780;
-      orbit.targetRadius = portrait ? 52.0 : overviewDesktopRadius();
-      orbit.targetEl = portrait ? 0.64 : 0.52;
-      camera.fov = portrait ? 44 : 36;
-      applyCameraViewOffset(portrait ? 0 : 1);
+      const compact = isCompactOverview();
+      orbit.targetRadius = compact ? (innerWidth < 780 ? 52.0 : 48.0) : overviewDesktopRadius();
+      orbit.targetEl = compact ? 0.62 : 0.52;
+      camera.fov = compact ? 44 : 36;
+      applyCameraViewOffset(compact ? 0 : 1);
     } else if (mode === 'room' && room) {
       applyCameraViewOffset(0);
       Object.assign(room, roomCameraPose(room.station, room.z));
@@ -3216,6 +3258,9 @@
   window.__rizetQA = {
     state: () => ({
       ready: assetsReady,
+      perfTier,
+      bootMs,
+      warmupMs,
       camState,
       mode,
       navMode,
