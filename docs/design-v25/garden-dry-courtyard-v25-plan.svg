@@ -8,7 +8,7 @@
 <rect width="1200" height="900" fill="#F2F0EB"/>
 <text x="48" y="48" class="sans" font-size="13" font-weight="700" letter-spacing="2" fill="#A04D3E">RIZET NGAN · SPATIAL EXPERIENCE 2.5 · DESIGN STUDY 01</text>
 <text x="48" y="92" class="serif ink" font-size="38">Y3 Garden — Dry Sculpture Courtyard</text>
-<text x="48" y="119" class="sans muted" font-size="14">真实 Blender 坐标复核 · 北为 Notes / 南为 Work · 平面方案 v0.1</text>
+<text x="48" y="119" class="sans muted" font-size="14">真实 Blender 坐标复核 · 北为 Notes / 南为 Work · 平面方案 v0.2</text>
 <line x1="48" y1="140" x2="1152" y2="140" stroke="#C9C1B5"/>
 <rect x="48" y="162" width="570" height="690" rx="12" fill="#F8F6F1" stroke="#D8D1C6"/>
 <text x="72" y="196" class="sans ink label">01 / MASTER PLAN</text><text x="72" y="218" class="sans muted small">按 Blender 平面坐标绘制 · 42 px / m · 非透视示意</text>
@@ -27,7 +27,7 @@
 <rect x="310.6" y="540" width="113.4" height="161.70000000000005" fill="url(#gravel)" stroke="#C0B7A8" stroke-width="1" stroke-dasharray="3 3"/>
 <text x="367.3" y="166.20000000000005" text-anchor="middle" class="sans muted tiny">NORTH DRY BED</text><text x="367.3" y="684.9000000000001" text-anchor="middle" class="sans muted tiny">SOUTH DRY BED</text>
 <rect x="349.45" y="275.4" width="27.300000000000015" height="75.60000000000002" fill="#8E715F" stroke="#5C4436" stroke-width="1.5" rx="4"/>
-<text x="382.84" y="317.4" class="sans ink tiny" font-weight="700">ARCHIVE</text><text x="382.84" y="333.36000000000007" class="sans muted tiny">OPTION A</text><text x="382.84" y="348.9" class="sans muted tiny">1.80×0.65m</text>
+<text x="382.84" y="317.4" class="sans ink tiny" font-weight="700">ARCHIVE</text><text x="382.84" y="333.36000000000007" class="sans muted tiny">SATELLITE</text><text x="382.84" y="348.9" class="sans muted tiny">1.80×0.65m</text>
 <path d="M358.9 630.3 C367.3 611.4000000000001 405.1 603 421.9 624 C426.1 647.1 409.3 659.7 386.2 655.5 C367.3 653.4000000000001 354.7 642.9000000000001 358.9 630.3Z" fill="#C6BDAF" stroke="#8E8579" stroke-width="1.5"/>
 <path d="M379.9 212.39999999999998 C384.1 197.70000000000005 407.2 195.60000000000002 413.5 210.3000000000001 C415.6 225 394.6 231.3000000000001 379.9 212.39999999999998Z" fill="#C6BDAF" stroke="#8E8579" stroke-width="1.2"/>
 <circle cx="325.3" cy="195.60000000000002" r="5.04" fill="#849176" stroke="#64735B" stroke-width="1"/><circle cx="340" cy="210.3000000000001" r="5.04" fill="#849176" stroke="#64735B" stroke-width="1"/><circle cx="327.4" cy="227.10000000000002" r="5.04" fill="#849176" stroke="#64735B" stroke-width="1"/><circle cx="323.2" cy="657.6" r="5.04" fill="#849176" stroke="#64735B" stroke-width="1"/><circle cx="340" cy="638.7" r="5.04" fill="#849176" stroke="#64735B" stroke-width="1"/><circle cx="327.4" cy="611.4000000000001" r="5.04" fill="#849176" stroke="#64735B" stroke-width="1"/><circle cx="409.3" cy="573.6" r="5.04" fill="#849176" stroke="#64735B" stroke-width="1"/><circle cx="405.1" cy="237.60000000000002" r="5.04" fill="#849176" stroke="#64735B" stroke-width="1"/>
@@ -42,7 +42,7 @@
 <circle cx="140.08" cy="329.91600000000005" r="3.36" fill="#A04D3E" stroke="#754032" stroke-width="0.6"/><text x="145.96" y="330" class="sans muted tiny">E02</text>
 <circle cx="140.08" cy="481.284" r="3.36" fill="#A04D3E" stroke="#754032" stroke-width="0.6"/><text x="145.96" y="481.20000000000005" class="sans muted tiny">E03</text>
 <rect x="216.1" y="321.81" width="12.599999999999993" height="63" fill="#8E715F" stroke="#5C4436" stroke-width="1.2" />
-<rect x="216.1" y="443.19" width="12.599999999999993" height="63" fill="#8E715F" stroke="#5C4436" stroke-width="1.2" />
+<rect x="216.1" y="441.51000000000005" width="12.599999999999993" height="64.67999999999998" fill="#8E715F" stroke="#5C4436" stroke-width="1.2" />
 <text x="211.9" y="355.20000000000005" text-anchor="end" class="sans ink tiny">E05–06</text><text x="211.9" y="477" text-anchor="end" class="sans ink tiny">E07–09</text>
 <path d="M232.9 384.81V441.51000000000005 M229.12 384.81H236.68 M229.12 441.51000000000005H236.68" class="dim"/>
 <text x="238.36" y="416.1" class="sans ink tiny" font-weight="700">1.35m CLEAR</text>
@@ -65,9 +65,9 @@
 <text x="674" y="426">南端过渡带</text><text x="1118" y="426" text-anchor="end" font-weight="700">4.00m</text>
 </g>
 <line x1="674" y1="444" x2="1124" y2="444" class="hair"/>
-<text x="674" y="478" class="sans ink label">新增物件 · 方案 A 预留</text><text x="674" y="506" class="sans small ink">Work Archive 展示桌</text><text x="1118" y="506" text-anchor="end" class="sans small" fill="#8E715F" font-weight="700">1.80 × 0.65 × 0.72m</text>
+<text x="674" y="478" class="sans ink label">新增物件 · Work Archive 卫星展陈</text><text x="674" y="506" class="sans small ink">Work Archive 展示桌</text><text x="1118" y="506" text-anchor="end" class="sans small" fill="#8E715F" font-weight="700">1.80 × 0.65 × 0.72m</text>
 <text x="674" y="530" class="sans muted small">中心坐标 (Blender X, Y) = (7.55, 18.20)</text><text x="674" y="554" class="sans muted small">石材基座 · 胡桃木台面 · 古铜细边</text><text x="674" y="578" class="sans muted small">真实草图 / 原型 / 交付档案；不放大型屏幕</text>
-<text x="674" y="602" class="sans" font-size="12" fill="#A04D3E">注：Work 原空间用途尚待确认；此桌为可撤销预留项。</text>
+<text x="674" y="602" class="sans" font-size="12" fill="#A04D3E">Work 原空间保留 v2.4 Process &amp; Archive；Garden 仅设精选档案样本桌，不迁移三联展板与中央长桌。</text>
 <line x1="674" y1="620" x2="1124" y2="620" class="hair"/><text x="674" y="654" class="sans ink label">材质与色彩</text>
 <g><rect x="674" y="674" width="62" height="28" rx="4" fill="#E4E0D7" stroke="#C8C0B5"/><rect x="746" y="674" width="62" height="28" rx="4" fill="#D7D0C1" stroke="#C8C0B5"/><rect x="818" y="674" width="62" height="28" rx="4" fill="#849176" stroke="#C8C0B5"/><rect x="890" y="674" width="62" height="28" rx="4" fill="#A04D3E" stroke="#C8C0B5"/><rect x="962" y="674" width="62" height="28" rx="4" fill="#8E715F" stroke="#C8C0B5"/><rect x="1034" y="674" width="62" height="28" rx="4" fill="#AC8B5C" stroke="#C8C0B5"/>
 <g class="sans tiny muted" text-anchor="middle"><text x="705" y="719">暖石</text><text x="777" y="719">砾石</text><text x="849" y="719">灰绿</text><text x="921" y="719">陶土</text><text x="993" y="719">胡桃木</text><text x="1065" y="719">古铜</text></g></g>
