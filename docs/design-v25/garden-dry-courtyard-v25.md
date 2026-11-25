@@ -1,7 +1,7 @@
 # Rizet Ngan · Spatial Experience 2.5
 ## Y3 Garden — Dry Sculpture Courtyard / 设计深化稿
 
-- 状态：设计决策冻结稿 v0.2；作为 2.5 实施依据。具体几何与碰撞以真实 Blender / WebGL 实测校准。
+- 状态：设计决策冻结稿 v0.3；作为 2.5 实施依据。v0.3 补齐地面所有权、碰撞盒替换、双机位 QA 与真实执行顺序。具体几何与碰撞以真实 Blender / WebGL 实测校准。
 - 分支：feat/spatial-experience-2.5-design
 - 基准：Spatial Experience 2.4 实际 Blender 建模脚本、Garden 专项坐标图与现有场景文件。
 - 改动边界：本阶段只新增设计文档与矢量平面图；不修改 2.4 场景、GLB、前端、交互或内容数据。
@@ -171,26 +171,78 @@ Garden 新增的是一张小型卫星展陈桌，用来让用户在 Garden 成�
 
 2.5 必须删除这条旧水池整体 AABB 阻挡，不得用新的隐形大墙继续封闭庭院。保留 Garden 东侧拱廊入口 DOOR_GATES、既有南北建筑边界及其他真实墙体碰撞。
 
-### 10.2 新障碍物碰撞
+### 10.2 新障碍物碰撞（替换旧盒，不叠加）
 
 - 北侧 PoolFrameNorth helper 参数 Y=16.516–18.016，42mm 构件的物理外边缘 Y=16.495–18.037，对应 Three.js Z=-18.037 至 -16.495。
 - 南侧 PoolFrameSouth helper 参数 Y=13.584–15.124，42mm 构件的物理外边缘 Y=13.563–15.145，对应 Three.js Z=-15.145 至 -13.563。
-- 两组框架 X 中心仍为 4.20，depth_x=0.30m、构件厚度 t=0.042m；实际 X 外边缘约 4.029–4.371。碰撞盒按实际构件外边界校准，建议约 X=4.02–4.38，不要照抄旧 AABB。
-- Garden Archive 桌 footprint：Blender X=7.225–7.875、Y=17.30–19.10；换算 Three.js X=7.225–7.875、Z=-19.10 至 -17.30。按真实桌体外轮廓添加一条简化 FURNITURE_COLLIDERS 记录。
-- 大型石景只有在实际占用可通行区域、且玩家会穿越实体时才增加简化碰撞；植物、小陶器和小装饰继续不阻挡。
-- 碰撞盒只覆盖真实障碍物，不要扩张成庭院外围封闭墙；东缘保持开放。
+- 两组框架 X 中心 4.20，depth_x=0.30m、构件厚度 t=0.042m；实际 X 外边缘为 4.029–4.371。
+- 在 explore.js 中替换现有 garden-frame-north / garden-frame-south 两条旧 FURNITURE_COLLIDERS，不得保留旧盒再叠加新盒。新盒按物理外边缘设置：
+  - north：minX=4.029、maxX=4.371、minZ=-18.037、maxZ=-16.495。
+  - south：minX=4.029、maxX=4.371、minZ=-15.145、maxZ=-13.563。
+- 1.35m 是完整物理净空，不只是木框边界尺寸。还要检查铜杆、铜丝、夹具、悬挂纸张和全部附属件的真实包围范围；任何部分侵入通行净空时，必须先调整真实几何，再复核净距。
+- Garden Archive 桌 footprint：Blender X=7.225–7.875、Y=17.30–19.10；换算 Three.js X=7.225–7.875、Z=-19.10 至 -17.30。按真实桌体外轮廓增加一条 FURNITURE_COLLIDERS，替换任何临时测试盒。
+- GardenBoulder_1 等大型石景只有在实际占用可通行区域时才增加精确碰撞；同时检查石头是否真实落地。植物、小陶器和小装饰继续不阻挡。
+- 碰撞盒只覆盖真实障碍物，不要扩张成庭院外围封闭墙；东缘保持视觉开放。若需要限制玩家离开可行走地面，只能在主路径之外使用可见、低矮的景观边界，不得用隐形大 AABB 封闭庭院。
 
-### 10.3 地面高度
+### 10.3 地面高度与几何所有权（2.5 必须解决，不允许重复铺地）
 
-源码现状（Blender Z 顶面）：
-- Corridor Flagstone 约 0.000m；Explore FLOOR_Y=0.0。
-- GardenTerraceWalk 约 -0.010m。
-- GardenTile 展品平台约 +0.0525m。
-- GardenLawn 约 -0.080m。
-- 原 PoolBasinBed 约 -0.150m；拆除后不能留下这个凹坑或低洼基底。
+源码现状（Blender Z 顶面与范围）：
+- Corridor Flagstone：顶面约 0.000m；Explore FLOOR_Y=0.0。
+- GardenTerraceWalk：X=2.45–4.85，顶面约 -0.010m；它已经覆盖原水景 footprint 西侧 X=4.60–4.85 的 0.25m。
+- GardenTile 展品平台：X=2.46–4.36、Y=12.82–19.12，顶面约 +0.0525m；由 Garden builder 的 architecture 组拥有。
+- GardenLawn：X=3.50–17.50、Y=1.00–31.00，顶面约 -0.080m；由 Corridor 的 floor_objs 拥有，是一整块大地面，不是只存在于水池外缘。
+- 原 PoolBasinBed：X=4.60–9.20、Y=8.70–22.30，顶面约 -0.150m；拆除后不能留下凹坑。
 
-新干景主步道和可自由进入的砾石地表应与 Explore 固定 FLOOR_Y=0.0 兼容，建议可行走顶面控制在 0.0±0.01m；与 GardenTerraceWalk 的 -0.01m 顺接。不要制作依赖实时地形采样的坡道、台阶或高度变化，也不要修改全站 FLOOR_Y 来迁就庭院。
+地面唯一所有权：
+1. GardenTerraceWalk 继续拥有 X=4.60–4.85 的西侧重叠条带，不要再叠加一层 DryGround。
+2. 新增 DryCourtyardGround 的主体范围从 X=4.85 到 9.20、Y=8.70 到 22.30，接续现有露台步道，顶面控制在 0.0±0.01m。
+3. GardenLawn 必须在新干景范围内切除或重构，不能让绿色草坪从砾石下面露出，也不能保留一块低 80mm 的重复地面。GardenLawn 的其余区域和原材质保留。
+4. 东侧与南北端凡是 Explore 实际可到达的地面，都必须与 FLOOR_Y=0.0 兼容，不能让玩家在可见地面上悬空 80mm。若某一片草坪明确不供进入，只能用可见、低矮的景观边界在主路径外自然收口；不得使用隐形大墙。
+5. 与 GardenTerraceWalk（-0.01m）顺接；GardenTile（+0.0525m）保持原有平台身份。连接处不得出现可见台阶、穿插、悬空或 z-fighting。
 
-GardenTile 的既有 +0.0525m 平台、GardenLawn 的既有 -0.08m 标高属于 2.4 现状，原则上保留；如 2.5 实测发现局部明显悬空、穿插或断层，只能做局部、最小化修正，并证明没有影响其他 30m 周期长廊段。
+所有新建可行走地面进入 Corridor 的 floor_objs 并由 floor.glb 导出；石头、花器、家具进入 props_objs。Garden 展品平台仍由 Garden builder 的 arch 组导出。禁止把同一块地面同时放进 Corridor 和 Garden 两个导出组，也禁止把可行走地面误放进 props 组或只用贴图冒充真实几何。
 
-新铺装与干景地面进入 corridor 的 floor_objs 导出组；石头、花器、家具进入 props_objs。禁止把可行走地面误放进 props 组，或用贴图代替真实几何地面。
+
+## 11. 2.5 实施顺序与 QA 机位补充（v0.3）
+
+### 11.1 真实执行顺序
+
+1. 先完成 Git / Worktree / 端口预检与 2.4 只读基线核对。
+2. 读取 Corridor、Garden、Explore、app.js、manifest 和 QA 证据，建立水景对象、地面对象、碰撞盒、导出组的依赖表。
+3. 在同一个 P0 垂直切片中同步移除水景依赖、重建干景地面、移动展架、替换展架碰撞盒并删除旧水池整体 AABB。
+4. 先重建 Corridor，再重建保留 2.4 九件展品的 Garden；启动 2.5 预览，实际测试 Garden 门洞 → 干景 → Work / Notes → 返回 Garden。
+5. P0 通行、地面连续和 1.35m 净空通过后，再加入 Archive 卫星桌、景观石与植物细化。
+6. 最终先构建 Corridor，再构建 Garden；执行双引擎同机位审片、视觉修正和全量回归。
+
+禁止在水景仍加载、旧水池碰撞仍存在或最终 GLB 尚未更新时，声称 P0 通行验收通过。
+
+### 11.2 Work Archive 卫星桌的真实素材来源
+
+Work 原空间保持只读，不修改 build_v24_rooms.py，不重烘焙 Work。Garden 卫星桌只从现有真实素材中精选复用：
+- assets/rooms-v24/work-archive-actape.png
+- assets/rooms-v24/work-archive-snug.png
+- assets/rooms-v24/work-archive-workflow.png
+- assets/lab-art/sketchbook-spread.jpg
+- Work builder 中现有 SampleBlockStone / SampleBlockTerra / SampleBlockSage / SampleBronzeCylinder / WorkProcessSketch 的几何与材质制作方式。
+
+卫星桌只呈现少量缩小的过程样本，不复制完整三联展板、中央长桌、完整展品实体或重复的 Exhibit / Content ID。不得新增虚构项目、占位图片或重复正文。
+
+### 11.3 H03_SOUTH 是新增 QA 机位，不是现有生产相机
+
+- H03_MAIN 已存在于 2.4 的 app.js / courtyard manifest / Garden 离线渲染流程，继续保留。
+- H03_SOUTH 当前不是 app.js 或 build_v24_garden.py 中的既有相机。2.5 只把它作为 QA 专用机位新增，不改变生产相机、房间默认镜头或移动端相机行为。
+- QA 机位参数：position [3.10, 1.56, -17.60]；target [3.15, 1.44, -13.20]；fov 56°。
+- Blender 相机沿用现有坐标转换：Three.js (x,y,z) → Blender (x,-z,y)，sensor_fit='VERTICAL'，sensor_height=24mm；WebGL 截图使用相同 position / target / fov。
+- H03_MAIN 与 H03_SOUTH 均输出 Blender Cycles 和 WebGL 同机位对照；QA 相机不得新增到生产 UI，也不得改变用户默认进入 Garden 的相机。
+
+### 11.4 2.4 高保真参考资产
+
+2.5 Garden 的视觉回归必须同时参考：
+- docs/design-v24/H03-garden-eyelevel.png
+- docs/design-v24/spec-garden-plan-and-poster-states.png
+- qa/v24/gate2-h01-overview.png
+- qa/v24/gate2-h02-corridor.png
+- qa/v24/gate2-h03-threeway-compare.png
+- qa/v24/gate2-h03-webgl-clean.png
+
+以上是 2.4 已验收的视觉基准；2.5 只改变 Garden 水景区域及明确批准的展架 / 卫星桌，不得降低 H01 / H02 的全站建筑品质，也不得以新的风格覆盖 2.4 已定稿的品牌语言。

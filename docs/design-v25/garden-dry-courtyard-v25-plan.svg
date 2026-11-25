@@ -8,7 +8,7 @@
 <rect width="1200" height="900" fill="#F2F0EB"/>
 <text x="48" y="48" class="sans" font-size="13" font-weight="700" letter-spacing="2" fill="#A04D3E">RIZET NGAN · SPATIAL EXPERIENCE 2.5 · DESIGN STUDY 01</text>
 <text x="48" y="92" class="serif ink" font-size="38">Y3 Garden — Dry Sculpture Courtyard</text>
-<text x="48" y="119" class="sans muted" font-size="14">真实 Blender 坐标复核 · 北为 Notes / 南为 Work · 平面方案 v0.2</text>
+<text x="48" y="119" class="sans muted" font-size="14">真实 Blender 坐标复核 · 北为 Notes / 南为 Work · 平面方案 v0.3</text>
 <line x1="48" y1="140" x2="1152" y2="140" stroke="#C9C1B5"/>
 <rect x="48" y="162" width="570" height="690" rx="12" fill="#F8F6F1" stroke="#D8D1C6"/>
 <text x="72" y="196" class="sans ink label">01 / MASTER PLAN</text><text x="72" y="218" class="sans muted small">按 Blender 平面坐标绘制 · 42 px / m · 非透视示意</text>
@@ -73,5 +73,6 @@
 <g class="sans tiny muted" text-anchor="middle"><text x="705" y="719">暖石</text><text x="777" y="719">砾石</text><text x="849" y="719">灰绿</text><text x="921" y="719">陶土</text><text x="993" y="719">胡桃木</text><text x="1065" y="719">古铜</text></g></g>
 <line x1="674" y1="738" x2="1124" y2="738" class="hair"/><text x="674" y="768" class="sans ink label">硬性验收</text>
 <g class="sans small ink"><text x="674" y="794">01  水面 / 池沿 / 水体 GLB 全部移除</text><text x="674" y="818">02  九件原展品与交互 ID 全部保留</text><text x="674" y="842">03  主步道和入口净宽均 ≥ 1.35m</text></g>
+<text x="674" y="866" class="sans muted" font-size="10">地面归属：露台步道至 X=4.85；干景铺装 X=4.85–9.20；移除其下草坪重复面。</text>
 <text x="48" y="880" class="sans muted tiny">DESIGN ONLY · Based on v2.4 Blender source coordinates · Visual references are not measured construction geometry</text>
 </svg>
