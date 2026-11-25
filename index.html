@@ -93,24 +93,25 @@
     <span id="corridorGuideText">滚动前进 · 移动鼠标观察</span>
   </div>
 
-  <!-- 实体门 HOVER 轻量空间名提示（第一步交互） -->
-  <button id="doorAction" class="door-action" type="button" hidden>
-    <span id="doorActionLabel" class="door-action-label">Lab · 实验工坊</span>
-    <span class="door-action-go">查看空间</span>
-  </button>
+  <!-- 2.6 门前房间预览卡（非模态、贴近目标门体投影、不遮挡门扇，支持点击或停顿后再次向下滚动进入） -->
+  <aside id="doorPreview" class="door-preview" role="region" aria-label="房间简介预览" hidden>
+    <div class="dp-head">
+      <span id="dpCode" class="dp-code">01 / LAB</span>
+      <span id="dpSubEn" class="dp-suben">AI Experiments</span>
+    </div>
+    <h3 id="dpTitle" class="dp-title">Lab · 实验工坊</h3>
+    <p id="dpDesc" class="dp-desc"></p>
+    <div class="dp-footer">
+      <button id="dpEnterBtn" class="dp-enter-btn" type="button">进入空间 →</button>
+      <span id="dpHint" class="dp-hint">停顿后再下滑进入</span>
+    </div>
+  </aside>
 
-  <!-- 实体门首次点击 INSPECT 态：空间介绍与二次明确“进入空间”确认卡 -->
-  <div id="doorInspectCard" class="door-inspect-card" role="dialog" aria-modal="false" aria-label="空间入口介绍" hidden>
-    <div class="dic-top">
-      <span id="dicCode" class="dic-code">01 / LAB</span>
-      <button id="dicClose" class="dic-close" type="button" aria-label="取消进入">×</button>
-    </div>
-    <h3 id="dicTitle" class="dic-title">Lab · 实验工坊</h3>
-    <p id="dicDesc" class="dic-desc"></p>
-    <div class="dic-actions">
-      <button id="dicEnter" class="dic-enter-btn" type="button">进入空间</button>
-      <button id="dicCancel" class="dic-cancel-btn" type="button">留在长廊</button>
-    </div>
+  <!-- 2.6 轻量级房间入场欢迎（出版物式短暂标题，不遮挡主要展品、不阻断任何交互） -->
+  <div id="roomWelcome" class="room-welcome" aria-live="polite" hidden>
+    <span id="rwCode" class="rw-code">01 / LAB</span>
+    <strong id="rwTitle" class="rw-title">Lab · 实验工坊</strong>
+    <span id="rwSub" class="rw-sub">AI Experiments</span>
   </div>
 
   <!-- 第一人称 Explore 极克制中心准星（仅 Pointer Lock 激活时显现） -->

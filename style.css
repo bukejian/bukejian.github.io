@@ -3734,8 +3734,221 @@ body.demo-open .island {
 @media (prefers-reduced-motion: reduce) {
   .shared-element-img,
   .reader-article,
-  .reader-shell {
+  .reader-shell,
+  .door-preview,
+  .room-welcome {
     transition: none !important;
     animation: none !important;
+  }
+}
+
+/* ==========================================================================
+ * Spatial Experience 2.6 增量视觉组件
+ * 覆盖：单层门前编辑式房间预览卡（非模态、贴门投影、移动安全区）、轻量出版物式房间入场欢迎
+ * ========================================================================== */
+.door-preview {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 15;
+  width: 274px;
+  max-width: calc(100vw - 28px);
+  padding: 14px 16px 13px;
+  border-radius: 10px;
+  background: rgba(248, 246, 241, 0.93);
+  border: 1px solid rgba(142, 113, 95, 0.30);
+  border-left: 2.5px solid var(--terra);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 16px 42px rgba(32, 35, 33, 0.16), inset 0 1px 0 rgba(255, 253, 248, 0.78);
+  color: var(--ink);
+  opacity: 0;
+  transform: translate3d(-50%, -44%, 0) scale(0.97);
+  pointer-events: none;
+  transition: opacity 0.28s var(--ease-soft), transform 0.32s var(--ease-spring);
+}
+
+.door-preview.is-visible {
+  opacity: 1;
+  transform: translate3d(-50%, -50%, 0) scale(1);
+  pointer-events: auto;
+}
+
+.door-preview[data-room="courtyard"] {
+  border-left-color: var(--olive);
+}
+
+.dp-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.dp-code {
+  font-family: var(--font-sans-en);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--terra);
+}
+
+.door-preview[data-room="courtyard"] .dp-code {
+  color: var(--olive);
+}
+
+.dp-suben {
+  font-family: var(--font-sans-en);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dp-title {
+  margin: 0 0 5px;
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.dp-desc {
+  margin: 0 0 11px;
+  font-size: 12.5px;
+  line-height: 1.56;
+  color: var(--ink-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.dp-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.dp-enter-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transition: background 0.2s ease, transform 0.2s var(--ease-spring);
+}
+
+.dp-enter-btn:hover,
+.dp-enter-btn:focus-visible {
+  background: var(--terra);
+  transform: translateY(-1px);
+}
+
+.dp-hint {
+  font-size: 11px;
+  color: var(--ink-muted);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+/* 房间入场欢迎：出版物式极简短暂标题，置于顶部留白带，绝不遮挡主要展品 */
+.room-welcome {
+  position: fixed;
+  left: 50%;
+  top: 78px;
+  z-index: 13;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 24px 11px;
+  border-radius: 999px;
+  background: rgba(248, 246, 241, 0.88);
+  border: 1px solid rgba(142, 113, 95, 0.26);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px rgba(32, 35, 33, 0.11);
+  pointer-events: none;
+  text-align: center;
+  opacity: 0;
+  transform: translate3d(-50%, -8px, 0);
+  transition: opacity 0.36s var(--ease-soft), transform 0.42s var(--ease-spring);
+}
+
+.room-welcome.is-visible {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0);
+}
+
+.rw-code {
+  font-family: var(--font-sans-en);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--terra);
+  line-height: 1.2;
+}
+
+.rw-title {
+  font-family: var(--font-zh);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.rw-sub {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 13px;
+  color: var(--ink-muted);
+  line-height: 1.2;
+}
+
+@media (max-width: 780px) {
+  .door-preview {
+    left: 50% !important;
+    top: auto !important;
+    bottom: 76px;
+    width: min(336px, calc(100vw - 24px));
+    padding: 12px 14px 11px;
+    transform: translate3d(-50%, 10px, 0);
+  }
+
+  .door-preview.is-visible {
+    transform: translate3d(-50%, 0, 0);
+  }
+
+  .dp-title {
+    font-size: 15.5px;
+  }
+
+  .dp-desc {
+    font-size: 12px;
+    margin-bottom: 9px;
+  }
+
+  .room-welcome {
+    top: 70px;
+    padding: 8px 18px 9px;
+    max-width: calc(100vw - 28px);
+  }
+
+  .rw-title {
+    font-size: 14.5px;
   }
 }

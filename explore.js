@@ -133,7 +133,10 @@
 
       this.active = false;
       this.pointerLocked = false;
-      this.hasStarted = false; // 是否已经由用户主动点击过「开始探索」
+      this.pendingPointerLock = false;
+      this.pointerLockFailed = false;
+      this.userExitedLock = false;
+      this.hasStarted = false; // 是否已经由用户主动激活探索或锁定视角
 
       // 物理位置（脚底中心）与速度
       this.feetPos = V(0, FLOOR_Y, -0.35);
@@ -165,13 +168,20 @@
       this._bindPointerLock();
     }
 
+    isMobileViewport() {
+      return window.innerWidth < 780 || ('ontouchstart' in window && navigator.maxTouchPoints > 0 && window.innerWidth < 1024);
+    }
+
     _bindPointerLock() {
       const syncLock = () => {
         const locked = document.pointerLockElement === this.canvas;
         this.pointerLocked = locked;
+        this.pendingPointerLock = false;
         if (!locked) {
           // 仅释放鼠标锁，若用户正在按住 WASD 行走绝不强清方向键导致断步
-          this.userExitedLock = this.hasStarted;
+          if (this.active && this.hasStarted) {
+            this.userExitedLock = true;
+          }
         } else {
           this.hasStarted = true;
           this.pointerLockFailed = false;
@@ -182,31 +192,52 @@
       document.addEventListener('pointerlockchange', syncLock);
       document.addEventListener('pointerlockerror', () => {
         this.pointerLocked = false;
+        this.pendingPointerLock = false;
         this.pointerLockFailed = true;
         this.onPointerLockChange(false);
       });
     }
 
-    requestLock() {
-      if (!this.active) return false;
+    requestLock(opts = {}) {
+      const allowBeforeActive = Boolean(opts.allowBeforeActive);
+      if (!this.active && !allowBeforeActive) return false;
       this.hasStarted = true;
       this.userExitedLock = false;
+      this.pointerLockFailed = false;
       // 移动端触屏不强制 Pointer Lock，直接激活自由移动状态
-      if (window.innerWidth < 780 || ('ontouchstart' in window && navigator.maxTouchPoints > 0 && window.innerWidth < 1024)) {
+      if (this.isMobileViewport()) {
+        this.pendingPointerLock = false;
         this.onPointerLockChange(false);
         return true;
       }
-      if (document.pointerLockElement === this.canvas) return true;
+      if (document.pointerLockElement === this.canvas) {
+        this.pointerLocked = true;
+        this.pendingPointerLock = false;
+        this.onPointerLockChange(true);
+        return true;
+      }
+      if (typeof this.canvas?.requestPointerLock !== 'function') {
+        this.pointerLocked = false;
+        this.pendingPointerLock = false;
+        this.pointerLockFailed = true;
+        this.onPointerLockChange(false);
+        return false;
+      }
+      this.pendingPointerLock = true;
       try {
-        const res = this.canvas.requestPointerLock?.();
+        const res = this.canvas.requestPointerLock();
         if (res && typeof res.catch === 'function') {
           res.catch(() => {
+            this.pointerLocked = false;
+            this.pendingPointerLock = false;
             this.pointerLockFailed = true;
             this.onPointerLockChange(false);
           });
         }
         return true;
       } catch {
+        this.pointerLocked = false;
+        this.pendingPointerLock = false;
         this.pointerLockFailed = true;
         this.onPointerLockChange(false);
         return false;
@@ -215,6 +246,7 @@
 
     releaseLock() {
       this.clearInput();
+      this.pendingPointerLock = false;
       if (document.pointerLockElement === this.canvas) {
         try {
           document.exitPointerLock?.();
@@ -225,9 +257,16 @@
 
     enterAt(posVec, lookVec, zoneHint = 'corridor', opts = {}) {
       const keepKeys = opts.preserveKeys ? Array.from(opts.preserveKeys) : [];
+      const alreadyLocked = document.pointerLockElement === this.canvas;
       this.active = true;
-      this.hasStarted = Boolean(opts.autoStarted);
-      this.pointerLockFailed = false;
+      this.pointerLocked = alreadyLocked;
+      if (alreadyLocked) {
+        this.pendingPointerLock = false;
+        this.pointerLockFailed = false;
+      } else if (!this.pendingPointerLock && !opts.preserveLockFailure) {
+        this.pointerLockFailed = false;
+      }
+      this.hasStarted = Boolean(opts.autoStarted) || alreadyLocked || this.pendingPointerLock;
       this.userExitedLock = false;
       this.clearInput();
       for (const k of keepKeys) this.keys.add(k);
@@ -270,6 +309,9 @@
       this.releaseLock();
       this.active = false;
       this.hasStarted = false;
+      this.pendingPointerLock = false;
+      this.pointerLockFailed = false;
+      this.userExitedLock = false;
       this.clearInput();
     }
 
@@ -491,6 +533,9 @@
       return {
         active: this.active,
         pointerLocked: this.pointerLocked,
+        pendingPointerLock: this.pendingPointerLock,
+        pointerLockFailed: this.pointerLockFailed,
+        userExitedLock: this.userExitedLock,
         hasStarted: this.hasStarted,
         feetPos: this.feetPos.toArray(),
         vel: this.vel.toArray(),
