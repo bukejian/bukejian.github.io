@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Rizet Ngan 2.4 — 统一阅读系统 (D1/D3/D2) 与移动端关键界面专项设计</title>
+<style>
+  :root {
+    --ivory: #F2F0EB; --stone: #E4E0D7; --walnut: #8E715F; --sage: #849176;
+    --ink: #202321; --terra: #A04D3E; --bronze: #AC8B5C;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1600px; min-height: 980px; background: var(--ivory); color: var(--ink);
+    font-family: "Instrument Sans", "Noto Sans SC", "Microsoft YaHei", sans-serif; padding: 36px 44px;
+  }
+  header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    border-bottom: 1.5px solid rgba(32,35,33,.18); padding-bottom: 14px; margin-bottom: 24px;
+  }
+  .kicker { font-size: 12px; letter-spacing: .18em; color: var(--terra); font-weight: 600; text-transform: uppercase; }
+  h1 { font-size: 27px; font-weight: 600; margin-top: 4px; }
+  .meta { font-size: 13px; color: rgba(32,35,33,.66); text-align: right; line-height: 1.55; }
+  .layout { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 26px; }
+  .card {
+    background: #FAF8F4; border: 1px solid rgba(32,35,33,.14); border-radius: 10px; padding: 20px 22px;
+    box-shadow: 0 10px 28px rgba(32,35,33,.05);
+  }
+  .card-h {
+    font-size: 14.5px; font-weight: 700; display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid rgba(32,35,33,.1);
+  }
+  .pill { font-size: 11px; padding: 3px 9px; border-radius: 99px; background: var(--stone); font-weight: 600; }
+  .pill-t { background: rgba(160,77,62,.14); color: var(--terra); }
+
+  /* D3 Focus Editorial Reader Mockup */
+  .d3-frame {
+    background: #E8E3D9; border-radius: 8px; padding: 14px; border: 1px solid rgba(32,35,33,.15);
+  }
+  .d3-shell {
+    background: var(--ivory); border-radius: 8px; overflow: hidden; border: 1px solid rgba(32,35,33,.14);
+    box-shadow: 0 16px 40px rgba(32,35,33,.12);
+  }
+  .d3-top {
+    display: flex; justify-content: space-between; align-items: center; padding: 11px 18px;
+    border-bottom: 1px solid rgba(32,35,33,.1); background: #FAF8F4; font-size: 12px;
+  }
+  .d3-top-left { display: flex; align-items: center; gap: 10px; }
+  .d3-btn { padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(32,35,33,.16); background: #fff; font-size: 11.5px; font-weight: 600; }
+  .d3-body { display: grid; grid-template-columns: 235px 1fr; min-height: 390px; }
+  .d3-toc { background: #F7F5EF; border-right: 1px solid rgba(32,35,33,.1); padding: 14px 12px; }
+  .d3-toc-h { font-size: 10.5px; letter-spacing: .12em; color: var(--terra); font-weight: 700; margin-bottom: 10px; }
+  .toc-item { padding: 7px 9px; border-radius: 6px; font-size: 11.5px; margin-bottom: 4px; color: rgba(32,35,33,.74); }
+  .toc-item.active { background: var(--ink); color: var(--ivory); font-weight: 600; }
+  .toc-sub { font-size: 10px; opacity: .7; display: block; margin-top: 2px; }
+  .d3-art { padding: 20px 28px; display: flex; flex-direction: column; justify-content: space-between; }
+  .d3-hero { display: grid; grid-template-columns: 165px 1fr; gap: 18px; align-items: center; padding-bottom: 14px; border-bottom: 1px solid rgba(32,35,33,.1); }
+  .d3-cover {
+    height: 118px; border-radius: 5px; background: linear-gradient(135deg, #ECE8DF, #D9D2C4);
+    border: 1.5px solid var(--bronze); padding: 10px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .d3-cover span { font-size: 9px; color: var(--terra); font-weight: 700; }
+  .d3-cover strong { font-size: 16px; }
+  .d3-title { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .d3-lead { font-size: 12.5px; color: rgba(32,35,33,.74); line-height: 1.55; }
+  .d3-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+  .d3-box { background: #FAF8F4; border: 1px solid rgba(32,35,33,.09); border-radius: 6px; padding: 10px 12px; font-size: 11.5px; line-height: 1.5; }
+  .d3-box h5 { font-size: 11px; color: var(--terra); margin-bottom: 4px; }
+  .d3-pager {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 12px; border-top: 1px solid rgba(32,35,33,.12);
+  }
+  .pg-btn {
+    border: 1px solid rgba(32,35,33,.14); border-radius: 7px; padding: 9px 12px; background: #FAF8F4;
+    font-size: 11.5px; display: flex; flex-direction: column; gap: 2px;
+  }
+  .pg-btn.disabled { opacity: .45; border-style: dashed; }
+  .pg-btn.next { text-align: right; border-color: rgba(160,77,62,.35); background: #FCF9F5; }
+  .pg-dir { font-size: 10px; color: var(--terra); font-weight: 700; }
+
+  /* D1 Side Reader Strip */
+  .d1-strip {
+    margin-top: 16px; background: linear-gradient(90deg, #D8CFC0 0%, #C6BBA8 58%, var(--ivory) 58%);
+    border: 1px solid rgba(32,35,33,.14); border-radius: 8px; min-height: 168px; display: grid; grid-template-columns: 58% 42%; overflow: hidden;
+  }
+  .d1-space { padding: 16px; display: flex; flex-direction: column; justify-content: space-between; color: #3D3329; font-size: 12px; }
+  .d1-panel { background: var(--ivory); padding: 14px 16px; border-left: 1px solid rgba(32,35,33,.12); display: flex; flex-direction: column; justify-content: space-between; }
+
+  /* Mobile Column */
+  .mob-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .phone {
+    border: 2px solid var(--ink); border-radius: 24px; background: var(--ivory); padding: 10px;
+    height: 510px; display: flex; flex-direction: column; justify-content: space-between; position: relative;
+  }
+  .phone-notch { width: 64px; height: 5px; border-radius: 99px; background: rgba(32,35,33,.18); margin: 2px auto 8px; }
+  .ph-top { display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 700; padding: 0 4px 6px; border-bottom: 1px solid rgba(32,35,33,.1); }
+  .ph-scene {
+    flex: 1; margin: 8px 0; border-radius: 12px;
+    background: linear-gradient(180deg, #DCE6EE 0%, #E9E2D4 52%, #CFC5B4 100%);
+    position: relative; padding: 10px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .dpad-row { display: flex; justify-content: space-between; align-items: flex-end; }
+  .dpad { display: grid; grid-template-columns: repeat(3, 24px); gap: 3px; }
+  .dpad span { width: 24px; height: 24px; border-radius: 6px; background: rgba(242,240,235,.9); border: 1px solid rgba(32,35,33,.2); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; }
+  .jump-b { width: 42px; height: 42px; border-radius: 99px; background: var(--ink); color: var(--ivory); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+  .ph-reader { flex: 1; padding: 8px 4px; display: flex; flex-direction: column; justify-content: space-between; }
+  .ph-block { background: #FAF8F4; border: 1px solid rgba(32,35,33,.1); border-radius: 6px; padding: 8px; font-size: 10px; line-height: 1.45; }
+  .ph-pager { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .ph-pg { border: 1px solid rgba(32,35,33,.14); border-radius: 6px; padding: 6px; font-size: 9.5px; background: #FAF8F4; }
+  .note-list { margin-top: 14px; font-size: 12px; line-height: 1.65; color: rgba(32,35,33,.8); padding-left: 16px; }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="kicker">Rizet Ngan · Spatial Experience 2.4 · Phase 1 Specification Sheet 02</div>
+      <h1>统一阅读系统（D1 侧边 + D3 专注编辑 + D2 出版物）&amp; 移动端关键界面</h1>
+    </div>
+    <div class="meta">
+      任意入口直开 · 上一篇/下一篇（真实相邻标题，首尾停止）· 可收起当前集合目录<br>
+      首次进入保存独立空间快照 · 连续切篇绝不覆盖快照 · 显式关闭精准原位恢复
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="card">
+      <div class="card-h">
+        <span>01 · D3 专注编辑阅读 + D2 出版物入场（以 Garden 9 项合并集合为例）</span>
+        <span class="pill pill-t">连续浏览不重载 WebGL / 不重播空间动画</span>
+      </div>
+      <div class="d3-frame">
+        <div class="d3-shell">
+          <div class="d3-top">
+            <div class="d3-top-left">
+              <span class="d3-btn">☰ 收起集合目录 (1 / 9)</span>
+              <span style="color:var(--terra);font-weight:700;">GARDEN · 思考与作品主展场</span>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <span class="d3-btn">切换 D1 侧边视角</span>
+              <span class="d3-btn" style="background:var(--ink);color:var(--ivory);border-color:var(--ink);">关闭并返回原位 · Esc</span>
+            </div>
+          </div>
+          <div class="d3-body">
+            <aside class="d3-toc">
+              <div class="d3-toc-h">CURRENT COLLECTION · GARDEN (9)</div>
+              <div class="toc-item active">01 · Actape<span class="toc-sub">产品实践 · Desktop</span></div>
+              <div class="toc-item">02 · Snug for Windows<span class="toc-sub">产品实践 · Companion</span></div>
+              <div class="toc-item">03 · 商业内容与产品协作 AI 工作流<span class="toc-sub">商业实践 · 方法论</span></div>
+              <div class="toc-item">04 · 全能聊天机器人与开口负担<span class="toc-sub">思考观点 · Observations</span></div>
+              <div class="toc-item">05 · 基础模型跃迁与应用层壁垒<span class="toc-sub">思考观点 · Perspectives</span></div>
+              <div class="toc-item" style="opacity:.65;">06–09 · 其余 4 篇思考观点…</div>
+            </aside>
+            <div class="d3-art">
+              <div>
+                <div class="d3-hero">
+                  <div class="d3-cover">
+                    <span>D2 共享元素衔接封面</span>
+                    <strong>Actape</strong>
+                    <span style="color:rgba(32,35,33,.6);">3D 海报投影 FLIP → DOM</span>
+                  </div>
+                  <div>
+                    <div style="font-size:11px;color:var(--terra);font-weight:700;margin-bottom:4px;">进行中 · Windows Desktop · 2026</div>
+                    <div class="d3-title">Actape — 轻量可控的桌面自动化工作流</div>
+                    <div class="d3-lead">保留全部 10 维结构化字段（背景/用户问题/业务问题/产品判断/解决方案/职责/AI路线/验证/真实成果/后续迭代），正文 100% 真实 HTML 可选可复制。</div>
+                  </div>
+                </div>
+                <div class="d3-cols">
+                  <div class="d3-box"><h5>核心产品判断</h5>放弃节点连线画布，收敛为“线性步骤列表 + 单步可控抽屉 + 全局急停热键”，保障 60 秒跑通首个宏。</div>
+                  <div class="d3-box"><h5>快照与历史栈隔离</h5>即使在此连续切篇至第 6 篇思考，首次打开 Actape 前保存的 Garden 坐标/朝向快照绝不被覆盖。</div>
+                </div>
+              </div>
+              <div class="d3-pager">
+                <div class="pg-btn disabled"><span class="pg-dir">← 上一篇（已至集合首篇）</span><span>无更早展品 · 首尾不循环</span></div>
+                <div class="pg-btn next"><span class="pg-dir">下一篇 →</span><strong>Snug for Windows</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d1-strip">
+        <div class="d1-space">
+          <div><span class="pill" style="background:rgba(242,240,235,.9);">D1 空间侧边阅读模式</span></div>
+          <div>
+            <strong>适用：简短思考观点 / 产品概述 / About 联系信纸与铭牌</strong><br>
+            左侧保持 58% 三维空间与已聚焦的展品原貌（无突兀黑幕遮挡），右侧 42% 呈现安静象牙纸阅读与一键复制联系信息，并可一键扩展至 D3 专注阅读。
+          </div>
+        </div>
+        <div class="d1-panel">
+          <div>
+            <div style="font-size:10px;color:var(--terra);font-weight:700;">GARDEN · 04 / 09 · OBSERVATIONS</div>
+            <div style="font-size:14px;font-weight:700;margin:4px 0;">为什么越像“全能聊天机器人”，用户越不知从何开口？</div>
+            <p style="font-size:11px;color:rgba(32,35,33,.75);line-height:1.5;">空白输入框把拆解问题的认知负担推给用户；好用的 AI 产品先给上下文脚手架，再保留对话逃生通道。</p>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:10.5px;border-top:1px solid rgba(32,35,33,.1);padding-top:7px;">
+            <span>← AI 工作流方法论</span><strong style="color:var(--terra);">基础模型跃迁壁垒 →</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-h">
+        <span>02 · 移动端关键界面（390×844）</span>
+        <span class="pill">无 Pointer Lock 强制 · 触控友好</span>
+      </div>
+      <div class="mob-grid">
+        <div class="phone">
+          <div>
+            <div class="phone-notch"></div>
+            <div class="ph-top"><span>Rizet Ngan</span><span>Explore · Spaces</span></div>
+          </div>
+          <div class="ph-scene">
+            <div style="background:rgba(242,240,235,.88);padding:5px 8px;border-radius:6px;font-size:9.5px;font-weight:600;">
+              Garden 主展场 · 滑动画面观察 · 点展品直开
+            </div>
+            <div style="text-align:center;">
+              <div style="display:inline-block;width:82px;height:112px;background:#FAF8F4;border:1.5px solid var(--bronze);border-radius:4px;padding:7px;box-shadow:0 8px 18px rgba(32,35,33,.18);">
+                <div style="font-size:7px;color:var(--terra);font-weight:700;">01 / PRODUCT</div>
+                <div style="font-size:11px;font-weight:700;margin-top:3px;">Actape</div>
+                <div style="height:48px;background:var(--stone);margin:6px 0;"></div>
+                <div style="font-size:7px;">点击阅读</div>
+              </div>
+            </div>
+            <div class="dpad-row">
+              <div class="dpad">
+                <span style="visibility:hidden"></span><span>↑</span><span style="visibility:hidden"></span>
+                <span>←</span><span>↓</span><span>→</span>
+              </div>
+              <div class="jump-b">跳</div>
+            </div>
+          </div>
+          <div style="text-align:center;font-size:9.5px;color:rgba(32,35,33,.65);padding-top:4px;">Lab · Work · <strong>Garden</strong> · Notes · About</div>
+        </div>
+
+        <div class="phone">
+          <div>
+            <div class="phone-notch"></div>
+            <div class="ph-top"><span>☰ 目录 (1/9)</span><span style="color:var(--terra);">关闭</span></div>
+          </div>
+          <div class="ph-reader">
+            <div>
+              <div style="height:86px;border-radius:6px;background:linear-gradient(135deg,#EAE5DC,#D8D0C1);border:1px solid var(--bronze);padding:8px;margin-bottom:8px;">
+                <div style="font-size:8px;color:var(--terra);font-weight:700;">GARDEN · 01 / 09</div>
+                <div style="font-size:14px;font-weight:700;margin-top:4px;">Actape</div>
+                <div style="font-size:9px;opacity:.75;">轻量可控桌面自动化</div>
+              </div>
+              <div class="ph-block" style="margin-bottom:7px;">
+                <strong>核心产品判断</strong><br>
+                放弃复杂节点画布，收敛为线性步骤列表与单步可控抽屉，确保 60 秒跑通首个宏。
+              </div>
+              <div class="ph-block">
+                <strong>正文原生滚动与文本选择</strong><br>
+                完整隔离背景 3D 触摸事件，无溢出、无双滚动条、隐藏桌面 Esc 提示。
+              </div>
+            </div>
+            <div class="ph-pager">
+              <div class="ph-pg" style="opacity:.45;">← 首篇</div>
+              <div class="ph-pg" style="text-align:right;border-color:rgba(160,77,62,.35);"><strong>Snug →</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ul class="note-list">
+        <li><strong>直接链接加速（#content/&lt;id&gt;）</strong>：优先立即渲染真实 DOM 正文与所属 Collection 上下篇导航，不等待全场景 GLB 加载；关闭时若无空间快照则优雅进入对应房间或全景，绝不伪造原始位置。</li>
+        <li><strong>历史栈精准分层</strong>：连续切篇推入可读 `history.pushState`，浏览器返回退至上一篇内容；点击显式「关闭」按钮一次性关闭阅读器并恢复首次进入前的空间位置、朝向与模式。</li>
+      </ul>
+    </section>
+  </div>
+</body>
+</html>
