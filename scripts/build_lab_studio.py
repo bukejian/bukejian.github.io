@@ -10,7 +10,7 @@ import numpy as np
 from mathutils import Vector, Euler, Matrix
 from PIL import Image
 
-ROOT = Path(r"E:\个人网站\rizet-house")
+ROOT = Path(__file__).resolve().parent.parent
 TEX = ROOT / "assets" / "textures"
 FOLIAGE = ROOT / "assets" / "foliage"
 LAB_ART = ROOT / "assets" / "lab-art"

@@ -5,7 +5,7 @@ import random
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-ROOT = Path(r"E:\个人网站\rizet-house")
+ROOT = Path(__file__).resolve().parent.parent
 FOLIAGE_DIR = ROOT / "assets" / "foliage"
 LAB_ART_DIR = ROOT / "assets" / "lab-art"
 

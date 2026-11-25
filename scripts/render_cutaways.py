@@ -9,7 +9,7 @@ import urllib.request
 from pathlib import Path
 import websocket
 
-ROOT = Path(r"E:\个人网站\rizet-house")
+ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "spaces"
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -73,7 +73,7 @@ def main():
         call("Page.enable")
         call("Runtime.enable")
         call("Emulation.setDeviceMetricsOverride", {"width": 800, "height": 600, "deviceScaleFactor": 1, "mobile": False})
-        call("Page.navigate", {"url": "http://127.0.0.1:8770/"})
+        call("Page.navigate", {"url": "http://127.0.0.1:8774/"})
 
         end = time.monotonic() + 30
         while time.monotonic() < end:

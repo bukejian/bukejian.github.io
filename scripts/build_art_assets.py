@@ -6,7 +6,7 @@ import shutil
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageEnhance
 
-ROOT = Path(r"E:\个人网站\rizet-house")
+ROOT = Path(__file__).resolve().parent.parent
 OLD_PROJ = Path(r"E:\个人网站\rizet-h6-c2")
 MASTER_DOORS = OLD_PROJ / "art-f5" / "F5-original-master.png"
 HORIZON_SRC = ROOT / "assets" / "sky" / "horizon-source.jpg"

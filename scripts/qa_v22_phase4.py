@@ -13,7 +13,7 @@ from pathlib import Path
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 import websocket
 
-ROOT = Path(r"E:\个人网站\rizet-house")
+ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "qa" / "v22-phase4"
 OUT.mkdir(parents=True, exist_ok=True)
 os.chdir(ROOT)

@@ -3,7 +3,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
 
-ROOT = Path(r"E:\个人网站\rizet-house")
+ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "assets" / "sky" / "horizon-source.jpg"
 OUT = ROOT / "assets" / "sky" / "mediterranean-sky-dome.jpg"
 OUT_WINDOW = ROOT / "assets" / "sky" / "mediterranean-window-view.jpg"

@@ -14,7 +14,7 @@ from pathlib import Path
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 import websocket
 
-ROOT = Path(r"E:\个人网站\rizet-house")
+ROOT = Path(__file__).resolve().parent.parent
 QA_DIR = ROOT / "qa" / "final"
 QA_DIR.mkdir(parents=True, exist_ok=True)
 os.chdir(ROOT)
