@@ -41,8 +41,8 @@
 <text x="153.1" y="272.0400000000001" class="sans ink tiny" font-weight="700">NORTH EXHIBITION WALL · E01 + E04</text>
 <circle cx="140.08" cy="329.91600000000005" r="3.36" fill="#A04D3E" stroke="#754032" stroke-width="0.6"/><text x="145.96" y="330" class="sans muted tiny">E02</text>
 <circle cx="140.08" cy="481.284" r="3.36" fill="#A04D3E" stroke="#754032" stroke-width="0.6"/><text x="145.96" y="481.20000000000005" class="sans muted tiny">E03</text>
-<rect x="216.1" y="321.81" width="12.599999999999993" height="63" fill="#8E715F" stroke="#5C4436" stroke-width="1.2" />
-<rect x="216.1" y="441.51000000000005" width="12.599999999999993" height="64.67999999999998" fill="#8E715F" stroke="#5C4436" stroke-width="1.2" />
+<rect x="215.218" y="320.046" width="14.364" height="64.764" fill="#8E715F" stroke="#5C4436" stroke-width="1.2" />
+<rect x="215.218" y="441.51" width="14.364" height="66.444" fill="#8E715F" stroke="#5C4436" stroke-width="1.2" />
 <text x="211.9" y="355.20000000000005" text-anchor="end" class="sans ink tiny">E05–06</text><text x="211.9" y="477" text-anchor="end" class="sans ink tiny">E07–09</text>
 <path d="M232.9 384.81V441.51000000000005 M229.12 384.81H236.68 M229.12 441.51000000000005H236.68" class="dim"/>
 <text x="238.36" y="416.1" class="sans ink tiny" font-weight="700">1.35m CLEAR</text>
