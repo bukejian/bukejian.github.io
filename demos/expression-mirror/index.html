@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>表达结构与节奏练习镜 — rizet ngan. Lab</title>
+  <link rel="stylesheet" href="../_shared/demo-base.css">
+  <style>
+    textarea {
+      width: 100%; padding: 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: #fffdf8; font: 14.5px/1.78 var(--font-sans); color: var(--ink); resize: vertical;
+    }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 16px 0; }
+    .metric { padding: 12px 14px; border-radius: 8px; background: var(--card); border: 1px solid var(--border); }
+    .metric span { display: block; font-size: 12px; color: var(--ink-muted); }
+    .metric strong { font-size: 16px; color: var(--ink); }
+    .preview {
+      padding: 16px 18px; border-radius: 8px; background: var(--card);
+      border: 1px solid var(--border); font-size: 15px; line-height: 1.9;
+    }
+    .m-fill { background: rgba(165, 111, 88, 0.24); padding: 1px 4px; border-radius: 3px; }
+    .m-strong { background: rgba(119, 128, 100, 0.24); padding: 1px 4px; border-radius: 3px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 10px; font-size: 12.5px; color: var(--ink-muted); }
+    @media (max-width: 720px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  </style>
+</head>
+<body>
+  <header class="demo-standalone-header">
+    <a class="demo-brand" href="../../index.html">rizet ngan<span>.</span></a>
+    <a class="demo-back" href="../../index.html#experiment/expression-mirror">返回实验工坊</a>
+  </header>
+  <main class="wrap">
+    <div class="head-row">
+      <span class="badge">Lab 在线交互原型 · 纯本地实时分析</span>
+      <div class="tab-row" style="margin:0">
+        <button class="tab is-active" type="button" id="presetRaw">口语草稿示例</button>
+        <button class="tab" type="button" id="presetClean">收紧后对比</button>
+      </div>
+    </div>
+    <h1>表达结构与节奏练习镜</h1>
+    <p class="lead">面向产品评审与跨部门汇报的即时文本镜子：自动识别填充词、模糊修辞与结论结构词，直接高亮可收紧的具体位置而非给一个空洞分数。</p>
+
+    <textarea id="input" rows="4"></textarea>
+    <div class="metrics" id="metrics"></div>
+    <div class="preview" id="preview"></div>
+    <div class="legend">
+      <span><mark class="m-fill">赤陶色高亮</mark> 口语填充 / 模糊虚词（建议删减或替换为具体事实）</span>
+      <span><mark class="m-strong">橄榄色高亮</mark> 结论与逻辑锚点（帮助听众抓重点）</span>
+    </div>
+
+    <div class="note-box">
+      <strong>实验发现：</strong>与抽象的“表达评分 78 分”相比，直接标出哪几处出现了空泛修饰词和缺少主语的长句，使用者的即时修改意愿明显更高。
+    </div>
+  </main>
+  <script>
+    if (new URLSearchParams(location.search).get('embed') === '1') document.body.classList.add('is-embedded');
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && window.parent !== window) window.parent.postMessage({ type: 'rizet-demo-close' }, '*');
+    });
+
+    const RAW = '其实我觉得我们这个功能吧，然后就是可以赋能用户，大概能把效率提升很多，所以我建议下周直接做，因为竞品基本上好像也都有类似抓手。';
+    const CLEAN = '结论是下周优先验证单步撤销能力。原因有两个：第一，近两周试用的 6 次中断里有 4 次源于用户担心误触不可逆；第二，研发改造成本只需 1.5 天，建议先小范围上线观察一周。';
+    const FILLERS = ['其实', '然后', '就是', '大概', '好像', '基本上', '赋能', '抓手', '感觉', '可能吧'];
+    const STRONGS = ['结论是', '原因有', '第一', '第二', '建议', '验证', '成本', '所以'];
+
+    const inp = document.getElementById('input');
+    const metricsEl = document.getElementById('metrics');
+    const prevEl = document.getElementById('preview');
+    const bRaw = document.getElementById('presetRaw');
+    const bClean = document.getElementById('presetClean');
+
+    const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    function analyze() {
+      const txt = inp.value.trim();
+      const sents = txt.split(/[。！？!?；;\n]+/).filter(Boolean);
+      let fillHits = 0;
+      let html = esc(txt);
+      for (const f of FILLERS) {
+        const re = new RegExp(f, 'g');
+        const m = txt.match(re);
+        if (m) fillHits += m.length;
+        html = html.replace(re, `<mark class="m-fill">${f}</mark>`);
+      }
+      let strongHits = 0;
+      for (const s of STRONGS) {
+        const re = new RegExp(s, 'g');
+        const m = txt.match(re);
+        if (m) strongHits += m.length;
+        html = html.replace(re, `<mark class="m-strong">${s}</mark>`);
+      }
+      const avgLen = sents.length ? Math.round(txt.length / sents.length) : 0;
+      const frontLead = /结论|建议|核心判断/.test(sents[0] || '') ? '已前置' : '建议前置';
+
+      metricsEl.innerHTML = [
+        ['总字数', `${txt.length} 字`],
+        ['口语/空泛词', `${fillHits} 处`],
+        ['平均句长', `${avgLen} 字/句`],
+        ['首句结论', frontLead],
+      ].map(([k, v]) => `<div class="metric"><span>${k}</span><strong>${v}</strong></div>`).join('');
+
+      prevEl.innerHTML = html || '<span style="color:var(--ink-muted)">请输入一段产品观点或汇报草稿…</span>';
+    }
+
+    bRaw.onclick = () => { inp.value = RAW; bRaw.classList.add('is-active'); bClean.classList.remove('is-active'); analyze(); };
+    bClean.onclick = () => { inp.value = CLEAN; bClean.classList.add('is-active'); bRaw.classList.remove('is-active'); analyze(); };
+    inp.addEventListener('input', analyze);
+    inp.value = RAW;
+    analyze();
+  </script>
+</body>
+</html>

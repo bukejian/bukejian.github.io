@@ -79,10 +79,44 @@
     <span class="door-action-go">进入房间</span>
   </button>
 
-  <!-- 房间内悬停可交互展品时的贴近微预览 -->
-  <div id="objectTag" class="object-tag" aria-hidden="true" hidden>
-    <span id="objectTagAction" class="object-tag-action">查看案例</span>
-    <span id="objectTagTitle" class="object-tag-title"></span>
+  <!-- 房间内悬停可交互展品时的稳定微预览（200ms 延迟、可移入点击、不重复房间名） -->
+  <div id="objectTag" class="object-preview" role="region" aria-label="物件预览" hidden>
+    <div class="object-preview-top">
+      <span id="objectTagCategory" class="object-preview-cat">Project</span>
+      <span id="objectTagStatus" class="object-preview-status"></span>
+    </div>
+    <strong id="objectTagTitle" class="object-preview-title"></strong>
+    <p id="objectTagDesc" class="object-preview-desc"></p>
+    <button id="objectTagBtn" class="object-preview-btn" type="button">查看案例</button>
+  </div>
+
+  <!-- 点击物件后的差异化编辑式 Object Detail 展陈层（按 Project/Experiment/Thought/Notes/About 差异排版） -->
+  <aside id="objectDetail" class="object-detail" role="dialog" aria-modal="false" aria-label="展品详情" hidden>
+    <div class="object-detail-head">
+      <span id="objectDetailKind" class="object-detail-kind">WORK · 产品实践</span>
+      <button id="objectDetailClose" class="object-detail-close" type="button" aria-label="关闭展品详情">返回视角<span class="esc-hint"> · Esc</span></button>
+    </div>
+    <div id="objectDetailBody" class="object-detail-body"></div>
+  </aside>
+
+  <!-- 页内大尺寸独立 iframe Demo 体验层（不刷新主页面、屏蔽 3D 空间滚轮与键盘、支持 Esc 退回原位） -->
+  <div id="demoOverlay" class="demo-overlay" role="dialog" aria-modal="true" aria-label="在线交互 Demo 体验" hidden>
+    <div id="demoBackdrop" class="demo-backdrop"></div>
+    <div class="demo-shell">
+      <div class="demo-topbar">
+        <div class="demo-topbar-meta">
+          <span class="demo-topbar-badge">Lab · 在线交互原型</span>
+          <strong id="demoOverlayTitle" class="demo-topbar-title"></strong>
+        </div>
+        <div class="demo-topbar-actions">
+          <a id="demoOpenNew" class="demo-new-link" href="#" target="_blank" rel="noopener">新窗口打开 ↗</a>
+          <button id="demoClose" class="reader-close" type="button" aria-label="关闭 Demo 体验">关闭<span class="esc-hint"> · Esc</span></button>
+        </div>
+      </div>
+      <div class="demo-frame-wrap">
+        <iframe id="demoFrame" class="demo-iframe" title="Lab 在线原型体验"></iframe>
+      </div>
+    </div>
   </div>
 
   <!-- 底部唯一导航：六节点暖润灵动岛（静默态六点自带极简短标签，展开态同容器向两侧舒展；全景隐藏，廊室显示） -->

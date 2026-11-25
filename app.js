@@ -209,18 +209,88 @@
     `,
   });
 
-  /* ==================== 4. 展品交互元数据映射 ==================== */
+  /* ==================== 4. 五房间精选三维热点元数据映射（每室 3 精选热点，隶属真实物件） ==================== */
   const exhibitMeta = {
-    actape: { action: '查看产品', title: 'Actape · 桌面自动化工作流', scope: 'work', itemId: 'actape' },
-    snug: { action: '查看产品', title: 'Snug · 个人应用空间工具', scope: 'work', itemId: 'snug' },
-    'guided-reading': { action: '体验 Demo', title: '锚点式引导阅读原型', scope: 'lab', itemId: 'guided-reading' },
-    'expression-mirror': { action: '体验 Demo', title: '表达结构与节奏练习镜', scope: 'lab', itemId: 'expression-mirror' },
-    'workflow-sandbox': { action: '体验 Demo', title: '人机交接边界沙盒', scope: 'lab', itemId: 'workflow-sandbox' },
-    'thought-01': { action: '阅读思考', title: '为什么越像聊天机器人越难开口', scope: 'courtyard', itemId: 'thought-01' },
-    'thought-02': { action: '阅读思考', title: '应用层产品的真实护城河', scope: 'courtyard', itemId: 'thought-02' },
-    'essay-chat-to-workbench': { action: '阅读文章', title: '从“对话框”到“工作台”', scope: 'notes', itemId: 'essay-chat-to-workbench' },
-    'note-readwise-breakdown': { action: '产品拆解', title: 'Readwise Reader × AI 阅读流', scope: 'notes', itemId: 'note-readwise-breakdown' },
-    'about-me': { action: '查看档案', title: '关于 rizet ngan.', scope: 'about', itemId: 'about-me' },
+    // 01 Lab · 实验工坊（3 热点：主显示器 / 手机立架 / 墙面草图与手稿）
+    'guided-reading': {
+      kind: 'experiment', category: 'Experiment · AI 阅读', status: '进行中',
+      title: '锚点式引导阅读原型', desc: '把 AI 阅读助手从全文摘要拉回带着问题精读原文。',
+      action: '体验 Demo', scope: 'lab', itemId: 'guided-reading', demoId: 'guided-reading',
+    },
+    'expression-mirror': {
+      kind: 'experiment', category: 'Experiment · 移动交互', status: '已验证',
+      title: '表达结构与节奏练习镜', desc: '纯本地实时诊断口语填充词、句长节奏与结论前置度。',
+      action: '体验 Demo', scope: 'lab', itemId: 'expression-mirror', demoId: 'expression-mirror',
+    },
+    'workflow-sandbox': {
+      kind: 'experiment', category: 'Experiment · 研究假设', status: '进行中',
+      title: '人机交接边界沙盒', desc: '对比全自动黑箱与关键节点人工确认的信任边界实验。',
+      action: '体验 Demo', scope: 'lab', itemId: 'workflow-sandbox', demoId: 'workflow-sandbox',
+    },
+    // 02 Work · 产品实践（3 热点：Actape 展框 / Snug 展框 / AI 工作流方法论展示台）
+    actape: {
+      kind: 'project', category: 'Project · Windows Desktop', status: '进行中',
+      title: 'Actape', desc: '把重复桌面操作沉淀为可编排、可审阅工作流的轻量化自动化产品。',
+      action: '查看案例', scope: 'work', itemId: 'actape',
+    },
+    snug: {
+      kind: 'project', category: 'Project · Companion UI', status: '已验证',
+      title: 'Snug for Windows', desc: '以注意力管理视角重构高频窗口切换与运行态收纳体验。',
+      action: '查看案例', scope: 'work', itemId: 'snug',
+    },
+    'ai-workflow-delivery': {
+      kind: 'project', category: 'Project · 组织协作与交付', status: '已验证',
+      title: '商业内容与产品协作的 AI 工作流方法论', desc: '源自多行业商业实践的 AI 场景评估、团队分工与交付风控框架。',
+      action: '查看案例', scope: 'work', itemId: 'ai-workflow-delivery',
+    },
+    // 03 Garden · 思考庭院（3 热点：Observations / Questions / Perspectives）
+    'garden-observations': {
+      kind: 'thought', category: 'Observations · 行业观察', status: '持续记录',
+      title: 'AI 交互与信息美学观察', desc: '从聊天框到工作台，观察好产品如何让复杂能力安静落地。',
+      action: '查看思考', scope: 'courtyard', itemId: 'thought-01', thoughtCategory: 'observations',
+    },
+    'garden-questions': {
+      kind: 'thought', category: 'Questions · 开放问题', status: '推敲中',
+      title: '正在追问的产品问题', desc: '关于体验节奏、“快”是否是唯一目标、Vibe Coding 时代的 PRD 价值。',
+      action: '查看思考', scope: 'courtyard', itemId: 'thought-03', thoughtCategory: 'questions',
+    },
+    'garden-perspectives': {
+      kind: 'thought', category: 'Perspectives · 产品判断', status: '观点沉淀',
+      title: '应用层壁垒与团队提效判断', desc: '基础模型快速跃迁下，工作流编排与团队经验沉淀才是真正护城河。',
+      action: '查看思考', scope: 'courtyard', itemId: 'thought-02', thoughtCategory: 'perspectives',
+    },
+    // 04 Notes · AI 与产品笔记（3 热点：Essays 展屏 / Product Notes 笔记卡 / Research 书架）
+    'essay-chat-to-workbench': {
+      kind: 'notes', category: 'Essays · 深度文章', status: '2 篇长文',
+      title: '深度产品观点文章', desc: '关于工作台范式演进与 Agent 三层授权信任边界的系统阐述。',
+      action: '阅读文章', scope: 'notes', itemId: 'essay-chat-to-workbench', noteGroup: 'essays',
+    },
+    'note-readwise-breakdown': {
+      kind: 'notes', category: 'Product Notes · 拆解与测评', status: '2 份笔记',
+      title: 'AI 产品拆解与体验测评', desc: 'Readwise Reader 7 维拆解与 Granola 6 维实测判断。',
+      action: '查看研究笔记', scope: 'notes', itemId: 'note-readwise-breakdown', noteGroup: 'product-notes',
+    },
+    'research-vibe-coding': {
+      kind: 'notes', category: 'Research · 研究记录', status: '长期专题',
+      title: 'Vibe Coding 与产品闭环研究', desc: '记录原型验证成本大幅下降后，产品经理在价值定义与协作中的演进。',
+      action: '查看研究笔记', scope: 'notes', itemId: 'research-vibe-coding', noteGroup: 'research',
+    },
+    // 05 About · 关于我（3 热点：个人档案展板 / 长凳收藏书册 / 展台理念立牌）
+    'about-archive': {
+      kind: 'about', category: 'About · 档案与联系', status: 'AI 产品经理',
+      title: '个人档案、商业实践与联系方式', desc: '省广、广东新华、希扬等真实商业实践背景与 GitHub / 交流入口。',
+      action: '查看详情', scope: 'about', itemId: 'about-me', focusDim: 3,
+    },
+    'about-craft': {
+      kind: 'about', category: 'About · 判断与关注', status: '方法论',
+      title: '产品判断如何形成与当前关注', desc: '一线业务算账、深度拆解标杆产品、亲手做原型三条互证回路。',
+      action: '查看详情', scope: 'about', itemId: 'about-me', focusDim: 2,
+    },
+    'about-story': {
+      kind: 'about', category: 'About · 个人叙事', status: '持续探索',
+      title: '我是谁、为何做 AI 产品与未来计划', desc: '一座非简历式的个人产品工坊：把判断沉淀为真实可体验的产品。',
+      action: '查看详情', scope: 'about', itemId: 'about-me', focusDim: 0,
+    },
   };
 
   function centerMeshOrigin(meshObj) {
@@ -287,11 +357,11 @@
           centerMeshOrigin(o);
         } else if (/SCREEN__snug/i.test(nm)) {
           o.material = new T.MeshBasicMaterial({ map, side: T.DoubleSide });
-          o.userData.exhibitId = 'snug';
+          o.userData.exhibitId = 'expression-mirror';
           centerMeshOrigin(o);
         } else if (/OpenSketchbook/i.test(nm)) {
           o.material = new T.MeshLambertMaterial({ map, side: T.DoubleSide, color: 0xf8f3e8 });
-          o.userData.exhibitId = 'expression-mirror';
+          o.userData.exhibitId = 'workflow-sandbox';
           centerMeshOrigin(o);
         } else if (/WallArchMain/i.test(nm)) {
           o.material = new T.MeshLambertMaterial({ map, side: T.DoubleSide, color: 0xf8f3e8 });
@@ -316,7 +386,7 @@
         } else if (/Exhibit__about/i.test(nm)) {
           // 动态同步最新 AI Product Manager 个人档案展板贴图！
           o.material = new T.MeshBasicMaterial({ map: updatedAboutTex || map, side: T.DoubleSide });
-          o.userData.exhibitId = 'about-me';
+          o.userData.exhibitId = 'about-archive';
           centerMeshOrigin(o);
         } else if (map) {
           o.material = new T.MeshLambertMaterial({ map, side: T.DoubleSide, color: 0xf6f0e4 });
@@ -327,35 +397,59 @@
       bodyGrp.add(directG.scene);
     }
 
-    // 为思考庭院（Garden）石桌增加一张温润可点击的思考手记纸页，支持在三维空间直接发现思考短卡片
-    if (roomId === 'courtyard') {
-      const noteCard = new T.Mesh(
-        new T.BoxGeometry(0.42, 0.025, 0.56),
-        new T.MeshLambertMaterial({ color: new T.Color(0xf4ecd8).convertSRGBToLinear() })
-      );
-      noteCard.position.set(3.68, 0.55, -17.12);
-      noteCard.rotation.y = 0.22;
-      noteCard.userData.exhibitId = 'thought-01';
-      bodyGrp.add(noteCard);
+    // 坚持 100% 原生 Blender Cycles 烘焙美学：用精确隐形热区绑定在房间真实烘焙主角物件上，绝不塞入突兀程序化硬块！
+    const hitMat = new T.MeshBasicMaterial({ visible: false });
 
-      const urnHit = new T.Mesh(
-        new T.CylinderGeometry(0.42, 0.42, 1.2, 12),
-        new T.MeshBasicMaterial({ visible: false })
-      );
-      urnHit.position.set(3.92, 0.65, -14.62);
-      urnHit.userData.exhibitId = 'thought-02';
-      bodyGrp.add(urnHit);
+    // Work 展馆第 3 个精选热点：绑定在中央烘焙石灰岩雕塑展台（与左右 Actape / Snug 展框形成三点博物馆策展三角）
+    if (roomId === 'work') {
+      const workMethodHit = new T.Mesh(new T.BoxGeometry(1.15, 1.35, 1.65), hitMat);
+      workMethodHit.position.set(-6.05, 0.88, -10.05);
+      workMethodHit.userData.exhibitId = 'ai-workflow-delivery';
+      bodyGrp.add(workMethodHit);
     }
 
-    // 为 Notes 书架增加柔和拾取热区（点书架即可打开产品拆解与测评）
+    // Garden 思考庭院 3 个精选热点：左树影与石岸（Observations）、中景陶盆橄榄树与水池（Questions）、右远景赤陶矮墙与地中海拱门（Perspectives）
+    if (roomId === 'courtyard') {
+      const obsHit = new T.Mesh(new T.BoxGeometry(1.4, 2.0, 1.4), hitMat);
+      obsHit.position.set(6.20, 1.65, -17.15);
+      obsHit.userData.exhibitId = 'garden-observations';
+      bodyGrp.add(obsHit);
+
+      const qHit = new T.Mesh(new T.BoxGeometry(1.4, 1.9, 1.4), hitMat);
+      qHit.position.set(5.45, 1.48, -15.25);
+      qHit.userData.exhibitId = 'garden-questions';
+      bodyGrp.add(qHit);
+
+      const pHit = new T.Mesh(new T.BoxGeometry(1.5, 2.0, 1.5), hitMat);
+      pHit.position.set(7.80, 1.65, -14.55);
+      pHit.userData.exhibitId = 'garden-perspectives';
+      bodyGrp.add(pHit);
+    }
+
+    // Notes 书房第 2/3 个精选热点：藏书墙左右分区热区（Product Notes / Research），配合书桌展屏（Essays）
     if (roomId === 'notes') {
-      const shelfHit = new T.Mesh(
-        new T.BoxGeometry(0.5, 2.2, 4.4),
-        new T.MeshBasicMaterial({ visible: false })
-      );
-      shelfHit.position.set(-6.6, 2.0, -22.0);
-      shelfHit.userData.exhibitId = 'note-readwise-breakdown';
-      bodyGrp.add(shelfHit);
+      const researchHit = new T.Mesh(new T.BoxGeometry(0.55, 1.9, 2.1), hitMat);
+      researchHit.position.set(-6.55, 1.85, -23.15);
+      researchHit.userData.exhibitId = 'research-vibe-coding';
+      bodyGrp.add(researchHit);
+
+      const notesHit = new T.Mesh(new T.BoxGeometry(0.55, 1.9, 2.1), hitMat);
+      notesHit.position.set(-6.55, 1.85, -20.85);
+      notesHit.userData.exhibitId = 'note-readwise-breakdown';
+      bodyGrp.add(notesHit);
+    }
+
+    // About 个人档案室第 2/3 个精选热点：绑定在真实烘焙的左侧石膏展台雕塑（about-story）与下方深胡桃木长凳（about-craft）
+    if (roomId === 'about') {
+      const storyHit = new T.Mesh(new T.BoxGeometry(0.95, 1.85, 0.95), hitMat);
+      storyHit.position.set(-6.40, 1.25, -26.80);
+      storyHit.userData.exhibitId = 'about-story';
+      bodyGrp.add(storyHit);
+
+      const craftHit = new T.Mesh(new T.BoxGeometry(0.95, 0.90, 2.25), hitMat);
+      craftHit.position.set(-6.40, 0.56, -28.45);
+      craftHit.userData.exhibitId = 'about-craft';
+      bodyGrp.add(craftHit);
     }
 
     return { body: bodyGrp, roof: roofGrp, manifest };
@@ -603,6 +697,7 @@
     syncSegments(ORIGIN, true);
     applyOverviewCameraInstant();
     $('#loader').classList.add('done');
+    handleHashRoute();
   }
 
   /* ==================== 6. 统一 8 态相机状态机、双模式控制与单一转场交权 ==================== */
@@ -775,7 +870,7 @@
         ? '拖动环绕建筑 · 点击房间或「开始探索」进入室内'
         : '拖动环绕建筑 · 滚动进入长廊';
     }
-    if (!applyNow || mode === 'reading') return;
+    if (!applyNow || mode === 'reading' || isOverlayBlocking3D()) return;
     if (navMode === 'explore') {
       if (mode === 'room' && room) {
         activateExploreInCurrentRoom();
@@ -1001,8 +1096,10 @@
 
   // 长廊/房间 → 全景总览：平滑升空回到建筑剖面总览
   function returnToOverview() {
-    if (mode === 'overview' && !transition) return;
-    if (mode === 'reading') closeReader(true);
+    if (mode === 'overview' && !transition && !isOverlayBlocking3D()) return;
+    closeDemoExperience(true);
+    if (!readerOverlay.hidden) closeReader(true);
+    closeObjectDetail(true);
     cancelTransition();
     collapseIsland(true);
     exploreCtrl.leave();
@@ -1071,11 +1168,13 @@
     if (transition) return; // 状态保护：同一时间仅允许一个转场，防连点叠动画！
     const station = zones.find(z => z.id === roomId);
     if (!station) return;
-    if (room && room.station.id === roomId && (mode === 'room' || mode === 'explore')) {
+    if (room && room.station.id === roomId && (mode === 'room' || mode === 'explore') && !isOverlayBlocking3D()) {
       if (enterExploreAfter === true && mode === 'room') activateExploreInCurrentRoom();
       return;
     }
-    if (mode === 'reading') closeReader(true);
+    closeDemoExperience(true);
+    if (!readerOverlay.hidden) closeReader(true);
+    closeObjectDetail(true);
     collapseIsland(true);
     dismissOverviewGuide();
     dismissCorridorGuide();
@@ -1141,7 +1240,9 @@
   function leaveRoom(extraDelta = 0) {
     if (transition) return;
     if (!room && mode !== 'room' && mode !== 'explore') return;
-    if (mode === 'reading') closeReader(true);
+    closeDemoExperience(true);
+    if (!readerOverlay.hidden) closeReader(true);
+    closeObjectDetail(true);
     if (mode === 'explore') exploreCtrl.leave();
     const curRoom = room;
     const restoreP = roomReturnP ?? p;
@@ -1639,32 +1740,40 @@
     }
   }
 
-  /* ==================== 10. 房间物件悬停标签 & 展品平滑聚焦 ==================== */
+  /* ==================== 10. 房间稳定 Hover Preview、差异化 Object Detail 与页内 iframe Demo ==================== */
   const objectTagEl = $('#objectTag');
-  function showObjectTag(exhibitId, clientX, clientY) {
-    const info = exhibitMeta[exhibitId];
-    if (!info) return hideObjectTag();
-    hoveredExhibit = exhibitId;
-    $('#objectTagAction').textContent = info.action;
-    $('#objectTagTitle').textContent = info.title;
-    objectTagEl.hidden = false;
-    objectTagEl.style.left = `${clamp(clientX, 110, innerWidth - 110)}px`;
-    objectTagEl.style.top = `${clamp(clientY, 64, innerHeight - 40)}px`;
+  const objectDetailEl = $('#objectDetail');
+  const objectDetailBody = $('#objectDetailBody');
+  const objectDetailKind = $('#objectDetailKind');
+  const demoOverlay = $('#demoOverlay');
+  const demoFrame = $('#demoFrame');
+  const readerOverlay = $('#readerOverlay');
+  const readerSidebar = $('#readerSidebar');
+  const readerArticle = $('#readerArticle');
+  const readerProgress = $('#readerProgress');
+
+  let hoveredExhibitObj = null;
+  let pendingHoverId = null;
+  let pendingHoverObj = null;
+  let pendingHoverPos = { x: 0, y: 0 };
+  let hoverShowTimer = 0;
+  let hoverHideTimer = 0;
+  let pointerOnPreview = false;
+
+  let activeObjectDetailId = null;
+  let objectDetailSuspended = false;
+  let preFocusSnapshot = null;
+  let activeDemoId = null;
+  let demoReturnTo = 'space'; // 'space' | 'detail' | 'reader'
+  let readerReturnTo = 'space'; // 'space' | 'detail'
+  let readerRenderSeq = 0;
+
+  function isOverlayBlocking3D() {
+    return !demoOverlay.hidden || !readerOverlay.hidden || !objectDetailEl.hidden;
   }
 
-  function hideObjectTag() {
-    hoveredExhibit = null;
-    objectTagEl.hidden = true;
-  }
-
-  function focusExhibitAndRead(exhibitObj) {
-    const id = exhibitObj.userData.exhibitId;
-    const info = exhibitMeta[id];
-    if (!info) return;
-    hideObjectTag();
-
-    // 精准记录点击前的完整观察状态（包括房间、模式与自由观察视角！）
-    preReadSnapshot = {
+  function captureSpaceSnapshot() {
+    return {
       mode,
       camState,
       pos: pos.clone(),
@@ -1675,32 +1784,474 @@
       corridorLookYaw,
       corridorLookPitch,
     };
-
-    const targetCenter = exhibitObj.getWorldPosition(V(0, 0, 0));
-    const focusPos = pos.clone().lerp(targetCenter, 0.34);
-    focusPos.y = lerp(pos.y, targetCenter.y, 0.28);
-
-    startTransition({
-      duration: 0.42,
-      stateDuring: 'ObjectFocus',
-      fromPos: pos,
-      midPos: pos.clone().lerp(focusPos, 0.55),
-      toPos: focusPos,
-      fromLook: look,
-      toLook: targetCenter,
-      fromFov: camera.fov,
-      toFov: Math.max(40, camera.fov - 8),
-      onDone: () => {
-        openReader({ scope: info.scope, itemId: info.itemId });
-      },
-    });
   }
 
-  /* ==================== 11. 宽适出版物级内容阅读器引擎 ==================== */
-  const readerOverlay = $('#readerOverlay');
-  const readerSidebar = $('#readerSidebar');
-  const readerArticle = $('#readerArticle');
-  const readerProgress = $('#readerProgress');
+  function restoreSpaceSnapshot(snap, instant = false) {
+    if (!snap) return;
+    setModeUI(snap.mode, snap.room?.station || null);
+    room = snap.room;
+    corridorLookYaw = corridorTargetYaw = snap.corridorLookYaw;
+    corridorLookPitch = corridorTargetPitch = snap.corridorLookPitch;
+    exploreCtrl.clearInput();
+
+    const targetOffset = snap.offset ?? (snap.mode === 'overview' && innerWidth >= 780 ? 1 : 0);
+    if (instant || (pos.distanceTo(snap.pos) < 0.04 && look.distanceTo(snap.look) < 0.04)) {
+      pos.copy(snap.pos);
+      look.copy(snap.look);
+      camera.fov = snap.fov;
+      applyCameraViewOffset(targetOffset);
+      camera.updateProjectionMatrix();
+      camera.lookAt(look);
+      camState = snap.camState || (snap.mode === 'explore' ? 'ExploreRoom' : snap.mode === 'room' ? 'GuidedRoom' : snap.mode === 'overview' ? 'Overview' : 'GuidedCorridor');
+    } else {
+      startTransition({
+        duration: 0.42,
+        stateDuring: 'ObjectFocus',
+        fromPos: pos,
+        midPos: pos.clone().lerp(snap.pos, 0.5),
+        toPos: snap.pos,
+        fromLook: look,
+        toLook: snap.look,
+        fromFov: camera.fov,
+        toFov: snap.fov,
+        fromOffset: viewOffsetWeight,
+        toOffset: targetOffset,
+        onDone: () => {
+          camState = snap.camState || (snap.mode === 'explore' ? 'ExploreRoom' : snap.mode === 'room' ? 'GuidedRoom' : snap.mode === 'overview' ? 'Overview' : 'GuidedCorridor');
+        },
+      });
+    }
+  }
+
+  function renderObjectTagNow(exhibitId, exhibitObj, clientX, clientY) {
+    const info = exhibitMeta[exhibitId];
+    if (!info || isOverlayBlocking3D()) return hideObjectTag(true);
+    hoveredExhibit = exhibitId;
+    hoveredExhibitObj = exhibitObj || hoveredExhibitObj;
+    $('#objectTagCategory').textContent = info.category;
+    const statusEl = $('#objectTagStatus');
+    if (statusEl) statusEl.textContent = info.status || '';
+    $('#objectTagTitle').textContent = info.title;
+    $('#objectTagDesc').textContent = info.desc;
+    $('#objectTagBtn').textContent = info.action;
+    objectTagEl.hidden = false;
+
+    const cardW = 286;
+    const cardH = 148;
+    const px = clientX + 18 + cardW > innerWidth - 16
+      ? Math.max(16, clientX - cardW - 18)
+      : Math.max(16, clientX + 18);
+    const py = clamp(clientY - 24, 72, Math.max(72, innerHeight - cardH - 86));
+    objectTagEl.style.left = `${px.toFixed(0)}px`;
+    objectTagEl.style.top = `${py.toFixed(0)}px`;
+  }
+
+  function scheduleObjectTag(exhibitId, exhibitObj, clientX, clientY) {
+    clearTimeout(hoverHideTimer);
+    if (!exhibitMeta[exhibitId] || isOverlayBlocking3D()) {
+      hideObjectTag(true);
+      return;
+    }
+    pendingHoverPos = { x: clientX, y: clientY };
+    pendingHoverObj = exhibitObj;
+    if (hoveredExhibit === exhibitId && !objectTagEl.hidden) {
+      hoveredExhibitObj = exhibitObj;
+      return;
+    }
+    if (pendingHoverId === exhibitId) return;
+    clearTimeout(hoverShowTimer);
+    pendingHoverId = exhibitId;
+    hoverShowTimer = setTimeout(() => {
+      if (pendingHoverId === exhibitId && !isOverlayBlocking3D() && (mode === 'room' || mode === 'explore') && !transition) {
+        renderObjectTagNow(exhibitId, pendingHoverObj, pendingHoverPos.x, pendingHoverPos.y);
+      }
+    }, 200);
+  }
+
+  function hideObjectTag(immediate = false) {
+    clearTimeout(hoverShowTimer);
+    pendingHoverId = null;
+    if (immediate) {
+      clearTimeout(hoverHideTimer);
+      hoveredExhibit = null;
+      hoveredExhibitObj = null;
+      pointerOnPreview = false;
+      objectTagEl.hidden = true;
+      return;
+    }
+    if (pointerOnPreview || objectTagEl.hidden) return;
+    clearTimeout(hoverHideTimer);
+    hoverHideTimer = setTimeout(() => {
+      if (!pointerOnPreview) {
+        hoveredExhibit = null;
+        hoveredExhibitObj = null;
+        objectTagEl.hidden = true;
+      }
+    }, 150);
+  }
+
+  objectTagEl.addEventListener('pointerenter', () => {
+    pointerOnPreview = true;
+    clearTimeout(hoverHideTimer);
+  });
+  objectTagEl.addEventListener('pointerleave', () => {
+    pointerOnPreview = false;
+    hideObjectTag(false);
+  });
+  $('#objectTagBtn').addEventListener('click', e => {
+    e.stopPropagation();
+    const id = hoveredExhibit;
+    const obj = hoveredExhibitObj;
+    hideObjectTag(true);
+    if (id) openObjectDetail(obj || id);
+  });
+
+  function makeDetailBtn(label, cls, onClick) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = cls;
+    b.textContent = label;
+    b.onclick = onClick;
+    return b;
+  }
+
+  function makeDetailLink(label, href, cls) {
+    const a = document.createElement('a');
+    a.className = cls;
+    a.href = href;
+    a.target = href.startsWith('http') ? '_blank' : '_self';
+    a.rel = 'noopener';
+    a.textContent = label;
+    return a;
+  }
+
+  function renderObjectDetailContent(exhibitId) {
+    const info = exhibitMeta[exhibitId];
+    if (!info) return;
+    objectDetailEl.className = `object-detail kind-${info.kind}`;
+    objectDetailKind.textContent = info.category;
+    objectDetailBody.replaceChildren();
+
+    const kind = info.kind;
+    if (kind === 'project') {
+      const proj = DATA.projects.find(p => p.id === info.itemId);
+      if (!proj) return;
+      const isEnTitle = /^[A-Za-z0-9\s.-]+$/.test(proj.title);
+      objectDetailBody.innerHTML = `
+        <div class="article-meta-row">
+          <span class="article-pill is-warm">${proj.status}</span>
+          <span>${proj.platform}</span>
+          <span>·</span>
+          <span>${proj.date}</span>
+        </div>
+        <h3 class="od-title${isEnTitle ? ' is-serif' : ''}">${proj.title}</h3>
+        <p class="od-sub">${proj.subtitle}</p>
+        ${proj.cover ? `<img class="od-cover" src="${proj.cover}" alt="${proj.title}">` : ''}
+        <div class="od-callout"><strong>核心产品判断：</strong>${proj.keyJudgment}</div>
+        <div class="od-mini-grid">
+          <div class="od-mini-item"><h5>${proj.sections[0].heading}</h5><p>${proj.sections[0].body}</p></div>
+          <div class="od-mini-item"><h5>${proj.sections[3].heading}</h5><p>${proj.sections[3].body}</p></div>
+          <div class="od-mini-item"><h5>${proj.sections[9].heading}</h5><p>${proj.sections[9].body}</p></div>
+        </div>
+      `;
+      const actions = document.createElement('div');
+      actions.className = 'od-actions';
+      actions.append(makeDetailBtn('阅读完整 11 维案例', 'article-link-btn', () => {
+        openReader({ scope: 'work', itemId: proj.id, fromDetail: true });
+      }));
+      for (const lk of proj.links || []) {
+        if (lk.external && lk.url) {
+          actions.append(makeDetailLink(lk.label, lk.url, 'article-link-btn is-secondary'));
+        } else if (lk.action === 'openDemo' && lk.demoId) {
+          actions.append(makeDetailBtn(lk.label, 'article-link-btn is-secondary', () => {
+            openDemoExperience(lk.demoId, 'detail');
+          }));
+        }
+      }
+      objectDetailBody.append(actions);
+    } else if (kind === 'experiment') {
+      const exp = DATA.experiments.find(e => e.id === info.itemId);
+      if (!exp) return;
+      objectDetailBody.innerHTML = `
+        <div class="article-meta-row">
+          <span class="article-pill ${exp.status === '进行中' ? 'is-warm' : ''}">${exp.status}</span>
+          <span>Lab 实验原型</span>
+          <span>·</span>
+          <span>${exp.date}</span>
+        </div>
+        <h3 class="od-title">${exp.title}</h3>
+        <p class="od-sub">${exp.subtitle}</p>
+        <div class="od-callout"><strong>核心验证假设：</strong>${exp.flow.hypothesis}</div>
+        <div class="od-mini-grid">
+          <div class="od-mini-item"><h5>想解决的问题</h5><p>${exp.flow.problem}</p></div>
+          <div class="od-mini-item"><h5>AI 角色定位</h5><p>${exp.flow.aiRole}</p></div>
+          <div class="od-mini-item"><h5>阶段复盘与发现</h5><p>${exp.flow.learning}</p></div>
+        </div>
+      `;
+      const actions = document.createElement('div');
+      actions.className = 'od-actions';
+      if (exp.demoId) {
+        actions.append(makeDetailBtn('体验在线交互 Demo', 'article-link-btn', () => {
+          openDemoExperience(exp.demoId, 'detail');
+        }));
+      }
+      actions.append(makeDetailBtn('阅读完整实验记录', 'article-link-btn is-secondary', () => {
+        openReader({ scope: 'lab', itemId: exp.id, fromDetail: true });
+      }));
+      objectDetailBody.append(actions);
+    } else if (kind === 'thought') {
+      const list = DATA.thoughts.filter(t => !info.thoughtCategory || t.category === info.thoughtCategory);
+      objectDetailBody.innerHTML = `
+        <h3 class="od-title">${info.title}</h3>
+        <p class="od-sub">${info.desc}</p>
+      `;
+      const grid = document.createElement('div');
+      grid.className = 'od-mini-grid';
+      for (const th of list) {
+        const card = document.createElement('div');
+        card.className = 'od-mini-item';
+        card.innerHTML = `
+          <h5>${th.tag} · ${th.date}</h5>
+          <p style="font-weight:600;color:var(--ink);margin-bottom:6px;">${th.question}</p>
+          <p>${th.view}</p>
+        `;
+        grid.append(card);
+      }
+      objectDetailBody.append(grid);
+      const actions = document.createElement('div');
+      actions.className = 'od-actions';
+      actions.append(makeDetailBtn('阅读全部思考庭院笔记', 'article-link-btn', () => {
+        openReader({ scope: 'courtyard', itemId: info.itemId, fromDetail: true });
+      }));
+      objectDetailBody.append(actions);
+    } else if (kind === 'notes') {
+      const list = DATA.notes.filter(n => !info.noteGroup || n.group === info.noteGroup);
+      objectDetailBody.innerHTML = `
+        <h3 class="od-title">${info.title}</h3>
+        <p class="od-sub">${info.desc}</p>
+      `;
+      for (const nt of list) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'od-list-btn';
+        btn.innerHTML = `<strong>${nt.title}</strong><span>${nt.readTime} · ${nt.date} — ${nt.summary.slice(0, 44)}…</span>`;
+        btn.onclick = () => openReader({ scope: 'notes', itemId: nt.id, fromDetail: true });
+        objectDetailBody.append(btn);
+      }
+      const actions = document.createElement('div');
+      actions.className = 'od-actions';
+      actions.append(makeDetailBtn('打开全部 AI 与产品笔记', 'article-link-btn', () => {
+        openReader({ scope: 'notes', itemId: info.itemId, fromDetail: true });
+      }));
+      objectDetailBody.append(actions);
+    } else if (kind === 'about') {
+      const ab = DATA.about;
+      const startIdx = clamp(info.focusDim ?? 0, 0, Math.max(0, ab.dimensions.length - 2));
+      const picked = ab.dimensions.slice(startIdx, startIdx + 2);
+      objectDetailBody.innerHTML = `
+        <div class="article-meta-row">
+          <span class="article-pill">${ab.role}</span>
+        </div>
+        <h3 class="od-title is-serif">${ab.title}</h3>
+        <p class="od-sub">${ab.summary}</p>
+      `;
+      const grid = document.createElement('div');
+      grid.className = 'od-mini-grid';
+      for (const dim of picked) {
+        const item = document.createElement('div');
+        item.className = 'od-mini-item';
+        item.innerHTML = `<h5>${dim.heading}</h5><p>${dim.body}</p>`;
+        grid.append(item);
+      }
+      objectDetailBody.append(grid);
+      const actions = document.createElement('div');
+      actions.className = 'od-actions';
+      actions.append(makeDetailBtn('阅读完整关于我', 'article-link-btn', () => {
+        openReader({ scope: 'about', itemId: ab.id, fromDetail: true });
+      }));
+      for (const ct of ab.contact.slice(0, 2)) {
+        actions.append(makeDetailLink(ct.label, ct.href, 'article-link-btn is-secondary'));
+      }
+      objectDetailBody.append(actions);
+    }
+  }
+
+  function openObjectDetail(exhibitObjOrId) {
+    const isId = typeof exhibitObjOrId === 'string';
+    const id = isId ? exhibitObjOrId : exhibitObjOrId?.userData?.exhibitId;
+    const info = exhibitMeta[id];
+    if (!info) return;
+
+    const exhibitObj = isId
+      ? activeExhibitPicks.find(o => o.userData.exhibitId === id) || null
+      : exhibitObjOrId;
+
+    hideObjectTag(true);
+    collapseIsland(true);
+    keys.clear();
+    exploreCtrl.clearInput();
+
+    if (!preFocusSnapshot) {
+      preFocusSnapshot = captureSpaceSnapshot();
+    }
+    activeObjectDetailId = id;
+    objectDetailSuspended = false;
+    renderObjectDetailContent(id);
+    objectDetailEl.hidden = false;
+    document.body.classList.add('detail-open');
+    objectDetailBody.scrollTop = 0;
+
+    if (exhibitObj && (mode === 'room' || mode === 'explore')) {
+      const targetCenter = exhibitObj.getWorldPosition(V(0, 0, 0));
+      const basePos = preFocusSnapshot.pos;
+      const focusPos = basePos.clone().lerp(targetCenter, 0.30);
+      focusPos.y = lerp(basePos.y, targetCenter.y, 0.24);
+      startTransition({
+        duration: 0.42,
+        stateDuring: 'ObjectFocus',
+        fromPos: pos,
+        midPos: pos.clone().lerp(focusPos, 0.55),
+        toPos: focusPos,
+        fromLook: look,
+        toLook: targetCenter,
+        fromFov: camera.fov,
+        toFov: Math.max(42, preFocusSnapshot.fov - 6),
+        onDone: () => {
+          camState = 'ObjectFocus';
+        },
+      });
+    } else {
+      camState = 'ObjectFocus';
+    }
+  }
+
+  function closeObjectDetail(instant = false) {
+    if (objectDetailEl.hidden && !objectDetailSuspended) return;
+    objectDetailEl.hidden = true;
+    objectDetailSuspended = false;
+    activeObjectDetailId = null;
+    document.body.classList.remove('detail-open');
+    if (readerOverlay.hidden && demoOverlay.hidden) {
+      const snap = preFocusSnapshot;
+      preFocusSnapshot = null;
+      if (snap) restoreSpaceSnapshot(snap, instant);
+      clearUrlHashIfManaged();
+      canvas.focus({ preventScroll: true });
+    }
+  }
+
+  $('#objectDetailClose').onclick = () => closeObjectDetail(false);
+
+  // 页内大尺寸独立 iframe Demo 体验层（不刷新主站、隔离底层 3D 滚动/按键、支持 Esc 退回原位）
+  function openDemoExperience(demoId, returnTo = null) {
+    const exp = DATA.experiments.find(e => e.demoId === demoId || e.id === demoId);
+    if (!exp || !exp.demoUrl) return;
+    hideObjectTag(true);
+    hideDoorAction();
+    collapseIsland(true);
+    keys.clear();
+    exploreCtrl.clearInput();
+
+    if (!preFocusSnapshot && !preReadSnapshot && mode !== 'reading') {
+      preFocusSnapshot = captureSpaceSnapshot();
+    }
+
+    if (returnTo) {
+      demoReturnTo = returnTo;
+    } else if (!readerOverlay.hidden) {
+      demoReturnTo = 'reader';
+    } else if (!objectDetailEl.hidden) {
+      demoReturnTo = 'detail';
+    } else {
+      demoReturnTo = 'space';
+    }
+
+    if (demoReturnTo === 'detail' && !objectDetailEl.hidden) {
+      objectDetailEl.hidden = true;
+      objectDetailSuspended = true;
+    }
+
+    activeDemoId = exp.demoId || exp.id;
+    $('#demoOverlayTitle').textContent = `${exp.title} — ${exp.subtitle}`;
+    $('#demoOpenNew').href = exp.demoUrl;
+    demoFrame.src = `${exp.demoUrl}?embed=1`;
+    demoOverlay.hidden = false;
+    document.body.classList.add('demo-open');
+    camState = 'DemoExperience';
+    syncUrlHash('demo', activeDemoId);
+  }
+
+  function closeDemoExperience(instant = false) {
+    if (demoOverlay.hidden) return;
+    demoOverlay.hidden = true;
+    demoFrame.src = 'about:blank';
+    activeDemoId = null;
+    document.body.classList.remove('demo-open');
+
+    if (demoReturnTo === 'reader' && !readerOverlay.hidden) {
+      camState = 'ContentReader';
+      readerArticle.focus({ preventScroll: true });
+      return;
+    }
+    if (demoReturnTo === 'detail' && objectDetailSuspended && activeObjectDetailId) {
+      objectDetailSuspended = false;
+      objectDetailEl.hidden = false;
+      camState = 'ObjectFocus';
+      return;
+    }
+    const snap = preFocusSnapshot;
+    preFocusSnapshot = null;
+    if (snap) restoreSpaceSnapshot(snap, instant);
+    clearUrlHashIfManaged();
+    canvas.focus({ preventScroll: true });
+  }
+
+  $('#demoClose').onclick = () => closeDemoExperience(false);
+  $('#demoBackdrop').onclick = () => closeDemoExperience(false);
+  window.addEventListener('message', e => {
+    if (e.data && e.data.type === 'rizet-demo-close') {
+      closeDemoExperience(false);
+    }
+  });
+
+  /* ==================== 11. 独立长文按需加载、宽适出版物阅读器与 URL Hash 路由 ==================== */
+  const articleLoadPromises = {};
+  function loadArticleBlocks(item) {
+    if (Array.isArray(item.blocks)) return Promise.resolve(item.blocks);
+    const cached = window.RIZET_ARTICLES?.[item.id];
+    if (Array.isArray(cached)) return Promise.resolve(cached);
+    if (!item.articleFile) return Promise.resolve([]);
+    if (!articleLoadPromises[item.id]) {
+      articleLoadPromises[item.id] = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = item.articleFile;
+        s.onload = () => resolve(window.RIZET_ARTICLES?.[item.id] || []);
+        s.onerror = () => reject(new Error(`加载文章文件失败: ${item.articleFile}`));
+        document.head.append(s);
+      });
+    }
+    return articleLoadPromises[item.id];
+  }
+
+  let managedHashActive = false;
+  function syncUrlHash(kind, id) {
+    const next = kind === 'about' ? '#about' : `#${kind}/${id}`;
+    if (location.hash !== next) {
+      try {
+        history.replaceState(null, '', next);
+        managedHashActive = true;
+      } catch {}
+    }
+  }
+  function clearUrlHashIfManaged() {
+    if (!managedHashActive && !location.hash) return;
+    if (location.hash) {
+      try {
+        history.replaceState(null, '', location.pathname + location.search);
+      } catch {}
+    }
+    managedHashActive = false;
+  }
 
   readerArticle.addEventListener('scroll', () => {
     const maxScroll = readerArticle.scrollHeight - readerArticle.clientHeight;
@@ -1719,24 +2270,22 @@
     return all.find(x => x.id === id) || null;
   }
 
-  function openReader({ scope = 'all', itemId = null }) {
+  function openReader({ scope = 'all', itemId = null, fromDetail = false } = {}) {
+    if (fromDetail && !objectDetailEl.hidden) {
+      objectDetailEl.hidden = true;
+      objectDetailSuspended = true;
+      readerReturnTo = 'detail';
+    } else if (!objectDetailSuspended) {
+      readerReturnTo = 'space';
+    }
+
     if (!preReadSnapshot) {
-      preReadSnapshot = {
-        mode,
-        camState,
-        pos: pos.clone(),
-        look: look.clone(),
-        fov: camera.fov,
-        offset: viewOffsetWeight,
-        room,
-        corridorLookYaw,
-        corridorLookPitch,
-      };
+      preReadSnapshot = preFocusSnapshot || captureSpaceSnapshot();
     }
     keys.clear();
     exploreCtrl.clearInput();
     vel.set(0, 0, 0);
-    hideObjectTag();
+    hideObjectTag(true);
     hideDoorAction();
     collapseIsland(true);
 
@@ -1770,18 +2319,18 @@
     const groups = [];
 
     if (scope === 'all' || scope === 'work') {
-      groups.push({ title: 'Work · 产品实践', items: DATA.projects.map(x => ({ id: x.id, title: x.title, meta: x.status })) });
+      groups.push({ title: 'Work · 产品实践', items: DATA.projects.map(x => ({ id: x.id, title: x.title, meta: `${x.status} · ${x.date}` })) });
     }
     if (scope === 'all' || scope === 'lab') {
-      groups.push({ title: 'Lab · 实验工坊', items: DATA.experiments.map(x => ({ id: x.id, title: x.title, meta: `${x.status} · 可体验` })) });
+      groups.push({ title: 'Lab · 实验工坊', items: DATA.experiments.map(x => ({ id: x.id, title: x.title, meta: `${x.status} · 在线 Demo` })) });
     }
     if (scope === 'all' || scope === 'notes') {
-      groups.push({ title: 'Essays · 观点文章', items: DATA.notes.filter(n => n.group === 'essays').map(x => ({ id: x.id, title: x.title, meta: x.date })) });
-      groups.push({ title: 'Product Notes · 拆解与测评', items: DATA.notes.filter(n => n.group === 'product-notes').map(x => ({ id: x.id, title: x.title, meta: x.readTime })) });
+      groups.push({ title: 'Essays · 深度文章', items: DATA.notes.filter(n => n.group === 'essays').map(x => ({ id: x.id, title: x.title, meta: `${x.date} · ${x.readTime}` })) });
+      groups.push({ title: 'Product Notes · 拆解与测评', items: DATA.notes.filter(n => n.group === 'product-notes').map(x => ({ id: x.id, title: x.title, meta: `${x.readTime} · ${x.date}` })) });
       groups.push({ title: 'Research · 研究记录', items: DATA.notes.filter(n => n.group === 'research').map(x => ({ id: x.id, title: x.title, meta: x.date })) });
     }
     if (scope === 'all' || scope === 'courtyard') {
-      groups.push({ title: 'Garden · 思考庭院', items: DATA.thoughts.map(x => ({ id: x.id, title: x.question.slice(0, 18) + '…', meta: `${x.tag} · ${x.date}` })) });
+      groups.push({ title: 'Garden · 思考庭院', items: DATA.thoughts.map(x => ({ id: x.id, title: x.question.slice(0, 18) + '…', meta: `${x.categoryLabel.split(' · ')[0]} · ${x.tag}` })) });
     }
     if (scope === 'all' || scope === 'about') {
       groups.push({ title: 'About · 关于我', items: [{ id: DATA.about.id, title: 'rizet ngan. 个人介绍', meta: 'AI 产品经理' }] });
@@ -1816,27 +2365,70 @@
     });
   }
 
+  function appendArticleBlocks(parent, blocks) {
+    for (const blk of blocks || []) {
+      if (blk.type === 'h3') {
+        const h3 = document.createElement('h3');
+        h3.className = 'article-h3';
+        h3.textContent = blk.text;
+        parent.append(h3);
+      } else if (blk.type === 'quote') {
+        const q = document.createElement('blockquote');
+        q.className = 'article-quote';
+        q.textContent = blk.text;
+        parent.append(q);
+      } else if (blk.type === 'list' && Array.isArray(blk.items)) {
+        const ul = document.createElement('ul');
+        ul.className = 'article-list';
+        for (const line of blk.items) {
+          const li = document.createElement('li');
+          li.textContent = line;
+          ul.append(li);
+        }
+        parent.append(ul);
+      } else {
+        const pEl = document.createElement('p');
+        pEl.className = 'article-p';
+        pEl.textContent = blk.text;
+        parent.append(pEl);
+      }
+    }
+  }
+
   function renderReaderItem(id, scope) {
     const item = findItemById(id);
     if (!item) return;
+    const token = ++readerRenderSeq;
     highlightSidebar(id);
     readerArticle.scrollTop = 0;
     readerProgress.style.width = '0%';
+
+    // 同步可分享的 URL Hash（支持直达阅读）
+    if (item.type === 'project') syncUrlHash('project', item.id);
+    else if (item.type === 'experiment') syncUrlHash('experiment', item.id);
+    else if (item.type === 'essay' || item.type === 'research') syncUrlHash('article', item.id);
+    else if (item.type === 'product-breakdown' || item.type === 'product-review') syncUrlHash('note', item.id);
+    else if (item.type === 'thought') syncUrlHash('thought', item.id);
+    else if (item.type === 'about') syncUrlHash('about', item.id);
 
     const inner = document.createElement('div');
     inner.className = 'article-inner';
 
     if (item.type === 'project') {
+      const isEnTitle = /^[A-Za-z0-9\s.-]+$/.test(item.title);
       inner.innerHTML = `
         <div class="article-meta-row">
           <span class="article-pill is-warm">${item.status}</span>
           <span>${item.platform}</span>
           <span>·</span>
           <span>${item.role}</span>
+          <span>·</span>
+          <span>${item.date}</span>
         </div>
-        <h2 id="readerTitle" class="article-title">${item.title}</h2>
+        <h2 id="readerTitle" class="article-title${isEnTitle ? '' : ' is-zh-heavy'}">${item.title}</h2>
         <p class="article-lead">${item.subtitle}</p>
         ${item.cover ? `<img class="article-cover" src="${item.cover}" alt="${item.title}">` : ''}
+        <blockquote class="article-quote"><strong>核心产品判断：</strong>${item.keyJudgment}</blockquote>
       `;
       const grid = document.createElement('div');
       grid.className = 'struct-grid';
@@ -1849,50 +2441,103 @@
       inner.append(grid);
       appendItemLinks(inner, item.links);
     } else if (item.type === 'experiment') {
+      const f = item.flow;
       inner.innerHTML = `
         <div class="article-meta-row">
           <span class="article-pill ${item.status === '进行中' ? 'is-warm' : ''}">${item.status}</span>
-          <span>Lab 实验原型</span>
+          <span>Lab 实验工坊</span>
           <span>·</span>
           <span>${item.date}</span>
         </div>
         <h2 id="readerTitle" class="article-title is-zh-heavy">${item.title}</h2>
         <p class="article-lead">${item.subtitle}</p>
-        <div class="struct-card"><h4>想验证的问题</h4><p>${item.question}</p></div>
       `;
+
+      // 独立大尺寸 Demo 启动条（支持页内 iframe 沉浸体验 + 新窗口独立访问）
+      const launchRow = document.createElement('div');
+      launchRow.className = 'article-actions';
+      launchRow.style.marginTop = '0';
+      launchRow.style.marginBottom = '22px';
+      if (item.demoId) {
+        const openBtn = document.createElement('button');
+        openBtn.type = 'button';
+        openBtn.className = 'article-link-btn';
+        openBtn.textContent = '打开大尺寸独立 Demo 体验';
+        openBtn.onclick = () => openDemoExperience(item.demoId, 'reader');
+        launchRow.append(openBtn);
+      }
+      if (item.demoUrl) {
+        const newTab = document.createElement('a');
+        newTab.className = 'article-link-btn is-secondary';
+        newTab.href = item.demoUrl;
+        newTab.target = '_blank';
+        newTab.rel = 'noopener';
+        newTab.textContent = '新窗口打开独立页 ↗';
+        launchRow.append(newTab);
+      }
+      inner.append(launchRow);
+
+      // 6 维标准实验结构（Problem / Hypothesis / AI Role / Prototype / Evaluation / Learning）
+      const grid = document.createElement('div');
+      grid.className = 'struct-grid';
+      for (const [k, v] of [
+        ['1 · 问题（Problem）', f.problem],
+        ['2 · 假设（Hypothesis）', f.hypothesis],
+        ['3 · AI 角色定位（AI Role）', f.aiRole],
+        ['4 · 原型与实现（Prototype）', f.prototype],
+        ['5 · 评估方式（Evaluation）', f.evaluation],
+        ['6 · 经验与改进（Learning）', f.learning],
+      ]) {
+        const c = document.createElement('section');
+        c.className = 'struct-card';
+        c.innerHTML = `<h4>${k}</h4><p>${v}</p>`;
+        grid.append(c);
+      }
+      inner.append(grid);
+
+      // 保留轻量原地快速试玩区（无缝兼容 2.1 内联体验）
       if (item.demoId && DEMOS) {
         const demoHost = document.createElement('div');
         inner.append(demoHost);
         DEMOS.mount(item.demoId, demoHost);
       }
-      const refCard = document.createElement('div');
-      refCard.className = 'struct-card';
-      refCard.innerHTML = `<h4>简短复盘</h4><p>${item.reflection}</p>`;
-      inner.append(refCard);
       appendItemLinks(inner, item.links);
     } else if (item.type === 'thought') {
       inner.innerHTML = `
         <div class="article-meta-row">
           <span class="article-pill">Garden · 思考庭院</span>
-          <span>精选短观点与开放问题</span>
+          <span>Observations · Questions · Perspectives</span>
         </div>
-        <h2 id="readerTitle" class="article-title is-zh-heavy">正在思考的问题</h2>
-        <p class="article-lead">这里不堆砌资讯流，只保留少数仍在持续推敲的产品判断与开放追问。</p>
+        <h2 id="readerTitle" class="article-title is-zh-heavy">思考庭院 · 观察、问题与判断</h2>
+        <p class="article-lead">这里不堆砌瞬时资讯流，按“观察 / 开放问题 / 产品判断”三类沉淀持续推敲的长期想法。</p>
       `;
-      const stack = document.createElement('div');
-      stack.className = 'thought-stack';
-      for (const th of DATA.thoughts) {
-        const card = document.createElement('div');
-        card.className = `thought-card${th.id === item.id ? ' is-highlighted' : ''}`;
-        card.innerHTML = `
-          <div class="article-meta-row"><span class="article-pill">${th.tag}</span><span>${th.date}</span></div>
-          <h3 class="thought-q">${th.question}</h3>
-          <p class="article-p">${th.view}</p>
-          <p class="thought-branch">${th.openBranch}</p>
-        `;
-        stack.append(card);
+      const catDefs = [
+        { key: 'observations', label: 'Observations · 行业观察' },
+        { key: 'questions', label: 'Questions · 开放问题' },
+        { key: 'perspectives', label: 'Perspectives · 产品判断' },
+      ];
+      for (const cat of catDefs) {
+        const list = DATA.thoughts.filter(t => t.category === cat.key);
+        if (!list.length) continue;
+        const h3 = document.createElement('h3');
+        h3.className = 'article-h3';
+        h3.textContent = cat.label;
+        inner.append(h3);
+        const stack = document.createElement('div');
+        stack.className = 'thought-stack';
+        for (const th of list) {
+          const card = document.createElement('div');
+          card.className = `thought-card${th.id === item.id ? ' is-highlighted' : ''}`;
+          card.innerHTML = `
+            <div class="article-meta-row"><span class="article-pill">${th.tag}</span><span>${th.date}</span></div>
+            <h3 class="thought-q">${th.question}</h3>
+            <p class="article-p">${th.view}</p>
+            <p class="thought-branch">${th.openBranch}</p>
+          `;
+          stack.append(card);
+        }
+        inner.append(stack);
       }
-      inner.append(stack);
     } else if (item.type === 'product-breakdown') {
       const b = item.breakdown;
       inner.innerHTML = `
@@ -1900,7 +2545,7 @@
           <span class="article-pill is-warm">${item.groupLabel}</span>
           <span>${item.date}</span>
           <span>·</span>
-          <span>对象：${item.targetProduct}</span>
+          <span>拆解对象：${item.targetProduct}</span>
         </div>
         <h2 id="readerTitle" class="article-title is-zh-heavy">${item.title}</h2>
         <p class="article-lead">${item.summary}</p>
@@ -1908,12 +2553,13 @@
       const grid = document.createElement('div');
       grid.className = 'struct-grid';
       for (const [k, v] of [
-        ['解决的问题', b.problem],
-        ['核心场景', b.scenario],
-        ['产品逻辑', b.logic],
-        ['体验亮点', b.highlights],
-        ['存在的问题', b.issues],
-        ['改进建议', b.suggestions],
+        ['1 · 解决的问题', b.problem],
+        ['2 · 目标用户', b.targetUsers],
+        ['3 · 核心场景', b.scenario],
+        ['4 · 产品逻辑', b.logic],
+        ['5 · 体验亮点', b.highlights],
+        ['6 · 存在的问题', b.issues],
+        ['7 · 改进建议', b.suggestions],
       ]) {
         const c = document.createElement('section');
         c.className = 'struct-card';
@@ -1936,12 +2582,12 @@
       const grid = document.createElement('div');
       grid.className = 'struct-grid';
       for (const [k, v] of [
-        ['真实体验', r.experience],
-        ['使用时间', r.duration],
-        ['适用人群', r.audience],
-        ['优点', r.pros],
-        ['不足与局限', r.cons],
-        ['个人结论', r.verdict],
+        ['1 · 真实使用时长', r.usageDuration],
+        ['2 · 使用场景', r.scenario],
+        ['3 · 适用人群', r.suitableFor],
+        ['4 · 优点', r.pros],
+        ['5 · 不足与局限', r.cons],
+        ['6 · 个人判断结论', r.verdict],
       ]) {
         const c = document.createElement('section');
         c.className = 'struct-card';
@@ -1960,89 +2606,50 @@
         <h2 id="readerTitle" class="article-title is-zh-heavy">${item.title}</h2>
         <p class="article-lead">${item.summary}</p>
       `;
-      for (const blk of item.blocks) {
-        if (blk.type === 'h3') {
-          const h3 = document.createElement('h3');
-          h3.className = 'article-h3';
-          h3.textContent = blk.text;
-          inner.append(h3);
-        } else if (blk.type === 'quote') {
-          const q = document.createElement('blockquote');
-          q.className = 'article-quote';
-          q.textContent = blk.text;
-          inner.append(q);
-        } else {
-          const pEl = document.createElement('p');
-          pEl.className = 'article-p';
-          pEl.textContent = blk.text;
-          inner.append(pEl);
-        }
-      }
+      const bodyHost = document.createElement('div');
+      bodyHost.className = 'article-body-host';
+      bodyHost.innerHTML = '<p class="article-p" style="color:var(--ink-muted);">正在加载独立文章正文…</p>';
+      inner.append(bodyHost);
+      loadArticleBlocks(item).then(blocks => {
+        if (token !== readerRenderSeq) return;
+        bodyHost.replaceChildren();
+        appendArticleBlocks(bodyHost, blocks);
+      }).catch(() => {
+        if (token !== readerRenderSeq) return;
+        bodyHost.innerHTML = '<p class="article-p">正文加载失败，请刷新页面重试。</p>';
+      });
     } else if (item.type === 'about') {
       inner.innerHTML = `
         <div class="article-meta-row">
           <span class="article-pill">${item.role}</span>
         </div>
         <h2 id="readerTitle" class="article-title">${item.title}</h2>
-        <p class="article-lead">${item.lead}</p>
-        <h3 class="article-h3">为什么专注 AI 产品</h3>
-        <p class="article-p">${item.whyAI}</p>
+        <p class="article-lead">${item.summary}</p>
       `;
-      const focusGrid = document.createElement('div');
-      focusGrid.className = 'struct-grid';
-      for (const f of item.focusAreas) {
-        const c = document.createElement('div');
+      const dimGrid = document.createElement('div');
+      dimGrid.className = 'struct-grid';
+      for (const d of item.dimensions) {
+        const c = document.createElement('section');
         c.className = 'struct-card';
-        c.innerHTML = `<h4>${f.title}</h4><p>${f.desc}</p>`;
-        focusGrid.append(c);
+        c.innerHTML = `<h4>${d.heading}</h4><p>${d.body}</p>`;
+        dimGrid.append(c);
       }
-      inner.append(focusGrid);
+      inner.append(dimGrid);
 
-      const jTitle = document.createElement('h3');
-      jTitle.className = 'article-h3';
-      jTitle.textContent = '从过往实践形成的产品判断';
-      inner.append(jTitle);
-      for (const j of item.judgments) {
-        const pEl = document.createElement('p');
-        pEl.className = 'article-p';
-        pEl.textContent = `· ${j}`;
-        inner.append(pEl);
-      }
-
-      const nTitle = document.createElement('h3');
-      nTitle.className = 'article-h3';
-      nTitle.textContent = '当前正在做的事';
-      inner.append(nTitle);
-      for (const n of item.nowDoing) {
-        const pEl = document.createElement('p');
-        pEl.className = 'article-p';
-        pEl.textContent = `· ${n}`;
-        inner.append(pEl);
-      }
-
-      const mTitle = document.createElement('h3');
-      mTitle.className = 'article-h3';
-      mTitle.textContent = '个人成长切片';
-      inner.append(mTitle);
-      const mGrid = document.createElement('div');
-      mGrid.className = 'struct-grid';
-      for (const m of item.milestones) {
-        const c = document.createElement('div');
-        c.className = 'struct-card';
-        c.innerHTML = `<h4>${m.period}</h4><p>${m.text}</p>`;
-        mGrid.append(c);
-      }
-      inner.append(mGrid);
+      const cTitle = document.createElement('h3');
+      cTitle.className = 'article-h3';
+      cTitle.textContent = '联系方式与真实项目仓库';
+      inner.append(cTitle);
 
       const actions = document.createElement('div');
       actions.className = 'article-actions';
-      for (const ct of item.contacts) {
+      for (const ct of item.contact) {
         const a = document.createElement('a');
         a.className = 'article-link-btn is-secondary';
         a.href = ct.href;
-        a.target = ct.href.startsWith('http') ? '_blank' : '_self';
+        a.target = ct.external ? '_blank' : '_self';
         a.rel = 'noopener';
-        a.textContent = `${ct.label} · ${ct.note}`;
+        a.textContent = ct.label;
         actions.append(a);
       }
       inner.append(actions);
@@ -2056,18 +2663,35 @@
     const row = document.createElement('div');
     row.className = 'article-actions';
     for (const lk of links) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'article-link-btn';
-      btn.textContent = lk.label;
-      btn.onclick = () => {
-        const target = findItemById(lk.targetId);
-        if (target) {
-          buildReaderSidebar(target.room || 'all', target.id);
-          renderReaderItem(target.id, target.room || 'all');
-        }
-      };
-      row.append(btn);
+      if (lk.external && lk.url) {
+        const a = document.createElement('a');
+        a.className = 'article-link-btn is-secondary';
+        a.href = lk.url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = lk.label;
+        row.append(a);
+      } else if (lk.action === 'openDemo' && lk.demoId) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'article-link-btn';
+        btn.textContent = lk.label;
+        btn.onclick = () => openDemoExperience(lk.demoId, 'reader');
+        row.append(btn);
+      } else if (lk.targetId) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'article-link-btn';
+        btn.textContent = lk.label;
+        btn.onclick = () => {
+          const target = findItemById(lk.targetId);
+          if (target) {
+            buildReaderSidebar(target.room || 'all', target.id);
+            renderReaderItem(target.id, target.room || 'all');
+          }
+        };
+        row.append(btn);
+      }
     }
     parent.append(row);
   }
@@ -2076,54 +2700,69 @@
     if (readerOverlay.hidden) return;
     readerOverlay.hidden = true;
     document.body.classList.remove('reader-open');
-    const snap = preReadSnapshot;
-    preReadSnapshot = null;
-    if (!snap) {
-      setModeUI('guided');
+
+    // 若是从 Object Detail 打开的阅读器，先退回 Object Detail（遵循 Esc 逐级退出栈！）
+    if (!instant && readerReturnTo === 'detail' && objectDetailSuspended && activeObjectDetailId) {
+      readerReturnTo = 'space';
+      const snap = preReadSnapshot;
+      preReadSnapshot = null;
+      if (snap) {
+        mode = snap.mode;
+        document.body.dataset.mode = snap.mode;
+        if (snap.room) document.body.dataset.room = snap.room.station.id;
+        const isl = $('#island');
+        if (isl) isl.hidden = snap.mode === 'overview';
+      }
+      objectDetailSuspended = false;
+      objectDetailEl.hidden = false;
+      camState = 'ObjectFocus';
+      clearUrlHashIfManaged();
       return;
     }
 
-    setModeUI(snap.mode, snap.room?.station || null);
-    room = snap.room;
-    corridorLookYaw = corridorTargetYaw = snap.corridorLookYaw;
-    corridorLookPitch = corridorTargetPitch = snap.corridorLookPitch;
-    exploreCtrl.clearInput();
-
-    if (instant || pos.distanceTo(snap.pos) < 0.04) {
-      pos.copy(snap.pos);
-      look.copy(snap.look);
-      camera.fov = snap.fov;
-      applyCameraViewOffset(snap.offset ?? (snap.mode === 'overview' && innerWidth >= 780 ? 1 : 0));
-      camera.updateProjectionMatrix();
-      camera.lookAt(look);
-      camState = snap.camState || camState;
-    } else {
-      // 平滑精准还原回点击展品之前的原位置与自由观察视角（不触发空间转场！）
-      startTransition({
-        duration: 0.44,
-        stateDuring: 'ObjectFocus',
-        fromPos: pos,
-        midPos: pos.clone().lerp(snap.pos, 0.5),
-        toPos: snap.pos,
-        fromLook: look,
-        toLook: snap.look,
-        fromFov: camera.fov,
-        toFov: snap.fov,
-        fromOffset: viewOffsetWeight,
-        toOffset: snap.offset ?? 0,
-        onDone: () => {
-          camState = snap.camState || (snap.mode === 'explore' ? 'ExploreRoom' : snap.mode === 'room' ? 'GuidedRoom' : 'GuidedCorridor');
-        },
-      });
+    readerReturnTo = 'space';
+    const snap = preReadSnapshot || preFocusSnapshot;
+    preReadSnapshot = null;
+    if (!objectDetailSuspended) preFocusSnapshot = null;
+    if (!snap) {
+      setModeUI('guided');
+      clearUrlHashIfManaged();
+      return;
     }
+    restoreSpaceSnapshot(snap, instant);
+    clearUrlHashIfManaged();
     canvas.focus({ preventScroll: true });
   }
+
+  // URL Hash 独立访问路由（#project/<id> | #experiment/<id> | #article/<id> | #note/<id> | #thought/<id> | #demo/<id> | #about）
+  function handleHashRoute() {
+    const raw = (location.hash || '').replace(/^#/, '').trim();
+    if (!raw) return;
+    if (raw === 'about') {
+      openReader({ scope: 'about', itemId: DATA.about.id });
+      return;
+    }
+    const [kind, id] = raw.split('/');
+    if (!id) return;
+    if (kind === 'demo') {
+      openDemoExperience(id, 'space');
+    } else if (kind === 'project') {
+      openReader({ scope: 'work', itemId: id });
+    } else if (kind === 'experiment') {
+      openReader({ scope: 'lab', itemId: id });
+    } else if (kind === 'article' || kind === 'note') {
+      openReader({ scope: 'notes', itemId: id });
+    } else if (kind === 'thought') {
+      openReader({ scope: 'courtyard', itemId: id });
+    }
+  }
+  window.addEventListener('hashchange', handleHashRoute);
 
   /* ==================== 12. 滚轮、鼠标、触摸与键盘事件（严格解耦与状态保护） ==================== */
   let overviewScrollAccum = 0;
 
   function handleWheelScroll(deltaY) {
-    if (mode === 'reading') return;
+    if (mode === 'reading' || isOverlayBlocking3D()) return;
 
     if (mode === 'overview') {
       dismissOverviewGuide();
@@ -2208,7 +2847,7 @@
   }
 
   canvas.addEventListener('pointerdown', e => {
-    if (mode === 'reading') return;
+    if (mode === 'reading' || isOverlayBlocking3D()) return;
     canvas.focus({ preventScroll: true });
     pointerState = {
       x: e.clientX,
@@ -2224,7 +2863,7 @@
   });
 
   canvas.addEventListener('pointermove', e => {
-    if (mode === 'reading') return;
+    if (mode === 'reading' || isOverlayBlocking3D()) return;
 
     if (pointerState) {
       const dx = e.clientX - pointerState.x;
@@ -2234,7 +2873,7 @@
 
       if (pointerState.dragged) {
         if (transition && mode === 'overview') cancelTransition();
-        hideObjectTag();
+        hideObjectTag(true);
 
         if (mode === 'overview') {
           dismissOverviewGuide();
@@ -2298,15 +2937,15 @@
       }
     }
 
-    // 悬停探测：精准反馈光标与物件微标签
+    // 悬停探测：200ms 延迟稳定微预览，不瞬闪、可移入点击
     if ((mode === 'room' || mode === 'explore') && !transition) {
       const hit = raycastAt(e.clientX, e.clientY, activeExhibitPicks);
-      if (hit && hit.distance < 10.5) {
+      if (hit && hit.distance < 11.5) {
         canvas.style.cursor = 'pointer';
-        showObjectTag(hit.object.userData.exhibitId, e.clientX, e.clientY);
+        scheduleObjectTag(hit.object.userData.exhibitId, hit.object, e.clientX, e.clientY);
       } else {
         canvas.style.cursor = 'grab';
-        hideObjectTag();
+        hideObjectTag(false);
       }
     } else if (mode === 'guided') {
       const hit = raycastAt(e.clientX, e.clientY, activeDoorPicks);
@@ -2316,12 +2955,12 @@
     }
   });
 
-  canvas.addEventListener('pointerleave', () => { lastMouseExplore = null; });
+  canvas.addEventListener('pointerleave', () => { lastMouseExplore = null; hideObjectTag(false); });
 
   canvas.addEventListener('pointerup', e => {
     const st = pointerState;
     pointerState = null;
-    if (!st || st.dragged || st.button !== 0 || mode === 'reading' || transition) return;
+    if (!st || st.dragged || st.button !== 0 || mode === 'reading' || isOverlayBlocking3D() || transition) return;
 
     if (mode === 'guided') {
       const doorHit = raycastAt(e.clientX, e.clientY, activeDoorPicks);
@@ -2330,8 +2969,8 @@
       }
     } else if (mode === 'room' || mode === 'explore') {
       const exHit = raycastAt(e.clientX, e.clientY, activeExhibitPicks);
-      if (exHit && exHit.distance < 12) {
-        focusExhibitAndRead(exHit.object);
+      if (exHit && exHit.distance < 12.5) {
+        openObjectDetail(exHit.object);
       }
     }
   });
@@ -2339,12 +2978,16 @@
   canvas.addEventListener('pointercancel', () => { pointerState = null; });
   canvas.addEventListener('contextmenu', e => e.preventDefault());
 
-  // 键盘事件：严格遵循 Esc 4 层退出优先级 + F 切换 Guided/Explore + WASD 仅驱动 Explore 房间内第三人称漫游
+  // 键盘事件：严格遵循 Esc 4 层退出优先级 + 输入隔离（浮层打开时屏蔽底层 3D 键盘）
   window.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-      // Esc 退出优先级：1. 完整阅读器 → 2. 物件信息/WallLift/灵动岛 → 3. Explore 回 Guided / 房间返回长廊
-      if (mode === 'reading') {
+      // Esc 4 层退出优先级：1. Demo 体验层 → 2. 完整阅读器 → 3. 物件展陈层 → 4. 临时状态 / 空间层级
+      if (!demoOverlay.hidden) {
+        closeDemoExperience(false);
+      } else if (!readerOverlay.hidden) {
         closeReader(false);
+      } else if (!objectDetailEl.hidden) {
+        closeObjectDetail(false);
       } else if (islandExpanded) {
         collapseIsland(true);
       } else if (mode === 'explore' && exploreCtrl.activeWallLift) {
@@ -2361,7 +3004,7 @@
       return;
     }
 
-    if (mode === 'reading' || e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('input,textarea')) return;
+    if (mode === 'reading' || isOverlayBlocking3D() || e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('input,textarea')) return;
     const k = e.key.toLowerCase();
     if (k === 'f') {
       e.preventDefault();
@@ -2545,14 +3188,18 @@
       camera.lookAt(look);
     } else if (mode === 'explore' && room) {
       syncSegments(room.z, false);
-      const stepInfo = exploreCtrl.update(dt);
-      if (stepInfo) {
-        pos.copy(stepInfo.camPos);
-        look.copy(stepInfo.camLook);
+      if (isOverlayBlocking3D()) {
         camera.lookAt(look);
-        if (frameTick % 6 === 0) updateExploreCueUI(stepInfo);
-        if (stepInfo.requestDoorExit) {
-          leaveRoom(0);
+      } else {
+        const stepInfo = exploreCtrl.update(dt);
+        if (stepInfo) {
+          pos.copy(stepInfo.camPos);
+          look.copy(stepInfo.camLook);
+          camera.lookAt(look);
+          if (frameTick % 6 === 0) updateExploreCueUI(stepInfo);
+          if (stepInfo.requestDoorExit) {
+            leaveRoom(0);
+          }
         }
       }
     }
@@ -2596,6 +3243,13 @@
       islandExpanded,
       islandHidden: islandEl.hidden,
       reading: !readerOverlay.hidden,
+      objectDetailOpen: !objectDetailEl.hidden,
+      objectDetailId: activeObjectDetailId,
+      demoOpen: !demoOverlay.hidden,
+      demoId: activeDemoId,
+      hoverPreviewOpen: !objectTagEl.hidden,
+      hoveredExhibit,
+      activeExhibits: [...new Set(activeExhibitPicks.map(o => o.userData.exhibitId))],
       poolSize: pool.length,
       recycles,
       doors: pool.flatMap(s => s.doors.map(d => ({
@@ -2619,6 +3273,10 @@
     cancelWallLift: () => exploreCtrl.cancelWallLift(),
     openReader,
     closeReader,
+    openObjectDetail,
+    closeObjectDetail,
+    openDemo: openDemoExperience,
+    closeDemo: closeDemoExperience,
     expandIsland,
     collapseIsland,
     setGuidedZ: z => {

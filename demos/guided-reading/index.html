@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>锚点式引导阅读原型 — rizet ngan. Lab</title>
+  <link rel="stylesheet" href="../_shared/demo-base.css">
+  <style>
+    .grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; }
+    .passage {
+      width: 100%; text-align: left; padding: 14px 16px; border-radius: 8px;
+      background: var(--card); border: 1px solid var(--border); margin-bottom: 10px;
+      line-height: 1.75; color: var(--ink-body); transition: border-color 0.2s, background 0.2s;
+    }
+    .passage.is-active { border-color: var(--terra); background: #fffdf8; color: var(--ink); }
+    .passage small { display: block; font-size: 11.5px; color: var(--ink-muted); margin-bottom: 4px; }
+    .scaffold-out {
+      min-height: 124px; padding: 16px; border-radius: 8px; background: var(--paper);
+      border: 1px solid var(--border); font-size: 14.5px; line-height: 1.78; color: var(--ink);
+    }
+    .quote-ref {
+      font-size: 12.5px; color: var(--ink-muted); padding-left: 10px;
+      border-left: 2px solid var(--stone); margin-bottom: 10px;
+    }
+    textarea {
+      width: 100%; margin-top: 12px; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: #fffdf8; font: inherit; resize: vertical;
+    }
+    .saved { font-size: 12px; color: var(--olive); margin-top: 6px; min-height: 20px; }
+    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="demo-standalone-header">
+    <a class="demo-brand" href="../../index.html">rizet ngan<span>.</span></a>
+    <a class="demo-back" href="../../index.html#experiment/guided-reading">返回实验工坊</a>
+  </header>
+  <main class="wrap">
+    <div class="head-row">
+      <span class="badge">Lab 在线交互原型 · 本地运行</span>
+      <span style="font-size:12.5px;color:var(--ink-muted)">选中原文段落 → 切换轻脚手架 → 写下你的批注</span>
+    </div>
+    <h1>锚点式引导阅读原型</h1>
+    <p class="lead">验证假设：当 AI 不再替读者生成“三行摘要”，而是先引用原文再提出一个恰到好处的追问时，深度阅读与独立判断会重新发生。</p>
+
+    <div class="grid">
+      <section id="passages" aria-label="原文段落"></section>
+      <section class="panel" aria-label="思考脚手架">
+        <div class="tab-row" id="tabs"></div>
+        <div class="quote-ref" id="quoteRef"></div>
+        <div class="scaffold-out" id="out"></div>
+        <textarea id="note" rows="3" placeholder="在这里写下一句你的反驳、案例或延伸判断（本地即时保留）…"></textarea>
+        <div class="saved" id="saved"></div>
+      </section>
+    </div>
+
+    <div class="note-box">
+      <strong>实验复盘要点：</strong>原型验证表明，把 AI 输出克制在 2–3 句启发式追问（并强制先引用原文锚点），读者继续精读下一段的意愿显著高于传统全文总结。
+    </div>
+  </main>
+  <script>
+    if (new URLSearchParams(location.search).get('embed') === '1') document.body.classList.add('is-embedded');
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && window.parent !== window) window.parent.postMessage({ type: 'rizet-demo-close' }, '*');
+    });
+
+    const PASSAGES = [
+      {
+        label: '锚点 01 · 摘要幻觉',
+        text: '当用户真正想读懂一篇复杂长文时，一键生成的三行摘要往往让人产生“我已经懂了”的错觉，却抹掉了作者最宝贵的推理过程与边界前提。',
+        scaffolds: {
+          premise: '这句话隐含了一个关键前提：摘要消解了必要的思考摩擦力。反过来追问——在哪些真实业务场景（如快速初筛 30 份竞品报告）里，摘要反而是高价值的前置滤网？',
+          counter: '反例参考：不少资深从业者先扫一遍摘要判断“值不值得读”，再决定是否精读原文。真正的交互问题或许不是“要不要摘要”，而是“读完摘要后有没有把人自然带回原文”。',
+          structure: '论证拆解：目标（真正读懂）→ 现状冲突（一键摘要制造懂了的错觉）→ 真正损失（丢掉作者的推理链与限定条件）。',
+        },
+      },
+      {
+        label: '锚点 02 · 双向对话',
+        text: '如果 AI 不急着替人给出标准答案，而是在你停顿或划线的那一句旁边抛出一个尖锐追问，阅读就会重新变成一场主动的双向对话。',
+        scaffolds: {
+          premise: '产品触发时机的关键：系统怎么判断此刻的“停顿”是需要追问，而不是在思考被打断？触发频率过高会让引导退化成噪音。',
+          counter: '边界提示：如果是带着明确查资料目的来找一个具体数字，追问反而显得啰嗦。因此必须把“探索精读”和“检索速查”区分成不同心智模式。',
+          structure: '交互机制：用户局部停顿/划线（显式意图）→ AI 退居提问者角色 → 激发读者主动回忆与反驳。',
+        },
+      },
+      {
+        label: '锚点 03 · 检验标准',
+        text: '判断一个 AI 阅读工具好不好用，最终不是看它能多快把一万字压缩成两百字，而是看读完一周后，你还能用自己的话复述出几个真正改变判断的观点。',
+        scaffolds: {
+          premise: '这套指标把产品北极星从“阅读速度/吞吐量”改写成“长期留存下来的判断力”——它会彻底改变你的留存设计、回顾节奏与商业化方式。',
+          counter: '商业现实追问：大多数用户愿意为“省时间”立刻付费，却很难为“一周后的认知提升”当场买单。产品如何平衡即时爽感与长期价值？',
+          structure: '价值重定义：否定旧指标（压缩速度）→ 建立新指标（一周后可迁移的自主复述与判断更新）。',
+        },
+      },
+    ];
+    const MODES = [
+      { id: 'premise', label: '追问前提' },
+      { id: 'counter', label: '联系反例' },
+      { id: 'structure', label: '拆解论证' },
+    ];
+
+    let curP = 0, curM = 'premise';
+    const notes = {};
+    const pHost = document.getElementById('passages');
+    const tHost = document.getElementById('tabs');
+    const qEl = document.getElementById('quoteRef');
+    const outEl = document.getElementById('out');
+    const noteEl = document.getElementById('note');
+    const savedEl = document.getElementById('saved');
+
+    function render() {
+      pHost.innerHTML = PASSAGES.map((p, i) =>
+        `<button type="button" class="passage ${i === curP ? 'is-active' : ''}" data-i="${i}"><small>${p.label}</small>${p.text}</button>`
+      ).join('');
+      tHost.innerHTML = MODES.map(m =>
+        `<button type="button" class="tab ${m.id === curM ? 'is-active' : ''}" data-m="${m.id}">${m.label}</button>`
+      ).join('');
+      const item = PASSAGES[curP];
+      qEl.textContent = `原文锚点：「${item.text.slice(0, 34)}…」`;
+      outEl.textContent = item.scaffolds[curM];
+      noteEl.value = notes[curP] || '';
+      savedEl.textContent = notes[curP] ? `已本地记录本段批注（${notes[curP].length} 字）` : '';
+    }
+
+    pHost.addEventListener('click', e => {
+      const b = e.target.closest('[data-i]');
+      if (!b) return;
+      curP = +b.dataset.i;
+      render();
+    });
+    tHost.addEventListener('click', e => {
+      const b = e.target.closest('[data-m]');
+      if (!b) return;
+      curM = b.dataset.m;
+      render();
+    });
+    noteEl.addEventListener('input', () => {
+      notes[curP] = noteEl.value.trim();
+      savedEl.textContent = notes[curP] ? `已本地记录本段批注（${notes[curP].length} 字）` : '';
+    });
+    render();
+  </script>
+</body>
+</html>
