@@ -85,8 +85,8 @@
     <span id="objectTagTitle" class="object-tag-title"></span>
   </div>
 
-  <!-- 底部唯一导航：暖润灵动岛（全景自动隐藏，长廊与房间常驻显示） -->
-  <nav id="island" class="island" aria-label="空间导览" hidden>
+  <!-- 底部唯一导航：六节点暖润灵动岛（静默态六点自带极简短标签，展开态同容器向两侧舒展；全景隐藏，廊室显示） -->
+  <nav id="island" class="island" aria-label="六节点空间导航" hidden>
     <div id="islandPreview" class="island-preview" aria-hidden="true">
       <img id="islandPreviewImg" class="island-preview-thumb" src="assets/doors/lab.jpg" alt="">
       <div class="island-preview-meta">
@@ -95,14 +95,26 @@
       </div>
     </div>
     <div class="island-core">
-      <button id="islandCompact" class="island-compact" type="button" aria-expanded="false" aria-controls="islandList">
-        <span class="island-dot" aria-hidden="true"></span>
-        <span id="islandCurrentEn" class="island-cur-en">Corridor</span>
-        <span id="islandCurrentZh" class="island-cur-zh">长廊</span>
-      </button>
+      <div id="islandCompact" class="island-compact" role="button" tabindex="0" aria-expanded="false" aria-controls="islandList" aria-label="展开六节点空间导航"></div>
       <div id="islandList" class="island-list" role="list"></div>
     </div>
   </nav>
+
+  <!-- Explore 室内轻量上下文提示（仅在 Explore 靠近桌面/展框/出口时轻柔浮现，不常驻） -->
+  <div id="exploreCue" class="explore-cue" aria-live="polite" hidden>
+    <span id="exploreCueText">WASD 移动 · 鼠标观察 · 滚轮调节距离</span>
+    <button id="exploreCueAction" class="explore-cue-btn" type="button" hidden>跃上桌面</button>
+  </div>
+
+  <!-- 移动端 Explore 轻量方向触控垫（仅移动屏且主动切换 Explore 时显现） -->
+  <div id="mobilePad" class="mobile-pad" aria-label="移动端自由移动控制" hidden>
+    <button class="pad-btn pad-up" type="button" data-dir="up" aria-label="向前">↑</button>
+    <div class="pad-mid">
+      <button class="pad-btn pad-left" type="button" data-dir="left" aria-label="向左">←</button>
+      <button class="pad-btn pad-down" type="button" data-dir="down" aria-label="向后">↓</button>
+      <button class="pad-btn pad-right" type="button" data-dir="right" aria-label="向右">→</button>
+    </div>
+  </div>
 
   <!-- 宽适编辑出版物级内容阅读层 -->
   <div id="readerOverlay" class="reader-overlay" role="dialog" aria-modal="true" aria-labelledby="readerTitle" hidden>
@@ -144,6 +156,7 @@
   <script src="vendor/GLTFLoader-r128.js"></script>
   <script src="content.js"></script>
   <script src="demos.js"></script>
+  <script src="explore.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

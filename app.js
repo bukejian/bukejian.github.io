@@ -605,12 +605,15 @@
     $('#loader').classList.add('done');
   }
 
-  /* ==================== 6. 状态机、全景轨道、平滑转场与视角控制 ==================== */
-  let mode = 'overview'; // overview | guided | room | free | reading
+  /* ==================== 6. 统一 8 态相机状态机、双模式控制与单一转场交权 ==================== */
+  // 严格枚举：Overview | GuidedCorridor | GuidedRoom | ExploreRoom | RoomTransition | ObjectFocus | ContentReader | DemoExperience
+  let camState = 'Overview';
+  let mode = 'overview'; // overview | guided | room | explore | reading（供 CSS data-mode 与兼容探针使用）
   let navMode = (() => {
     try { return localStorage.getItem('rizet_nav_mode') === 'explore' ? 'explore' : 'guided'; }
     catch { return 'guided'; }
   })();
+  const exploreCtrl = new window.RizetExplore.ExploreController(scene, reduced);
   let p = 0;
   let targetP = 0;
   let enteredDeepCorridor = false; // 记录是否已深入无限长廊（防止在无限长廊后退时误触退回全景）
@@ -645,15 +648,18 @@
     targetRadius: overviewDesktopRadius(),
   };
 
-  // 长廊左键原地观察偏角（松开保持，再次滚轮平滑回正）
+  // Guided 长廊自由观察（鼠标移动即可阻尼观察，滚轮平滑回正并缓存回正期间的滚轮输入）
   let corridorLookYaw = 0;
   let corridorLookPitch = 0;
+  let corridorTargetYaw = 0;
+  let corridorTargetPitch = 0;
+  let corridorManualHold = false; // 拖拽后保持观察角直至滚轮回正
   let recenteringLook = false;
+  let queuedCorridorWheel = 0;
+  let lastMouseExplore = null;
 
-  // 自由行走状态（与左键观察明确解耦，仅 WASD 触发）
+  // 兼容旧键盘状态集合（Explore 内部独立维护按键，统一在此清理）
   const pose = V(0, 0, ORIGIN);
-  let freeYaw = 0;
-  let freePitch = 0;
   const vel = V(0, 0, 0);
   const keys = new Set();
 
@@ -720,10 +726,12 @@
     );
   }
 
-  function startTransition({ duration, fromPos, midPos, toPos, fromLook, toLook, fromFov, toFov, fromOffset, toOffset, onProgress, onDone }) {
+  function startTransition({ duration, fromPos, midPos, toPos, fromLook, toLook, fromFov, toFov, fromOffset, toOffset, stateDuring = 'RoomTransition', onProgress, onDone }) {
     transitionSeq++;
     const id = transitionSeq;
     const dur = reduced ? 0.01 : duration;
+    camState = stateDuring;
+    exploreCtrl.clearInput();
     transition = {
       id,
       elapsed: 0,
@@ -747,7 +755,7 @@
     transition = null;
   }
 
-  function setNavModePreference(next) {
+  function setNavModePreference(next, applyNow = false) {
     navMode = next === 'explore' ? 'explore' : 'guided';
     try { localStorage.setItem('rizet_nav_mode', navMode); } catch {}
     document.body.dataset.navMode = navMode;
@@ -767,8 +775,130 @@
         ? '拖动环绕建筑 · 点击房间或「开始探索」进入室内'
         : '拖动环绕建筑 · 滚动进入长廊';
     }
+    if (!applyNow || mode === 'reading') return;
+    if (navMode === 'explore') {
+      if (mode === 'room' && room) {
+        activateExploreInCurrentRoom();
+      } else if (mode === 'guided') {
+        const nearest = nearestZone(curvePoint(p).z);
+        enterRoom(nearest.id, { enterExploreAfter: true });
+      }
+    } else {
+      if (mode === 'explore' && room) {
+        exitExploreToGuidedRoom();
+      }
+    }
   }
-  setNavModePreference(navMode);
+  setNavModePreference(navMode, false);
+
+  function activateExploreInCurrentRoom() {
+    if (!room || transition) return;
+    const st = room.station;
+    syncSegments(room.z, false);
+    exploreCtrl.enter(st.id, room.z, pos, look);
+    setModeUI('explore', st);
+    camera.fov = innerWidth < 780 ? 60 : 54;
+    camera.updateProjectionMatrix();
+    updateExploreCueUI();
+  }
+
+  function exitExploreToGuidedRoom() {
+    if (!room) return;
+    const st = room.station;
+    const dest = roomCameraPose(st, room.z);
+    room.position.copy(dest.position);
+    room.target.copy(dest.target);
+    room.fov = dest.fov;
+    exploreCtrl.leave();
+    updateExploreCueUI();
+    setModeUI('room', st);
+    startTransition({
+      duration: 0.62,
+      fromPos: pos,
+      midPos: pos.clone().lerp(dest.position, 0.5),
+      toPos: dest.position,
+      fromLook: look,
+      toLook: dest.target,
+      fromFov: camera.fov,
+      toFov: dest.fov,
+      onDone: () => {
+        camState = 'GuidedRoom';
+      },
+    });
+  }
+
+  function updateExploreCueUI(stepInfo = null) {
+    const cue = $('#exploreCue');
+    const txt = $('#exploreCueText');
+    const btn = $('#exploreCueAction');
+    const pad = $('#mobilePad');
+    if (!cue || !pad) return;
+
+    const isExplore = mode === 'explore' && !transition;
+    pad.hidden = !(isExplore && innerWidth < 780);
+    if (!isExplore) {
+      cue.hidden = true;
+      return;
+    }
+
+    const b = exploreCtrl.getBounds();
+    const curRoomId = exploreCtrl.roomId;
+    if (stepInfo?.wallLift) {
+      txt.textContent = `正在近赏 ${stepInfo.wallLift.title} · 按 Esc 或移动退出`;
+      btn.textContent = '查看完整案例';
+      btn.hidden = false;
+      btn.onclick = () => {
+        const id = stepInfo.wallLift.exhibitId;
+        openReader({ scope: 'work', itemId: id });
+      };
+      cue.hidden = false;
+    } else if (stepInfo?.surface === 'desk') {
+      txt.textContent = '已跃上工作台 · 走到桌缘或点击可落回地面';
+      btn.textContent = '落回地面';
+      btn.hidden = false;
+      btn.onclick = () => exploreCtrl.startAutoDismount(1, 0);
+      cue.hidden = false;
+    } else if (stepInfo?.nearExit) {
+      txt.textContent = '已靠近房间门洞 · 继续前行或点击返回长廊';
+      btn.textContent = '穿过门洞回长廊';
+      btn.hidden = false;
+      btn.onclick = () => leaveRoom(0);
+      cue.hidden = false;
+    } else if (curRoomId === 'lab' && b.autoMount) {
+      const am = b.autoMount;
+      const dz = exploreCtrl.charPos.z - exploreCtrl.roomZ;
+      const nearDesk = exploreCtrl.charPos.x >= am.triggerMinX - 0.35 && exploreCtrl.charPos.x <= am.triggerMaxX + 0.35
+        && dz >= am.triggerMinDz - 0.3 && dz <= am.triggerMaxDz + 0.3;
+      if (nearDesk) {
+        txt.textContent = '胡桃木工作台 · 持续朝桌面行走或点击跃上桌面';
+        btn.textContent = '跃上桌面';
+        btn.hidden = false;
+        btn.onclick = () => exploreCtrl.startAutoMount();
+        cue.hidden = false;
+      } else {
+        txt.textContent = 'WASD 移动 · 鼠标观察 · 滚轮调节距离 · F 切导览';
+        btn.hidden = true;
+        cue.hidden = false;
+      }
+    } else if (curRoomId === 'work' && b.wallLifts) {
+      const nearWl = b.wallLifts.find(wl => Math.hypot(exploreCtrl.charPos.x - wl.triggerX, (exploreCtrl.charPos.z - exploreCtrl.roomZ) - wl.triggerDz) < 1.35);
+      if (nearWl) {
+        txt.textContent = `${nearWl.title} 展框 · 靠近墙面即可悬升近赏`;
+        btn.textContent = '悬升近赏';
+        btn.hidden = false;
+        btn.onclick = () => exploreCtrl.startWallLift(nearWl);
+        cue.hidden = false;
+      } else {
+        txt.textContent = 'WASD 移动 · 鼠标观察 · 滚轮调节距离 · F 切导览';
+        btn.hidden = true;
+        cue.hidden = false;
+      }
+    } else {
+      txt.textContent = 'WASD 移动 · 鼠标观察 · 滚轮调节距离 · F 切导览';
+      btn.hidden = true;
+      cue.hidden = false;
+    }
+  }
 
   function dismissOverviewGuide() {
     if (overviewGuideDismissed) return;
@@ -797,34 +927,48 @@
 
   function setModeUI(newMode, activeRoom = null) {
     mode = newMode;
+    if (!transition) {
+      if (newMode === 'overview') camState = 'Overview';
+      else if (newMode === 'guided') camState = 'GuidedCorridor';
+      else if (newMode === 'room') camState = 'GuidedRoom';
+      else if (newMode === 'explore') camState = 'ExploreRoom';
+      else if (newMode === 'reading') camState = 'ContentReader';
+    }
     document.body.dataset.mode = newMode;
-    if (newMode === 'room' && activeRoom) document.body.dataset.room = activeRoom.id;
+    if ((newMode === 'room' || newMode === 'explore') && activeRoom) document.body.dataset.room = activeRoom.id;
     else delete document.body.dataset.room;
 
     const isOverview = newMode === 'overview';
+    const inRoom = newMode === 'room' || newMode === 'explore';
     $('#overviewHero').classList.toggle('is-hidden', !isOverview);
     $('#overviewCallouts').classList.toggle('is-hidden', !isOverview);
     $('#calloutSvg').classList.toggle('is-hidden', !isOverview);
-    $('#roomBar').hidden = newMode !== 'room';
+    $('#roomBar').hidden = !inRoom;
     // 任务书第六章：全景不显示灵动岛；长廊与房间显示；阅读器打开时隐藏
     const isl = $('#island');
     if (isl) isl.hidden = isOverview || newMode === 'reading';
 
     if (newMode !== 'guided') hideDoorAction();
-    if (newMode !== 'room' && newMode !== 'free') hideObjectTag();
+    if (!inRoom) hideObjectTag();
+    updateExploreCueUI();
     updateIslandState();
   }
 
   // 全景 → 长廊：连续平滑推拉降落穿入入口（零黑屏！）
   function enterCorridorFromOverview() {
-    if (mode !== 'overview' && !transition) return;
+    if (transition) return;
+    if (mode !== 'overview') return;
     dismissOverviewGuide();
     collapseIsland(true);
+    exploreCtrl.leave();
     p = targetP = 0;
     enteredDeepCorridor = false;
     overviewExitAccum = 0;
-    corridorLookYaw = 0;
-    corridorLookPitch = 0;
+    corridorLookYaw = corridorTargetYaw = 0;
+    corridorLookPitch = corridorTargetPitch = 0;
+    corridorManualHold = false;
+    recenteringLook = false;
+    queuedCorridorWheel = 0;
     const targetPos = curvePoint(0);
     const targetLook = targetPos.clone().add(V(0, 0, -14));
     const midPos = V(0.5, 4.2, 5.2);
@@ -833,7 +977,7 @@
     setModeUI('guided');
     let switchedToCorridor = false;
     startTransition({
-      duration: 1.15,
+      duration: 1.12,
       fromPos: pos,
       midPos,
       toPos: targetPos,
@@ -848,6 +992,7 @@
         }
       },
       onDone: () => {
+        camState = 'GuidedCorridor';
         syncSegments(ORIGIN, false);
         showCorridorGuideOnce();
       },
@@ -856,13 +1001,19 @@
 
   // 长廊/房间 → 全景总览：平滑升空回到建筑剖面总览
   function returnToOverview() {
+    if (mode === 'overview' && !transition) return;
     if (mode === 'reading') closeReader(true);
+    cancelTransition();
     collapseIsland(true);
+    exploreCtrl.leave();
     room = null;
     keys.clear();
     vel.set(0, 0, 0);
-    corridorLookYaw = 0;
-    corridorLookPitch = 0;
+    corridorLookYaw = corridorTargetYaw = 0;
+    corridorLookPitch = corridorTargetPitch = 0;
+    corridorManualHold = false;
+    recenteringLook = false;
+    queuedCorridorWheel = 0;
     const portrait = innerWidth < 780;
     orbit.targetRadius = portrait ? 52.0 : overviewDesktopRadius();
     orbit.targetEl = portrait ? 0.64 : 0.52;
@@ -889,6 +1040,7 @@
         }
       },
       onDone: () => {
+        camState = 'Overview';
         syncSegments(ORIGIN, true);
       },
     });
@@ -914,10 +1066,15 @@
     return { position: V(portrait ? -2.15 : -2.65, 1.54, worldZ + 0.15), target: V(-6.8, 1.48, worldZ), fov: portrait ? 66 : 56 };
   }
 
-  // 进入目标房间（自动区分“从全景直进”与“从长廊真实穿门进入”，全程无缝平滑无黑屏！）
-  function enterRoom(roomId) {
+  // 进入目标房间（统一防连点状态锁；自动区分全景直达与真实穿门进房，支持自动衔接 Explore 模式）
+  function enterRoom(roomId, { enterExploreAfter = null } = {}) {
+    if (transition) return; // 状态保护：同一时间仅允许一个转场，防连点叠动画！
     const station = zones.find(z => z.id === roomId);
     if (!station) return;
+    if (room && room.station.id === roomId && (mode === 'room' || mode === 'explore')) {
+      if (enterExploreAfter === true && mode === 'room') activateExploreInCurrentRoom();
+      return;
+    }
     if (mode === 'reading') closeReader(true);
     collapseIsland(true);
     dismissOverviewGuide();
@@ -926,30 +1083,36 @@
     vel.set(0, 0, 0);
 
     const wasOverview = mode === 'overview';
-    const refZ = wasOverview ? station.z : mode === 'free' ? pose.z : mode === 'room' && room ? room.z : curvePoint(p).z;
+    const wasExplore = mode === 'explore';
+    const shouldExplore = enterExploreAfter !== null ? enterExploreAfter : (navMode === 'explore' || wasExplore);
+    if (wasExplore) exploreCtrl.leave();
+
+    const refZ = wasOverview ? station.z : (room ? room.z : curvePoint(p).z);
     const worldZ = wasOverview ? station.z : nearestWorldZ(station.z, refZ);
 
     if (mode === 'guided') roomReturnP = p;
-    else if (mode === 'free') roomReturnP = progressFor(pose.z);
     else if (wasOverview) roomReturnP = progressFor(worldZ + 3.6);
 
     const dest = roomCameraPose(station, worldZ);
     room = { station, z: worldZ, ...dest };
     p = targetP = progressFor(worldZ + 3.6);
-    corridorLookYaw = 0;
-    corridorLookPitch = 0;
+    corridorLookYaw = corridorTargetYaw = 0;
+    corridorLookPitch = corridorTargetPitch = 0;
+    corridorManualHold = false;
+    recenteringLook = false;
+    queuedCorridorWheel = 0;
 
     // 真实拱门通道中点（从长廊穿过真实拱门进入室内；从全景沿更短流畅弧线降落）
     const doorwayMid = wasOverview
       ? V(station.side < 0 ? 1.8 : 4.2, 6.2, worldZ + 3.2)
-      : V(station.side * 1.1, 1.54, worldZ + 0.15);
+      : V(station.side * 1.05, 1.54, worldZ + 0.12);
 
     setModeUI('room', station);
     if (!wasOverview) syncSegments(worldZ, false);
 
     let revealedInterior = !wasOverview;
     startTransition({
-      duration: wasOverview ? 1.10 : 0.88,
+      duration: wasOverview ? 1.08 : 0.88,
       fromPos: pos,
       midPos: doorwayMid,
       toPos: dest.position,
@@ -965,30 +1128,41 @@
       },
       onDone: () => {
         syncSegments(worldZ, false);
+        if (shouldExplore) {
+          activateExploreInCurrentRoom();
+        } else {
+          camState = 'GuidedRoom';
+        }
       },
     });
   }
 
-  // 反向穿门优雅退回长廊，精确恢复进入前长廊位置与浏览进度
+  // 反向穿门优雅退回长廊，精确恢复进入前长廊位置与浏览进度，并按滚轮方向衔接六段式导览
   function leaveRoom(extraDelta = 0) {
-    if (!room && mode !== 'room') return;
+    if (transition) return;
+    if (!room && mode !== 'room' && mode !== 'explore') return;
     if (mode === 'reading') closeReader(true);
+    if (mode === 'explore') exploreCtrl.leave();
     const curRoom = room;
     const restoreP = roomReturnP ?? p;
     const restorePos = curvePoint(restoreP);
     const restoreLook = restorePos.clone().add(V(0, 0, -14));
+    // 沿真实拱门出口回廊：先转向门洞并穿过真实入口回到长廊轴线
     const doorwayMid = curRoom
-      ? V(curRoom.station.side * 0.9, 1.54, curRoom.z + 0.25)
+      ? V(curRoom.station.side * 0.95, 1.54, curRoom.z + 0.22)
       : pos.clone().lerp(restorePos, 0.5);
 
     room = null;
     p = targetP = restoreP;
-    corridorLookYaw = 0;
-    corridorLookPitch = 0;
+    corridorLookYaw = corridorTargetYaw = 0;
+    corridorLookPitch = corridorTargetPitch = 0;
+    corridorManualHold = false;
+    recenteringLook = false;
+    queuedCorridorWheel = 0;
     setModeUI('guided');
 
     startTransition({
-      duration: 0.78,
+      duration: 0.82,
       fromPos: pos,
       midPos: doorwayMid,
       toPos: restorePos,
@@ -997,48 +1171,14 @@
       fromFov: camera.fov,
       toFov: innerWidth < 780 ? 58 : 44,
       onDone: () => {
+        camState = 'GuidedCorridor';
         syncSegments(restorePos.z, false);
-        if (extraDelta) targetP += extraDelta;
+        if (extraDelta) {
+          targetP += extraDelta;
+          if (targetP > 0.22) enteredDeepCorridor = true;
+        }
       },
     });
-  }
-
-  function safeWalk(x, z) {
-    const q = localZ(z);
-    if (x < -6.85 || x > 11.0) return false;
-    return !solid.some(b =>
-      x > b.minX - PLAYER_RADIUS &&
-      x < b.maxX + PLAYER_RADIUS &&
-      [q, q - PERIOD, q + PERIOD].some(zz => zz > b.minZ - PLAYER_RADIUS && zz < b.maxZ + PLAYER_RADIUS)
-    );
-  }
-
-  function freeViewDir() {
-    return V(-Math.sin(freeYaw) * Math.cos(freePitch), Math.sin(freePitch), -Math.cos(freeYaw) * Math.cos(freePitch));
-  }
-
-  function enterFreeWalk() {
-    if (mode === 'reading') return;
-    if (mode === 'free') return;
-    cancelTransition();
-    dismissOverviewGuide();
-    dismissCorridorGuide();
-    if (mode === 'overview') {
-      syncSegments(ORIGIN, false);
-      pose.set(0, 0, ORIGIN);
-      freeYaw = 0;
-      freePitch = 0;
-    } else {
-      pose.set(pos.x, 0, pos.z);
-      if (!safeWalk(pose.x, pose.z)) pose.set(0, 0, curvePoint(p).z);
-      const dir = look.clone().sub(pos).normalize();
-      freeYaw = Math.atan2(-dir.x, -dir.z);
-      freePitch = Math.asin(clamp(dir.y, -1, 1));
-    }
-    room = null;
-    camera.fov = 48;
-    camera.updateProjectionMatrix();
-    setModeUI('free');
   }
 
   /* ==================== 7. 首页五个建筑式长引线标签（Architectural Callouts） ==================== */
@@ -1281,34 +1421,65 @@
     }
   }
 
-  /* ==================== 8. 底部唯一导航：暖润灵动岛单容器形变控制 ==================== */
+  /* ==================== 8. 底部唯一导航：六节点暖润灵动岛（单容器形变） ==================== */
+  const ISLAND_NODES = [
+    {
+      id: 'corridor',
+      label: 'Corridor',
+      shortLabel: '长廊',
+      zh: '长廊',
+      doorImg: 'assets/doors/lab.jpg',
+      shortPreview: '地中海暖白拱廊，连接五个主题空间',
+    },
+    ...zones.map(z => ({ ...z, shortLabel: z.label })),
+  ];
+
   const islandEl = $('#island');
   const islandCompact = $('#islandCompact');
   const islandList = $('#islandList');
   let islandExpanded = false;
   let islandCloseTimer = 0;
 
-  for (const z of zones) {
+  for (const node of ISLAND_NODES) {
+    // 静默态：六个小点 + 极简短文字标签
+    const pill = document.createElement('span');
+    pill.className = 'island-pill-node';
+    pill.dataset.node = node.id;
+    pill.innerHTML = `<i class="island-pill-dot" aria-hidden="true"></i><span class="island-pill-txt">${node.shortLabel}</span>`;
+    islandCompact.append(pill);
+
+    // 展开态：英文名 + 中文副名 + 悬停内联单条微预览
     const item = document.createElement('button');
     item.type = 'button';
     item.className = 'island-item';
-    item.dataset.room = z.id;
+    item.dataset.node = node.id;
+    item.dataset.room = node.id;
     item.setAttribute('role', 'listitem');
-    item.innerHTML = `<span class="island-item-en">${z.label}</span><span class="island-item-zh">${z.zh}</span>`;
-    item.addEventListener('pointerenter', () => showIslandPreview(z));
-    item.addEventListener('focus', () => { expandIsland(); showIslandPreview(z); });
+    item.innerHTML = `<span class="island-item-en">${node.label}</span><span class="island-item-zh">${node.zh}</span>`;
+    item.addEventListener('pointerenter', () => showIslandPreview(node));
+    item.addEventListener('focus', () => { expandIsland(); showIslandPreview(node); });
     item.addEventListener('click', () => {
-      enterRoom(z.id);
       collapseIsland(true);
+      if (node.id === 'corridor') {
+        if (mode === 'room' || mode === 'explore') leaveRoom(0);
+        else if (mode === 'overview') enterCorridorFromOverview();
+        else {
+          corridorManualHold = false;
+          corridorTargetYaw = corridorTargetPitch = 0;
+          recenteringLook = true;
+        }
+      } else {
+        enterRoom(node.id);
+      }
     });
     islandList.append(item);
   }
 
-  function showIslandPreview(z) {
+  function showIslandPreview(node) {
     if (!islandExpanded) return;
-    $('#islandPreviewImg').src = z.doorImg;
-    $('#islandPreviewTitle').textContent = `${z.label} · ${z.zh}`;
-    $('#islandPreviewDesc').textContent = z.shortPreview;
+    $('#islandPreviewImg').src = node.doorImg;
+    $('#islandPreviewTitle').textContent = `${node.label} · ${node.zh}`;
+    $('#islandPreviewDesc').textContent = node.shortPreview;
     islandEl.classList.add('has-preview');
   }
 
@@ -1318,7 +1489,7 @@
 
   function expandIsland() {
     clearTimeout(islandCloseTimer);
-    if (islandExpanded) return;
+    if (islandExpanded || islandEl.hidden) return;
     islandExpanded = true;
     islandEl.classList.add('is-expanded');
     islandCompact.setAttribute('aria-expanded', 'true');
@@ -1349,6 +1520,13 @@
     if (islandExpanded) collapseIsland(true);
     else expandIsland();
   });
+  islandCompact.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (islandExpanded) collapseIsland(true);
+      else expandIsland();
+    }
+  });
   islandEl.addEventListener('focusin', () => expandIsland());
   islandEl.addEventListener('focusout', () => {
     islandCloseTimer = setTimeout(() => {
@@ -1367,20 +1545,22 @@
   function currentZoneObj() {
     if (mode === 'overview') return null;
     if (room) return room.station;
-    return nearestZone(mode === 'free' ? pose.z : curvePoint(p).z);
+    return nearestZone(curvePoint(p).z);
+  }
+
+  function currentIslandNodeId() {
+    if (mode === 'overview') return null;
+    if ((mode === 'room' || mode === 'explore') && room) return room.station.id;
+    return 'corridor';
   }
 
   function updateIslandState() {
-    const cur = currentZoneObj();
-    if (!cur) {
-      $('#islandCurrentEn').textContent = 'The House';
-      $('#islandCurrentZh').textContent = '建筑全景';
-    } else {
-      $('#islandCurrentEn').textContent = cur.label;
-      $('#islandCurrentZh').textContent = cur.zh;
-    }
+    const activeId = currentIslandNodeId();
+    islandCompact.querySelectorAll('.island-pill-node').forEach(el => {
+      el.classList.toggle('is-active', el.dataset.node === activeId);
+    });
     islandList.querySelectorAll('.island-item').forEach(btn => {
-      const active = !!cur && btn.dataset.room === cur.id;
+      const active = btn.dataset.node === activeId;
       btn.classList.toggle('is-active', active);
       if (active) btn.setAttribute('aria-current', 'location');
       else btn.removeAttribute('aria-current');
@@ -1426,11 +1606,11 @@
               bestDoor = { door, worldZ, zone: zones.find(z => z.id === d.doorId) };
             }
           }
-        } else if (mode === 'room' || mode === 'free') {
+        } else if (mode === 'room' || mode === 'explore') {
           targetAngle = d.openSign * Math.PI * 0.94;
         }
 
-        door.visible = !(mode === 'room' && room && d.doorId === room.station.id && !transition);
+        door.visible = !((mode === 'room' || mode === 'explore') && room && d.doorId === room.station.id && !transition && !exploreCtrl.nearExit);
         d.angle = reduced ? targetAngle : lerp(d.angle, targetAngle, 1 - Math.exp(-dt * 6.8));
         door.rotation.y = d.baseYaw + d.angle;
         door.updateMatrixWorld(true);
@@ -1483,15 +1663,15 @@
     if (!info) return;
     hideObjectTag();
 
-    // 精准记录点击前的完整观察状态（包括用户自由转向后的朝向！）
+    // 精准记录点击前的完整观察状态（包括房间、模式与自由观察视角！）
     preReadSnapshot = {
       mode,
+      camState,
       pos: pos.clone(),
       look: look.clone(),
       fov: camera.fov,
+      offset: viewOffsetWeight,
       room,
-      freeYaw,
-      freePitch,
       corridorLookYaw,
       corridorLookPitch,
     };
@@ -1502,6 +1682,7 @@
 
     startTransition({
       duration: 0.42,
+      stateDuring: 'ObjectFocus',
       fromPos: pos,
       midPos: pos.clone().lerp(focusPos, 0.55),
       toPos: focusPos,
@@ -1542,17 +1723,18 @@
     if (!preReadSnapshot) {
       preReadSnapshot = {
         mode,
+        camState,
         pos: pos.clone(),
         look: look.clone(),
         fov: camera.fov,
+        offset: viewOffsetWeight,
         room,
-        freeYaw,
-        freePitch,
         corridorLookYaw,
         corridorLookPitch,
       };
     }
     keys.clear();
+    exploreCtrl.clearInput();
     vel.set(0, 0, 0);
     hideObjectTag();
     hideDoorAction();
@@ -1560,6 +1742,7 @@
 
     document.body.classList.add('reader-open');
     mode = 'reading';
+    camState = 'ContentReader';
     document.body.dataset.mode = 'reading';
     readerOverlay.hidden = false;
 
@@ -1902,21 +2085,23 @@
 
     setModeUI(snap.mode, snap.room?.station || null);
     room = snap.room;
-    freeYaw = snap.freeYaw;
-    freePitch = snap.freePitch;
-    corridorLookYaw = snap.corridorLookYaw;
-    corridorLookPitch = snap.corridorLookPitch;
+    corridorLookYaw = corridorTargetYaw = snap.corridorLookYaw;
+    corridorLookPitch = corridorTargetPitch = snap.corridorLookPitch;
+    exploreCtrl.clearInput();
 
     if (instant || pos.distanceTo(snap.pos) < 0.04) {
       pos.copy(snap.pos);
       look.copy(snap.look);
       camera.fov = snap.fov;
+      applyCameraViewOffset(snap.offset ?? (snap.mode === 'overview' && innerWidth >= 780 ? 1 : 0));
       camera.updateProjectionMatrix();
       camera.lookAt(look);
+      camState = snap.camState || camState;
     } else {
-      // 平滑精准还原回点击展品之前的原位置与自由观察视角
+      // 平滑精准还原回点击展品之前的原位置与自由观察视角（不触发空间转场！）
       startTransition({
-        duration: 0.45,
+        duration: 0.44,
+        stateDuring: 'ObjectFocus',
         fromPos: pos,
         midPos: pos.clone().lerp(snap.pos, 0.5),
         toPos: snap.pos,
@@ -1924,12 +2109,17 @@
         toLook: snap.look,
         fromFov: camera.fov,
         toFov: snap.fov,
+        fromOffset: viewOffsetWeight,
+        toOffset: snap.offset ?? 0,
+        onDone: () => {
+          camState = snap.camState || (snap.mode === 'explore' ? 'ExploreRoom' : snap.mode === 'room' ? 'GuidedRoom' : 'GuidedCorridor');
+        },
       });
     }
     canvas.focus({ preventScroll: true });
   }
 
-  /* ==================== 12. 滚轮、鼠标、触摸与键盘事件（严格解耦防冲突） ==================== */
+  /* ==================== 12. 滚轮、鼠标、触摸与键盘事件（严格解耦与状态保护） ==================== */
   let overviewScrollAccum = 0;
 
   function handleWheelScroll(deltaY) {
@@ -1947,28 +2137,26 @@
       return;
     }
 
-    if (transition) cancelTransition();
+    // Explore 第三人称房间内：滚轮真实调节相机三维拉近/拉远，绝不改 FOV、绝不触发退房！
+    if (mode === 'explore') {
+      if (transition) return;
+      exploreCtrl.onWheelZoom(deltaY);
+      return;
+    }
+
+    // 处于转场动画期间保护：不因快速滚轮失控或打断门洞穿越
+    if (transition) return;
 
     const step = clamp(deltaY, -1400, 1400) * 0.00024;
+
+    // Guided 房间内滚轮：平滑回正 → 转向真实出口 → 开门穿门回长廊 → 按滚轮方向继续六段式导览
     if (mode === 'room') {
       leaveRoom(step);
       return;
     }
 
-    if (mode === 'free') {
-      // 从自由漫游滚轮回到长廊轴线平稳前行
-      const t = progressFor(pose.z);
-      p = targetP = t;
-      corridorLookYaw = 0;
-      corridorLookPitch = 0;
-      setModeUI('guided');
-      targetP += step;
-      return;
-    }
-
-    // 长廊导览态：滚动即平滑回正自由观察角度，并平稳前进/后退
+    // Guided 长廊导览态：检测偏离角 → 平滑回正且缓存回正期间滚轮输入 → 回正后自然续行
     dismissCorridorGuide();
-    recenteringLook = true;
 
     // 仅在刚进入长廊的入口段（未深入长廊循环且处于入口边界 p <= 0.04）继续向上滚轮时平滑退回全景；深入长廊后退绝不误触！
     if (step < 0 && !enteredDeepCorridor && p <= 0.04) {
@@ -1981,8 +2169,26 @@
       targetP = Math.max(-0.015, targetP + step * 0.25);
       return;
     }
-
     overviewExitAccum = 0;
+
+    const deviation = Math.hypot(corridorLookYaw, corridorLookPitch);
+    if (deviation > 0.08 && !recenteringLook) {
+      recenteringLook = true;
+      corridorManualHold = false;
+      corridorTargetYaw = 0;
+      corridorTargetPitch = 0;
+      queuedCorridorWheel = clamp(queuedCorridorWheel + step, -0.45, 0.45);
+      return;
+    }
+    if (recenteringLook) {
+      // 连续滚轮不重复重置回正，持续缓存滚轮步进！
+      queuedCorridorWheel = clamp(queuedCorridorWheel + step, -0.45, 0.45);
+      return;
+    }
+
+    corridorManualHold = false;
+    corridorTargetYaw = 0;
+    corridorTargetPitch = 0;
     targetP += step;
     if (targetP > 0.22) enteredDeepCorridor = true;
   }
@@ -2012,7 +2218,7 @@
       button: e.button,
       type: e.pointerType,
       dragged: false,
-      touchAxis: null, // 移动端区分横向环视与纵向穿行
+      touchAxis: null,
     };
     canvas.setPointerCapture(e.pointerId);
   });
@@ -2027,14 +2233,14 @@
       if (dist > 6) pointerState.dragged = true;
 
       if (pointerState.dragged) {
-        if (transition) cancelTransition();
+        if (transition && mode === 'overview') cancelTransition();
         hideObjectTag();
 
         if (mode === 'overview') {
           dismissOverviewGuide();
           orbit.targetAz -= dx * 0.0062;
           orbit.targetEl = clamp(orbit.targetEl + dy * 0.0046, 0.24, 1.08);
-        } else if (mode === 'guided') {
+        } else if (mode === 'guided' && !transition) {
           dismissCorridorGuide();
           if (pointerState.type === 'touch') {
             if (!pointerState.touchAxis) {
@@ -2044,17 +2250,17 @@
               handleWheelScroll(-dy * 2.4);
             } else {
               recenteringLook = false;
-              corridorLookYaw = clamp(corridorLookYaw - dx * 0.0038, -1.35, 1.35);
-              corridorLookPitch = clamp(corridorLookPitch - dy * 0.0028, -0.52, 0.52);
+              corridorManualHold = true;
+              corridorTargetYaw = clamp(corridorTargetYaw - dx * 0.0038, -1.15, 1.15);
+              corridorTargetPitch = clamp(corridorTargetPitch - dy * 0.0028, -0.46, 0.46);
             }
           } else {
-            // 桌面端按住左键空白处拖动：原地自由观察，松开保持角度，绝不触发行走！
             recenteringLook = false;
-            corridorLookYaw = clamp(corridorLookYaw - dx * 0.0032, -1.35, 1.35);
-            corridorLookPitch = clamp(corridorLookPitch - dy * 0.0026, -0.52, 0.52);
+            corridorManualHold = true;
+            corridorTargetYaw = clamp(corridorTargetYaw - dx * 0.0032, -1.15, 1.15);
+            corridorTargetPitch = clamp(corridorTargetPitch - dy * 0.0026, -0.46, 0.46);
           }
-        } else if (mode === 'room') {
-          // 房间内也支持轻柔自由转动观察视角
+        } else if (mode === 'room' && !transition) {
           const dir = look.clone().sub(pos).normalize();
           const curYaw = Math.atan2(-dir.x, -dir.z) - dx * 0.0028;
           const curPitch = clamp(Math.asin(clamp(dir.y, -1, 1)) - dy * 0.0024, -0.78, 0.78);
@@ -2064,9 +2270,8 @@
             -Math.cos(curYaw) * Math.cos(curPitch) * 4
           ));
           if (room) room.target.copy(look);
-        } else if (mode === 'free') {
-          freeYaw -= dx * 0.0030;
-          freePitch = clamp(freePitch - dy * 0.0026, -1.15, 1.15);
+        } else if (mode === 'explore' && !transition) {
+          exploreCtrl.onMouseLook(dx, dy);
         }
       }
       pointerState.x = e.clientX;
@@ -2074,8 +2279,27 @@
       return;
     }
 
-    // 悬停探测（不拖拽时）：精准反馈光标与物件微标签
-    if (mode === 'room' || mode === 'free') {
+    // 非拖拽态：桌面鼠标移动即可平滑自由观察（Guided 长廊 & Explore 房间），且不干扰 UI 点击与物件 Hover！
+    if (e.pointerType === 'mouse' && !transition && !islandExpanded) {
+      if (mode === 'guided' && !recenteringLook && !corridorManualHold) {
+        const nx = (e.clientX / Math.max(1, innerWidth)) * 2 - 1;
+        const ny = (e.clientY / Math.max(1, innerHeight)) * 2 - 1;
+        corridorTargetYaw = clamp(-nx * 0.40, -0.44, 0.44);
+        corridorTargetPitch = clamp(-ny * 0.16, -0.18, 0.18);
+      } else if (mode === 'explore') {
+        if (lastMouseExplore) {
+          const mdx = clamp(e.clientX - lastMouseExplore.x, -40, 40);
+          const mdy = clamp(e.clientY - lastMouseExplore.y, -40, 40);
+          exploreCtrl.onMouseLook(mdx * 0.42, mdy * 0.35);
+        }
+        lastMouseExplore = { x: e.clientX, y: e.clientY };
+      } else {
+        lastMouseExplore = null;
+      }
+    }
+
+    // 悬停探测：精准反馈光标与物件微标签
+    if ((mode === 'room' || mode === 'explore') && !transition) {
       const hit = raycastAt(e.clientX, e.clientY, activeExhibitPicks);
       if (hit && hit.distance < 10.5) {
         canvas.style.cursor = 'pointer';
@@ -2092,17 +2316,19 @@
     }
   });
 
+  canvas.addEventListener('pointerleave', () => { lastMouseExplore = null; });
+
   canvas.addEventListener('pointerup', e => {
     const st = pointerState;
     pointerState = null;
-    if (!st || st.dragged || st.button !== 0 || mode === 'reading') return;
+    if (!st || st.dragged || st.button !== 0 || mode === 'reading' || transition) return;
 
     if (mode === 'guided') {
       const doorHit = raycastAt(e.clientX, e.clientY, activeDoorPicks);
       if (doorHit && doorHit.distance < 14 && doorHit.object.userData.doorId) {
         enterRoom(doorHit.object.userData.doorId);
       }
-    } else if (mode === 'room' || mode === 'free') {
+    } else if (mode === 'room' || mode === 'explore') {
       const exHit = raycastAt(e.clientX, e.clientY, activeExhibitPicks);
       if (exHit && exHit.distance < 12) {
         focusExhibitAndRead(exHit.object);
@@ -2113,32 +2339,87 @@
   canvas.addEventListener('pointercancel', () => { pointerState = null; });
   canvas.addEventListener('contextmenu', e => e.preventDefault());
 
+  // 键盘事件：严格遵循 Esc 4 层退出优先级 + F 切换 Guided/Explore + WASD 仅驱动 Explore 房间内第三人称漫游
   window.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-      if (mode === 'reading') closeReader(false);
-      else if (islandExpanded) collapseIsland(true);
-      else if (mode === 'room') leaveRoom(0);
-      else if (mode === 'free') {
-        p = targetP = progressFor(pose.z);
-        corridorLookYaw = 0;
-        corridorLookPitch = 0;
-        setModeUI('guided');
+      // Esc 退出优先级：1. 完整阅读器 → 2. 物件信息/WallLift/灵动岛 → 3. Explore 回 Guided / 房间返回长廊
+      if (mode === 'reading') {
+        closeReader(false);
+      } else if (islandExpanded) {
+        collapseIsland(true);
+      } else if (mode === 'explore' && exploreCtrl.activeWallLift) {
+        exploreCtrl.cancelWallLift();
+      } else if (mode === 'explore' && exploreCtrl.surface === 'desk') {
+        exploreCtrl.startAutoDismount(1, 0);
+      } else if (mode === 'guided' && Math.hypot(corridorLookYaw, corridorLookPitch) > 0.05) {
+        corridorManualHold = false;
+        corridorTargetYaw = corridorTargetPitch = 0;
+        recenteringLook = true;
+      } else if (mode === 'room' || mode === 'explore') {
+        leaveRoom(0);
       }
       return;
     }
+
     if (mode === 'reading' || e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('input,textarea')) return;
     const k = e.key.toLowerCase();
+    if (k === 'f') {
+      e.preventDefault();
+      setNavModePreference(navMode === 'explore' ? 'guided' : 'explore', true);
+      return;
+    }
     if (['w', 'a', 's', 'd'].includes(k)) {
       e.preventDefault();
-      enterFreeWalk();
-      keys.add(k);
+      if (mode === 'explore') {
+        exploreCtrl.keys.add(k);
+      } else if (mode === 'room' && room && !transition) {
+        // 房间内按 WASD 自动切入 Explore 自由探索并立即响应移动！
+        setNavModePreference('explore', false);
+        activateExploreInCurrentRoom();
+        exploreCtrl.keys.add(k);
+      } else if (mode === 'guided' && !transition) {
+        if (k === 'w') handleWheelScroll(180);
+        else if (k === 's') handleWheelScroll(-180);
+      }
     } else if (['arrowdown', 'arrowup', 'pageup', 'pagedown'].includes(k)) {
       e.preventDefault();
       handleWheelScroll(['arrowup', 'pageup'].includes(k) ? -260 : 260);
     }
   });
-  window.addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
-  window.addEventListener('blur', () => { keys.clear(); vel.set(0, 0, 0); });
+  window.addEventListener('keyup', e => {
+    const k = e.key.toLowerCase();
+    keys.delete(k);
+    exploreCtrl.keys.delete(k);
+  });
+  window.addEventListener('blur', () => {
+    keys.clear();
+    exploreCtrl.clearInput();
+    vel.set(0, 0, 0);
+  });
+
+  // 移动端 Explore 轻量方向触控垫绑定
+  const mobilePad = $('#mobilePad');
+  if (mobilePad) {
+    const padDirs = { up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0] };
+    mobilePad.querySelectorAll('.pad-btn').forEach(btn => {
+      const vec = padDirs[btn.dataset.dir];
+      const press = e => {
+        e.preventDefault();
+        btn.classList.add('is-pressed');
+        exploreCtrl.touchMove.x = vec[0];
+        exploreCtrl.touchMove.y = vec[1];
+      };
+      const release = () => {
+        btn.classList.remove('is-pressed');
+        exploreCtrl.touchMove.x = 0;
+        exploreCtrl.touchMove.y = 0;
+      };
+      btn.addEventListener('pointerdown', press);
+      btn.addEventListener('pointerup', release);
+      btn.addEventListener('pointercancel', release);
+      btn.addEventListener('pointerleave', release);
+    });
+  }
 
   /* ==================== 13. 按钮绑定与响应式 ==================== */
   $('#home').onclick = () => returnToOverview();
@@ -2148,12 +2429,12 @@
   $('#readerClose').onclick = () => closeReader(false);
   $('#readerBackdrop').onclick = () => closeReader(false);
 
-  $('#modeGuided').onclick = () => setNavModePreference('guided');
-  $('#modeExplore').onclick = () => setNavModePreference('explore');
+  $('#modeGuided').onclick = () => setNavModePreference('guided', true);
+  $('#modeExplore').onclick = () => setNavModePreference('explore', true);
 
   $('#heroPrimaryAction').onclick = () => {
     dismissOverviewGuide();
-    if (navMode === 'explore') enterRoom('lab');
+    if (navMode === 'explore') enterRoom('lab', { enterExploreAfter: true });
     else enterCorridorFromOverview();
   };
   $('#heroSecondaryAction').onclick = () => {
@@ -2174,6 +2455,10 @@
       applyCameraViewOffset(0);
       Object.assign(room, roomCameraPose(room.station, room.z));
       camera.fov = room.fov;
+    } else if (mode === 'explore') {
+      applyCameraViewOffset(0);
+      camera.fov = innerWidth < 780 ? 60 : 54;
+      updateExploreCueUI();
     } else if (mode === 'guided') {
       applyCameraViewOffset(0);
       camera.fov = innerWidth < 780 ? 58 : 44;
@@ -2183,7 +2468,7 @@
     camera.updateProjectionMatrix();
   });
 
-  /* ==================== 14. 主渲染循环 ==================== */
+  /* ==================== 14. 主渲染循环（单一主相机控制权） ==================== */
   let lastTime = performance.now();
   let frameTick = 0;
 
@@ -2217,7 +2502,6 @@
       look.copy(orbitTarget);
       camera.lookAt(look);
 
-      // 悬停房间高亮框柔和淡入淡出
       for (const h of Object.values(roomHighlights)) {
         h.mat.opacity = lerp(h.mat.opacity, h.target, 1 - Math.exp(-dt * 10));
       }
@@ -2228,14 +2512,24 @@
       syncSegments(railPos.z, false);
 
       if (recenteringLook) {
-        const rd = reduced ? 1 : 1 - Math.exp(-dt * 7.8);
+        const rd = reduced ? 1 : 1 - Math.exp(-dt * 9.5);
         corridorLookYaw = lerp(corridorLookYaw, 0, rd);
         corridorLookPitch = lerp(corridorLookPitch, 0, rd);
-        if (Math.abs(corridorLookYaw) < 0.001 && Math.abs(corridorLookPitch) < 0.001) {
+        if (Math.hypot(corridorLookYaw, corridorLookPitch) < 0.032) {
           corridorLookYaw = 0;
           corridorLookPitch = 0;
           recenteringLook = false;
+          // 回正完成后释放缓存的滚轮步进，丝滑沿目标方向继续推进！
+          if (Math.abs(queuedCorridorWheel) > 1e-4) {
+            targetP += queuedCorridorWheel;
+            if (targetP > 0.22) enteredDeepCorridor = true;
+            queuedCorridorWheel = 0;
+          }
         }
+      } else {
+        const ld = reduced ? 1 : 1 - Math.exp(-dt * 6.8);
+        corridorLookYaw = lerp(corridorLookYaw, corridorTargetYaw, ld);
+        corridorLookPitch = lerp(corridorLookPitch, corridorTargetPitch, ld);
       }
 
       pos.copy(railPos);
@@ -2249,22 +2543,18 @@
     } else if (mode === 'room' && room) {
       syncSegments(room.z, false);
       camera.lookAt(look);
-    } else if (mode === 'free') {
-      const move = V(0, 0, 0);
-      const fwd = (keys.has('w') ? 1 : 0) - (keys.has('s') ? 1 : 0);
-      const strafe = (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0);
-      if (fwd || strafe) {
-        move.set(-Math.sin(freeYaw) * fwd + Math.cos(freeYaw) * strafe, 0, -Math.cos(freeYaw) * fwd - Math.sin(freeYaw) * strafe).normalize();
+    } else if (mode === 'explore' && room) {
+      syncSegments(room.z, false);
+      const stepInfo = exploreCtrl.update(dt);
+      if (stepInfo) {
+        pos.copy(stepInfo.camPos);
+        look.copy(stepInfo.camLook);
+        camera.lookAt(look);
+        if (frameTick % 6 === 0) updateExploreCueUI(stepInfo);
+        if (stepInfo.requestDoorExit) {
+          leaveRoom(0);
+        }
       }
-      vel.lerp(move.multiplyScalar(2.65), 1 - Math.exp(-dt * (fwd || strafe ? 18 : 22)));
-      const nx = pose.x + vel.x * dt;
-      const nz = pose.z + vel.z * dt;
-      if (safeWalk(nx, pose.z)) pose.x = nx; else vel.x = 0;
-      if (safeWalk(pose.x, nz)) pose.z = nz; else vel.z = 0;
-      syncSegments(pose.z, false);
-      pos.copy(pose).add(V(0, EYE, 0));
-      look.copy(pos).add(freeViewDir());
-      camera.lookAt(look);
     }
 
     skyDome.position.set(pos.x, 0, pos.z);
@@ -2279,17 +2569,32 @@
   window.__rizetQA = {
     state: () => ({
       ready: assetsReady,
+      camState,
       mode,
+      navMode,
       p,
       targetP,
       transitioning: !!transition,
       zone: currentZoneObj()?.id || 'overview',
+      islandNode: currentIslandNodeId(),
       room: room?.station.id || null,
       camera: pos.toArray(),
+      fov: camera.fov,
       direction: camera.getWorldDirection(V(0, 0, 0)).toArray(),
       corridorLook: [corridorLookYaw, corridorLookPitch],
+      recenteringLook,
       orbit: { az: orbit.az, el: orbit.el, radius: orbit.radius },
+      explore: {
+        active: exploreCtrl.active,
+        roomId: exploreCtrl.roomId,
+        charPos: exploreCtrl.charPos.toArray(),
+        surface: exploreCtrl.surface,
+        orbitDist: exploreCtrl.orbitDist,
+        wallLift: exploreCtrl.activeWallLift?.id || null,
+        nearExit: exploreCtrl.nearExit,
+      },
       islandExpanded,
+      islandHidden: islandEl.hidden,
       reading: !readerOverlay.hidden,
       poolSize: pool.length,
       recycles,
@@ -2303,20 +2608,34 @@
     returnToOverview,
     enterRoom,
     leaveRoom,
+    setNavMode: (m, applyNow = true) => setNavModePreference(m, applyNow),
+    startAutoMount: () => exploreCtrl.startAutoMount(),
+    startAutoDismount: () => exploreCtrl.startAutoDismount(1, 0),
+    startWallLift: id => {
+      const b = exploreCtrl.getBounds();
+      const wl = (b.wallLifts || []).find(x => x.id === id);
+      return wl ? exploreCtrl.startWallLift(wl) : false;
+    },
+    cancelWallLift: () => exploreCtrl.cancelWallLift(),
     openReader,
     closeReader,
     expandIsland,
     collapseIsland,
     setGuidedZ: z => {
       cancelTransition();
+      exploreCtrl.leave();
       setModeUI('guided');
       p = targetP = progressFor(z);
       if (p > 0.22) enteredDeepCorridor = true;
-      corridorLookYaw = 0;
-      corridorLookPitch = 0;
+      corridorLookYaw = corridorTargetYaw = 0;
+      corridorLookPitch = corridorTargetPitch = 0;
+      corridorManualHold = false;
+      recenteringLook = false;
+      queuedCorridorWheel = 0;
       syncSegments(z, false);
       pos.copy(curvePoint(p));
       look.copy(pos).add(V(0, 0, -1));
+      applyCameraViewOffset(0);
       camera.fov = innerWidth < 780 ? 58 : 44;
       camera.updateProjectionMatrix();
       camera.lookAt(look);
