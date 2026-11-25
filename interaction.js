@@ -155,8 +155,8 @@
       });
 
       g.fillStyle = '#778064';
-      g.font = '600 17px "Instrument Sans", "Noto Sans SC", sans-serif';
-      g.fillText('RIZET NGAN · CLICK ACTION PANEL TO READ FULL CASE', 46, 630);
+      g.font = '600 16px "Instrument Sans", "Noto Sans SC", sans-serif';
+      g.fillText('RIZET NGAN · 点击右侧阅读完整案例', 46, 630);
     }
 
     const tex = new T.CanvasTexture(cv);
@@ -351,9 +351,13 @@
           if (curNode) {
             targetNode = curNode;
           } else {
-            // 若点击的是 Work 雕塑展台热区，也自动找到同场景里绑定的悬挂海报实体飞到眼前翻转！
-            const matchPoster = this.posters.find(ps => ps.id === objectId && ps.mount.visible);
-            if (matchPoster) targetNode = matchPoster.sheet;
+            // 若点击的是关联热区，自动选择距相机最近的同 ID 悬挂海报实体脱离挂绳飞到眼前翻转！
+            const camP = this.camera.position;
+            const cands = this.posters
+              .filter(ps => ps.id === objectId)
+              .map(ps => ({ ps, d: ps.mount.getWorldPosition(V(0, 0, 0)).distanceTo(camP) }))
+              .sort((a, b) => a.d - b.d);
+            if (cands[0]) targetNode = cands[0].ps.sheet;
           }
         }
 
@@ -473,35 +477,34 @@
         cur.progress = clamp(cur.progress + (cur.closing ? -dt * speed : dt * speed), 0, 1);
         const t = easeOutQuint(cur.progress);
 
-        // 计算目标观察位：位于相机视线正前方偏左一点（给右侧 Object Detail 展陈卡留出优雅呼吸感！）
+        // 计算目标观察位：位于相机视线正前方偏左（给右侧 Object Detail 展陈卡留出优雅呼吸感，上下不触顶底栏）
         const camForward = V(0, 0, -1).applyQuaternion(this.camera.quaternion).normalize();
         const camRight = V(1, 0, 0).applyQuaternion(this.camera.quaternion).normalize();
         const camUp = V(0, 1, 0).applyQuaternion(this.camera.quaternion).normalize();
 
         const isDesktop = window.innerWidth >= 900;
-        const dist = cur.kind === 'poster' ? 1.12 : 1.55;
-        const sideOffset = isDesktop ? -0.24 : 0.0;
+        const dist = cur.kind === 'poster' ? 1.32 : 2.15;
+        const sideOffset = isDesktop ? (cur.kind === 'poster' ? -0.26 : -0.34) : 0.0;
         const targetPos = this.camera.position.clone()
           .addScaledVector(camForward, dist)
           .addScaledVector(camRight, sideOffset)
           .addScaledVector(camUp, -0.02);
 
-        // 目标旋转：面向相机；悬挂海报额外平滑翻转 180° 展现背面精选判断摘要！
-        const faceMat = new T.Matrix4().lookAt(targetPos, this.camera.position, camUp);
+        // 目标旋转：faceMat(camera.position, targetPos) 使本地 +Z 朝向相机，彻底杜绝左右镜像反面！
+        const faceMat = new T.Matrix4().lookAt(this.camera.position, targetPos, camUp);
         const targetQuat = new T.Quaternion().setFromRotationMatrix(faceMat);
-        // Plane/Exhibit 本地正面为 +Z 或 +X，做精准法线校准
         if (cur.kind === 'painting') {
-          // Work / About 烘焙画框正面朝向世界 +X，需旋转 -90° 使画框正面正对相机
+          // Work / About 烘焙画框正面朝向本地 +X，绕 Y 旋转 -90° 使正面 (+X) 精准正向面对相机！
           const align = new T.Quaternion().setFromAxisAngle(V(0, 1, 0), -Math.PI * 0.5);
           targetQuat.multiply(align);
         } else if (cur.kind === 'poster') {
-          // 悬挂海报离绳后平滑旋转 180° 翻转展现背面摘要！
+          // 悬挂海报正面朝向本地 +Z，离绳后平滑旋转 180° 完整翻出背面精选判断摘要！
           const flipAngle = Math.PI * easeInOutCubic(cur.progress);
           const flipQ = new T.Quaternion().setFromAxisAngle(V(0, 1, 0), flipAngle);
           targetQuat.multiply(flipQ);
         }
 
-        const scaleBoost = cur.kind === 'poster' ? 1.08 : 0.86;
+        const scaleBoost = cur.kind === 'poster' ? 1.02 : 0.78;
         const targetScale = cur.startScale.clone().multiplyScalar(scaleBoost);
 
         cur.proxy.position.lerpVectors(cur.startPos, targetPos, t);

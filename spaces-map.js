@@ -325,14 +325,13 @@
       const box = FLOORPLAN_ROOMS[roomId];
       if (!room || !box) return;
 
-      // 把真实局部三维剖面直接锚定到平面图该房间的对应位置（按百分比精确定位，响应任意屏幕缩放！）
-      const centerX = ((box.x + box.w * 0.5) / 680) * 100;
-      const centerY = ((box.y + box.h * 0.5) / 430) * 100;
-      const clampedX = Math.max(24, Math.min(76, centerX));
-      const clampedY = Math.max(28, Math.min(72, centerY));
+      // 把真实局部三维剖面直接锚定到平面图该房间的对应位置（移动端居中保障 100% 完整无裁边）
+      const isNarrow = window.innerWidth <= 780;
+      const centerX = isNarrow ? 50 : Math.max(28, Math.min(72, ((box.x + box.w * 0.5) / 680) * 100));
+      const centerY = isNarrow ? 50 : Math.max(36, Math.min(64, ((box.y + box.h * 0.5) / 430) * 100));
 
-      this.cutawayHost.style.left = `${clampedX.toFixed(1)}%`;
-      this.cutawayHost.style.top = `${clampedY.toFixed(1)}%`;
+      this.cutawayHost.style.left = `${centerX.toFixed(1)}%`;
+      this.cutawayHost.style.top = `${centerY.toFixed(1)}%`;
 
       const img = document.querySelector('#spacesCutawayImg');
       const badge = document.querySelector('#spacesCutawayBadge');

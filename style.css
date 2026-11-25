@@ -2768,23 +2768,24 @@ body[data-mode="overview"] .brand::after {
 
 .spaces-sidebar {
   border-right: 1px solid var(--border-subtle);
-  padding: 18px 16px 18px 22px;
+  padding: 14px 16px 14px 20px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   overflow-y: auto;
+  scrollbar-width: thin;
   background: rgba(238, 234, 225, 0.42);
 }
 
 .spaces-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .spaces-room-item {
   text-align: left;
-  padding: 12px 14px;
+  padding: 9px 13px;
   border-radius: 8px;
   border: 1px solid transparent;
   background: rgba(251, 249, 244, 0.72);
@@ -3385,6 +3386,8 @@ body.demo-open .island {
     border-right: 0;
     border-bottom: 1px solid var(--border-subtle);
     padding: 14px 16px;
+    overflow: visible;
+    flex-shrink: 0;
   }
 
   .spaces-list {
@@ -3395,14 +3398,15 @@ body.demo-open .island {
 
   .spaces-plan-col {
     padding: 14px 16px 18px;
+    flex-shrink: 0;
   }
 
   .spaces-plan-wrap {
-    min-height: 260px;
+    min-height: 250px;
   }
 
   .spaces-cutaway-stage {
-    width: min(290px, 66%);
+    width: min(290px, 76%);
   }
 
   .overview-room-preview {

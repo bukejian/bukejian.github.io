@@ -2206,7 +2206,10 @@
     if (!bind) return;
 
     const exhibitObj = isId
-      ? activeExhibitPicks.find(o => o.userData.exhibitId === id) || null
+      ? activeExhibitPicks
+        .filter(o => o.userData.exhibitId === id)
+        .map(o => ({ o, d: o.getWorldPosition(V(0, 0, 0)).distanceTo(camera.position) }))
+        .sort((a, b) => a.d - b.d)[0]?.o || null
       : exhibitObjOrId;
 
     if (mode === 'explore') exploreCtrl.releaseLock();
@@ -2822,7 +2825,10 @@
     readerReturnTo = 'space';
     const snap = preReadSnapshot || preFocusSnapshot;
     preReadSnapshot = null;
-    if (!objectDetailSuspended) preFocusSnapshot = null;
+    if (!objectDetailSuspended) {
+      preFocusSnapshot = null;
+      if (interactionMgr.state === 'OPEN') interactionMgr.state = 'IDLE';
+    }
     if (!snap) {
       setModeUI('guided');
       clearUrlHashIfManaged();
