@@ -20,6 +20,8 @@ ROOT = Path(__file__).resolve().parent.parent
 TEX = ROOT / "assets" / "textures"
 FOLIAGE = ROOT / "assets" / "foliage"
 POSTERS = ROOT / "assets" / "posters-v24"
+ROOMS_V24 = ROOT / "assets" / "rooms-v24"
+LAB_ART = ROOT / "assets" / "lab-art"
 SKY_IMG = ROOT / "assets" / "sky" / "mediterranean-sky-dome.jpg"
 CORRIDOR_BLEND = ROOT / "scenes" / "corridor" / "corridor-master.blend"
 OUT = ROOT / "scenes" / "courtyard"
@@ -350,8 +352,8 @@ def add_foliage_cluster(name, loc, w, h, rot, mat, col):
 
 
 def append_corridor_context():
-    """从现有 corridor-master.blend 临时借入东拱廊、水池、远景红陶矮墙、柏树与高空树影，
-    用于离线 Cycles 渲染真实环境反射与同机位三图对照，且导出 Garden GLB 前自动剔除不重复！"""
+    """从 2.5 corridor-master.blend 临时借入东拱廊、干式庭院地面与步道、远景红陶矮墙、柏树与高空树影，
+    用于离线 Cycles 渲染真实环境间接光与双机位对照（导出 Garden GLB 前自动隔离不重复！2.5 已彻底清除所有水景对象与特判）。"""
     ctx_objs = []
     if not CORRIDOR_BLEND.exists():
         return ctx_objs
@@ -360,8 +362,10 @@ def append_corridor_context():
             nm for nm in data_from.objects
             if any(k in nm for k in [
                 "EastArcade_", "PierBase_", "LowParapet_", "ParapetCap_",
-                "Pool", "ReflectingPool", "GardenTerraceWalk", "GardenLawn",
-                "DistantTerraWall", "Cypress", "OliveTrunk_", "OliveLimb_", "OliveTwig_",
+                "DryCourtyard", "DryPath", "DryEdging", "DryRock", "DryLav_", "DryRosemary_", "GardenBoulder_",
+                "GardenTerraceWalk", "GardenLawn", "Lavender_",
+                "DistantTerraWall", "DistantTerraCap", "DistantPavilion", "DistantPergola",
+                "Cypress", "OliveTrunk_", "OliveLimb_", "OliveTwig_",
                 "OliveLeaf_", "OliveTop_", "CanopyOverhang_", "CeilingBeam_", "CorridorCeiling",
                 "Flagstone_", "MortarBed"
             ])
@@ -370,18 +374,6 @@ def append_corridor_context():
         if obj is None:
             continue
         bpy.context.scene.collection.objects.link(obj)
-        # 2.4 corridor-master.blend 已将 303 号树精准移至 y=20.15，不再重复平移
-        # 让水面在离线预览渲染中呈现清澈地中海浅蓝镜面反射
-        if obj.name == "ReflectingPoolWater":
-            wm = bpy.data.materials.new("PreviewWaterMat")
-            wm.use_nodes = True
-            pr = wm.node_tree.nodes.get("Principled BSDF")
-            pr.inputs["Base Color"].default_value = (*srgb_to_linear("4B7B94"), 1.0)
-            pr.inputs["Roughness"].default_value = 0.08
-            if "Coat Weight" in pr.inputs:
-                pr.inputs["Coat Weight"].default_value = 0.65
-            obj.data.materials.clear()
-            obj.data.materials.append(wm)
         ctx_objs.append(obj)
     return ctx_objs
 
@@ -447,31 +439,59 @@ def build_v24_garden():
     add_bronze_clip("Clip_wf_Top", (2.242, 14.194, 1.868), wf_yaw, bronze, furn)
     add_bronze_clip("Clip_wf_Bot", (2.242, 14.194, 1.132), wf_yaw, bronze, furn)
 
-    # === 4. C 区：水池西沿两座通透烟熏胡桃木×古铜建筑轻型展架 + 细铜丝微曲悬挂艺术纸（E05–E09） ===
-    # 北段展架紧贴池沿 bx=4.20，让挂纸彻底避开前柱且留出更宽阔步道！
-    add_light_wood_frame("PoolFrameNorth", 4.20, 16.42, 17.92, 2.26, 0.30, walnut, bronze, furn)
+    # === 4. C 区：干式庭院西沿两座通透烟熏胡桃木×古铜建筑轻型展架 + 细铜丝微曲悬挂艺术纸（E05–E09） ===
+    # 2.5 真实 42mm 构件厚度精算位移：北组 +0.096m，南组 -0.096m，保证物理外边缘真实净空 1.350m（Y=15.145–16.495）！
+    SHIFT_N = +0.096
+    SHIFT_S = -0.096
+    north_group_objs = []
+    south_group_objs = []
+
+    add_light_wood_frame("PoolFrameNorth", 4.20, 16.42 + SHIFT_N, 17.92 + SHIFT_N, 2.26, 0.30, walnut, bronze, north_group_objs)
+    furn.extend(north_group_objs)
     north_hangs = [
-        ("Exhibit__thought-02", 17.52, 1.56, m_thoughts[2], -0.44),
-        ("Exhibit__thought-03", 16.92, 1.30, m_thoughts[3], -0.42),
+        ("Exhibit__thought-02", 17.52 + SHIFT_N, 1.56, m_thoughts[2], -0.44),
+        ("Exhibit__thought-03", 16.92 + SHIFT_N, 1.30, m_thoughts[3], -0.42),
     ]
     for nm, hy, hz, mat_t, yaw_t in north_hangs:
         for dy_w in (-0.10, 0.10):
-            add_cyl(f"Wire_{nm}_{dy_w:.2f}", (4.20, hy + dy_w, (2.24 + hz + 0.24) * 0.5), 0.0032, 2.24 - (hz + 0.24), bronze, verts=8, col=furn)
+            o_w = add_cyl(f"Wire_{nm}_{dy_w:.2f}", (4.20, hy + dy_w, (2.24 + hz + 0.24) * 0.5), 0.0032, 2.24 - (hz + 0.24), bronze, verts=8, col=furn)
+            north_group_objs.append(o_w)
+        c_before = len(furn)
         add_bronze_clip(f"Clip_{nm}", (4.20, hy, hz + 0.255), yaw_t, bronze, furn)
-        add_poster_mesh(nm, (4.20, hy, hz), 0.36, 0.50, yaw_t, mat_t, curve=0.036, col=direct)
+        north_group_objs.extend(furn[c_before:])
+        o_p = add_poster_mesh(nm, (4.20, hy, hz), 0.36, 0.50, yaw_t, mat_t, curve=0.036, col=direct)
+        north_group_objs.append(o_p)
 
-    # 南段展架（与北段之间留 1.20m 纯净水景取景窗！）
-    add_light_wood_frame("PoolFrameSouth", 4.20, 13.68, 15.22, 2.16, 0.30, walnut, bronze, furn)
+    # 南段展架（与北段真实物理外边缘之间精确保持 1.350m 通透干景入口净空！）
+    add_light_wood_frame("PoolFrameSouth", 4.20, 13.68 + SHIFT_S, 15.22 + SHIFT_S, 2.16, 0.30, walnut, bronze, south_group_objs)
+    furn.extend(south_group_objs)
     south_hangs = [
-        ("Exhibit__thought-04", 14.96, 1.52, m_thoughts[4], -(math.pi - 0.48)),
-        ("Exhibit__thought-05", 14.44, 1.32, m_thoughts[5], -(math.pi - 0.52)),
-        ("Exhibit__thought-06", 13.94, 1.50, m_thoughts[6], -(math.pi - 0.48)),
+        ("Exhibit__thought-04", 14.96 + SHIFT_S, 1.52, m_thoughts[4], -(math.pi - 0.48)),
+        ("Exhibit__thought-05", 14.44 + SHIFT_S, 1.32, m_thoughts[5], -(math.pi - 0.52)),
+        ("Exhibit__thought-06", 13.94 + SHIFT_S, 1.50, m_thoughts[6], -(math.pi - 0.48)),
     ]
     for nm, hy, hz, mat_t, yaw_t in south_hangs:
         for dy_w in (-0.095, 0.095):
-            add_cyl(f"Wire_{nm}_{dy_w:.2f}", (4.20, hy + dy_w, (2.14 + hz + 0.23) * 0.5), 0.0032, 2.14 - (hz + 0.23), bronze, verts=8, col=furn)
+            o_w = add_cyl(f"Wire_{nm}_{dy_w:.2f}", (4.20, hy + dy_w, (2.14 + hz + 0.23) * 0.5), 0.0032, 2.14 - (hz + 0.23), bronze, verts=8, col=furn)
+            south_group_objs.append(o_w)
+        c_before = len(furn)
         add_bronze_clip(f"Clip_{nm}", (4.20, hy, hz + 0.245), yaw_t, bronze, furn)
-        add_poster_mesh(nm, (4.20, hy, hz), 0.35, 0.48, yaw_t, mat_t, curve=0.035, col=direct)
+        south_group_objs.extend(furn[c_before:])
+        o_p = add_poster_mesh(nm, (4.20, hy, hz), 0.35, 0.48, yaw_t, mat_t, curve=0.035, col=direct)
+        south_group_objs.append(o_p)
+
+    # 实测校验完整物理包围盒净空（包含木框、古铜杆、铜丝、夹具与微曲海报纸张！）
+    bpy.context.view_layer.update()
+    def group_y_bounds(objs):
+        ys = []
+        for o in objs:
+            for corner in o.bound_box:
+                ys.append((o.matrix_world @ Vector(corner)).y)
+        return (min(ys), max(ys))
+    n_ymin, n_ymax = group_y_bounds(north_group_objs)
+    s_ymin, s_ymax = group_y_bounds(south_group_objs)
+    clearance_m = n_ymin - s_ymax
+    print(f"V25_FRAME_BOUNDS North Y=[{n_ymin:.4f}, {n_ymax:.4f}] South Y=[{s_ymin:.4f}, {s_ymax:.4f}] CLEARANCE={clearance_m:.4f}m", flush=True)
 
     # === 5. D 区：南端观景留白与边缘生活气息（绝不遮挡任何展品与主通路！） ===
     box("SouthLowCurb", (3.41, 12.84, 0.22), (1.88, 0.22, 0.40), stone_wall, 0.012, col=arch)
@@ -483,6 +503,78 @@ def build_v24_garden():
         add_foliage_cluster(f"GardenCornerOlive_{k}", (4.06, 13.10, 0.52), 0.72, 0.80, (0.14, 0, k * 2.1), olive_m, direct)
     for k in range(2):
         add_foliage_cluster(f"GardenCornerLav_{k}", (4.24, 13.42 + k * 0.24, 0.05), 0.52, 0.46, (0.06, 0, k * 1.4), lav_m, direct)
+
+    # === 5.5 E 区（2.5 新增）：Garden Work Archive 卫星展陈桌 ===
+    # 严格按冻结规范 v0.3：中心 Blender (7.55, 18.20)，长 1.80m (沿 Y: 17.30–19.10) × 宽 0.65m (沿 X: 7.225–7.875) × 高 0.72m
+    # 只读复用 v2.4 已有真实过程素材，绝不放大型显示屏，绝不新增 Exhibit__ 前缀或重复 Content ID！
+    sat_x, sat_y = 7.55, 18.20
+    sat_w, sat_l, sat_h = 0.65, 1.80, 0.72
+    sat_top_t = 0.048
+    sat_top_zc = sat_h - sat_top_t * 0.5  # 0.696 -> 顶面精确 0.720m
+
+    # 暖石材低基座（稳稳落于 -0.010m 砾石床，绝无悬空）
+    box("ArchiveSat_Plinth", (sat_x, sat_y, 0.025), (0.52, 1.48, 0.070), stone_paver, 0.008, col=furn)
+    for dy_leg in (-0.62, 0.62):
+        box(f"ArchiveSat_Leg_{dy_leg:+.2f}", (sat_x, sat_y + dy_leg, 0.365), (0.48, 0.13, 0.62), stone_wall, 0.010, col=furn)
+    box("ArchiveSat_Beam", (sat_x, sat_y, 0.635), (0.34, 1.36, 0.065), stone_paver, 0.006, col=furn)
+
+    # 烟熏胡桃木台面 + 四周极细哑光古铜收边（呼应展架材质语言）
+    box("ArchiveSat_Top", (sat_x, sat_y, sat_top_zc), (sat_w, sat_l, sat_top_t), walnut, 0.007, col=furn)
+    trim_t = 0.012
+    for sx_t in (-sat_w * 0.5 + trim_t * 0.5, sat_w * 0.5 - trim_t * 0.5):
+        box(f"ArchiveSat_TrimX_{sx_t:+.3f}", (sat_x + sx_t, sat_y, sat_h - 0.003), (trim_t, sat_l + 0.004, 0.012), bronze, 0.002, col=furn)
+    for sy_t in (-sat_l * 0.5 + trim_t * 0.5, sat_l * 0.5 - trim_t * 0.5):
+        box(f"ArchiveSat_TrimY_{sy_t:+.3f}", (sat_x, sat_y + sy_t, sat_h - 0.003), (sat_w + 0.004, trim_t, 0.012), bronze, 0.002, col=furn)
+
+    # 台面陈列：复用 Work 方案 A 材质小样块、过程草图与三张缩小版纸质档案卡
+    sage_block = make_pbr("GardenSatSage", "849176", rough=0.82, noise_var=0.05)
+    paper_base = make_pbr("GardenSatPaper", "F2F0EB", rough=0.90, noise_var=0.03)
+    m_arc_actape = make_img_mat("Mat_SatArcActape", ROOMS_V24 / "work-archive-actape.png", rough=0.86)
+    m_arc_snug = make_img_mat("Mat_SatArcSnug", ROOMS_V24 / "work-archive-snug.png", rough=0.86)
+    m_arc_wf = make_img_mat("Mat_SatArcWorkflow", ROOMS_V24 / "work-archive-workflow.png", rough=0.86)
+    m_sat_spread = make_img_mat("Mat_SatSpread", LAB_ART / "sketchbook-spread.jpg", rough=0.88)
+
+    def add_flat_sheet(name, cx, cy, z_top, sx, sy, yaw_z, mat_sheet):
+        """在卫星桌台面创建面向 +Z、朝西侧主步道自然易读的水平过程纸页（不带 Exhibit__ 前缀）。"""
+        box(f"{name}_Pad", (cx, cy, z_top - 0.004), (sx + 0.010, sy + 0.010, 0.007), paper_base, 0.001, (0.0, 0.0, yaw_z), furn)
+        bm = bmesh.new()
+        uv_l = bm.loops.layers.uv.new("UVMap")
+        hx, hy = sx * 0.5, sy * 0.5
+        # 从西侧主步道 (+X 方向低头看桌面) 阅读严格正向：
+        # 左手为 +Y (u=0)、右手为 -Y (u=1)、下方靠近观察者为 -X (v=0)、上方远离观察者为 +X (v=1)，右手定则法线朝 +Z！
+        vs = [
+            bm.verts.new((-hx,  hy, 0.0)),
+            bm.verts.new((-hx, -hy, 0.0)),
+            bm.verts.new(( hx, -hy, 0.0)),
+            bm.verts.new(( hx,  hy, 0.0)),
+        ]
+        f = bm.faces.new(vs)
+        for loop, uv in zip(f.loops, [(0, 0), (1, 0), (1, 1), (0, 1)]):
+            loop[uv_l].uv = uv
+        me = bpy.data.meshes.new(name)
+        bm.to_mesh(me)
+        bm.free()
+        o = bpy.data.objects.new(name, me)
+        o.location = (cx, cy, z_top)
+        o.rotation_euler = Euler((0.0, 0.0, yaw_z), "XYZ")
+        sc.collection.objects.link(o)
+        o.data.materials.append(mat_sheet)
+        direct.append(o)
+        return o
+
+    # 1) 南侧三张缩小版纸质过程卡（Actape / Snug / AI Workflow，错落排布如建筑工作室桌面）
+    add_flat_sheet("SatArchiveSheet_Actape",   sat_x - 0.04, sat_y - 0.56, sat_h + 0.008, 0.28, 0.21,  0.05, m_arc_actape)
+    add_flat_sheet("SatArchiveSheet_Snug",     sat_x + 0.05, sat_y - 0.30, sat_h + 0.010, 0.26, 0.20, -0.07, m_arc_snug)
+    add_flat_sheet("SatArchiveSheet_Workflow", sat_x - 0.03, sat_y - 0.04, sat_h + 0.008, 0.27, 0.20,  0.04, m_arc_wf)
+    # 2) 中北段摊开手稿本（复刻 Work 中央摊开过程手稿）
+    add_flat_sheet("SatProcessSketchbook",     sat_x + 0.01, sat_y + 0.32, sat_h + 0.012, 0.34, 0.42, -0.04, m_sat_spread)
+    # 3) 北端微缩建筑材质小样组（暖石 / 陶土 / 植物灰绿 / 古铜圆柱 + 古铜细托盘框）
+    box("SatSampleTray",       (sat_x,        sat_y + 0.70, sat_h + 0.005), (0.42, 0.26, 0.008), bronze, 0.002, col=furn)
+    box("SatSampleBlockStone", (sat_x - 0.09, sat_y + 0.67, sat_h + 0.058), (0.12, 0.11, 0.096), stone_paver, 0.005, (0, 0, 0.16), furn)
+    box("SatSampleBlockTerra", (sat_x + 0.08, sat_y + 0.65, sat_h + 0.042), (0.10, 0.10, 0.068), terra, 0.004, (0, 0, -0.20), furn)
+    box("SatSampleBlockSage",  (sat_x - 0.02, sat_y + 0.77, sat_h + 0.032), (0.13, 0.08, 0.048), sage_block, 0.004, (0, 0, 0.06), furn)
+    add_cyl("SatSampleBronzeCyl", (sat_x + 0.11, sat_y + 0.76, sat_h + 0.062), 0.042, 0.108, bronze, verts=22, col=furn)
+    lathed_pot("SatMiniTerraCup", (sat_x + 0.16, sat_y - 0.74, sat_h), 0.052, 0.115, terra, furn)
 
     # === 6. 统一柔和午后地中海自然光（与 corridor 主太阳方向 100% 一致 + 水面/石地柔和反弹天光） ===
     sun = bpy.data.lights.new("GardenSun", type="SUN")
@@ -505,30 +597,38 @@ def build_v24_garden():
     ao.rotation_euler = (Vector((3.35, 18.96, 1.45)) - ao.location).to_track_quat("-Z", "Y").to_euler()
     sc.collection.objects.link(ao)
 
-    # 保存 Garden 母版 .blend（不含临时语境）
-    bpy.ops.wm.save_as_mainfile(filepath=str(OUT / "courtyard-v24-master.blend"))
+    # 保存 Garden 2.5 母版 .blend（不含临时语境）
+    bpy.ops.wm.save_as_mainfile(filepath=str(OUT / "courtyard-v25-master.blend"))
 
-    # === 7. 借入长廊与水池真实语境，按固定验收机位 CAM_H03_MAIN 渲染离线 Cycles 对照图 ===
+    # === 7. 借入 2.5 长廊与干式庭院真实语境，按固定验收机位渲染双机位 Cycles 对照图 ===
     ctx_objs = append_corridor_context()
 
+    def render_qa_cam(cam_name, cfg, out_filename):
+        cd = bpy.data.cameras.new(cam_name)
+        cd.sensor_fit = "VERTICAL"
+        cd.sensor_height = 24.0
+        cd.lens = 24.0 / (2.0 * math.tan(math.radians(cfg["fov"]) * 0.5))
+        co = bpy.data.objects.new(cam_name, cd)
+        sc.collection.objects.link(co)
+        cp, ct = cfg["position"], cfg["target"]
+        co.location = Vector((cp[0], -cp[2], cp[1]))
+        co.rotation_euler = (Vector((ct[0], -ct[2], ct[1])) - co.location).to_track_quat("-Z", "Y").to_euler()
+        sc.camera = co
+        sc.render.resolution_x = 1280
+        sc.render.resolution_y = 720
+        sc.render.filepath = str(OUT / out_filename)
+        t0 = time.monotonic()
+        bpy.ops.render.render(write_still=True)
+        print(f"GARDEN_OFFLINE_{cam_name}_OK: {round(time.monotonic() - t0, 1)}s -> {out_filename}", flush=True)
+
     cam_cfg = {"position": [2.88, 1.56, -14.50], "target": [3.35, 1.48, -18.80], "fov": 56}
-    cd = bpy.data.cameras.new("H03AcceptanceCam")
-    # 垂直 FOV 56° (16:9 1280x720 -> sensor_fit='VERTICAL')
-    cd.sensor_fit = "VERTICAL"
-    cd.sensor_height = 24.0
-    cd.lens = 24.0 / (2.0 * math.tan(math.radians(cam_cfg["fov"]) * 0.5))
-    co = bpy.data.objects.new("H03AcceptanceCam", cd)
-    sc.collection.objects.link(co)
-    cp, ct = cam_cfg["position"], cam_cfg["target"]
-    co.location = Vector((cp[0], -cp[2], cp[1]))
-    co.rotation_euler = (Vector((ct[0], -ct[2], ct[1])) - co.location).to_track_quat("-Z", "Y").to_euler()
-    sc.camera = co
-    sc.render.resolution_x = 1280
-    sc.render.resolution_y = 720
-    sc.render.filepath = str(OUT / "courtyard-v24-offline.png")
-    t0 = time.monotonic()
-    bpy.ops.render.render(write_still=True)
-    print(f"GARDEN_OFFLINE_H03_OK: {round(time.monotonic() - t0, 1)}s", flush=True)
+    cam_south = {"position": [3.10, 1.56, -17.60], "target": [3.15, 1.44, -13.20], "fov": 56}
+    cam_oblique = {"position": [10.10, 5.45, -10.10], "target": [5.75, 0.55, -16.65], "fov": 50}
+    cam_archive = {"position": [5.92, 1.46, -17.35], "target": [7.55, 0.84, -18.20], "fov": 48}
+    render_qa_cam("H03_MAIN", cam_cfg, "courtyard-v25-offline-H03-main.png")
+    render_qa_cam("H03_SOUTH", cam_south, "courtyard-v25-offline-H03-south.png")
+    render_qa_cam("OBLIQUE", cam_oblique, "courtyard-v25-offline-oblique.png")
+    render_qa_cam("ARCHIVE_CLOSEUP", cam_archive, "courtyard-v25-offline-archive.png")
 
     # === 8. 烘焙 Garden architecture & furniture（保留语境物体投射真实树影与拱廊间接光！） ===
     def prep(objs, gname):

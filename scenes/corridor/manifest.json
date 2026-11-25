@@ -4,7 +4,7 @@
     "floor": {
       "file": "floor.glb",
       "texture": "floor.jpg",
-      "bytes": 947616
+      "bytes": 991048
     },
     "walls": {
       "file": "walls.glb",
@@ -19,9 +19,8 @@
     "props": {
       "file": "props.glb",
       "texture": "props.jpg",
-      "bytes": 854612
+      "bytes": 879792
     }
   },
-  "foliage": "foliage.glb",
-  "water": "water.glb"
+  "foliage": "foliage.glb"
 }

@@ -1,5 +1,6 @@
 """Blender 5.2 Cycles OptiX 精雕建模与高质量物理光追烘焙：无限长廊 + 地中海庭院 + 五扇拱形实体艺术门。"""
 from pathlib import Path
+import sys
 import math
 import random
 import time
@@ -634,8 +635,8 @@ def add_slat_bench(name, x, y, walnut_mat, book_mats, col):
         bz += bh + 0.001
 
 
-def add_sculptural_rock(name, loc, scale_xyz, seed, stone_mat, col):
-    """雕塑感地中海天然石灰岩巨石（用于庭院水池边）。"""
+def add_sculptural_rock(name, loc, scale_xyz, seed, stone_mat, col, base_clip=-0.15):
+    """雕塑感地中海天然石灰岩巨石（用于干式庭院石组与庭院绿地）。"""
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=1.0, location=loc)
     o = bpy.context.object
     o.name = name
@@ -652,7 +653,7 @@ def add_sculptural_rock(name, loc, scale_xyz, seed, stone_mat, col):
         v.co = Vector((
             p.x * scale_xyz[0] * (1.0 + n),
             p.y * scale_xyz[1] * (1.0 + n),
-            max(-0.15, p.z * scale_xyz[2] * (1.0 + n)),
+            max(base_clip, p.z * scale_xyz[2] * (1.0 + n)),
         ))
     me.update()
     for poly in me.polygons:
@@ -660,6 +661,80 @@ def add_sculptural_rock(name, loc, scale_xyz, seed, stone_mat, col):
     o.data.materials.append(stone_mat)
     col.append(o)
     return o
+
+
+def make_dry_gravel_mat(name="DryCourtyardGravel"):
+    """2.5 干式艺术庭院暖灰细砾石材质（#D7D0C1 基调，低反射哑光 + 多频细颗粒层次，清晰区别于 #E4E0D7 洞石步道）。"""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    ns = m.node_tree.nodes
+    ls = m.node_tree.links
+    pr = ns.get("Principled BSDF")
+    pr.inputs["Roughness"].default_value = 0.96
+    if "Specular IOR Level" in pr.inputs:
+        pr.inputs["Specular IOR Level"].default_value = 0.08
+
+    tc = ns.new("ShaderNodeTexCoord")
+    # 细砾石细胞颗粒 + 中频砂砾起伏 + 大尺度微色温变化
+    v_fine = ns.new("ShaderNodeTexVoronoi")
+    v_fine.feature = "F1"
+    v_fine.inputs["Scale"].default_value = 38.0
+    ls.new(tc.outputs["Object"], v_fine.inputs["Vector"])
+
+    n_mid = ns.new("ShaderNodeTexNoise")
+    n_mid.inputs["Scale"].default_value = 18.0
+    n_mid.inputs["Detail"].default_value = 10.0
+    n_mid.inputs["Roughness"].default_value = 0.72
+    ls.new(tc.outputs["Object"], n_mid.inputs["Vector"])
+
+    n_macro = ns.new("ShaderNodeTexNoise")
+    n_macro.inputs["Scale"].default_value = 1.8
+    n_macro.inputs["Detail"].default_value = 4.0
+    ls.new(tc.outputs["Object"], n_macro.inputs["Vector"])
+
+    # 将细砾石细胞色与中频噪声合成为温暖浅灰砂砾色带（#CFC7B7 ~ #DFD8CA）
+    rmp_grain = ns.new("ShaderNodeValToRGB")
+    rmp_grain.color_ramp.elements[0].position = 0.18
+    rmp_grain.color_ramp.elements[0].color = (*srgb_to_linear("C8BFAE"), 1.0)
+    e_mid = rmp_grain.color_ramp.elements.new(0.54)
+    e_mid.color = (*srgb_to_linear("D7D0C1"), 1.0)
+    rmp_grain.color_ramp.elements[2].position = 0.88
+    rmp_grain.color_ramp.elements[2].color = (*srgb_to_linear("E3DDD0"), 1.0)
+
+    mx_fac = ns.new("ShaderNodeMath")
+    mx_fac.operation = "MULTIPLY_ADD"
+    mx_fac.inputs[1].default_value = 0.52
+    ls.new(v_fine.outputs["Distance"], mx_fac.inputs[0])
+    ls.new(n_mid.outputs["Fac"], mx_fac.inputs[2])
+    # 压缩回 0..1 区间
+    mr_fac = ns.new("ShaderNodeMapRange")
+    mr_fac.inputs["From Min"].default_value = 0.28
+    mr_fac.inputs["From Max"].default_value = 1.22
+    ls.new(mx_fac.outputs["Value"], mr_fac.inputs["Value"])
+    ls.new(mr_fac.outputs["Result"], rmp_grain.inputs["Fac"])
+
+    # 叠加大尺度自然微暖色差
+    rmp_mac = ns.new("ShaderNodeValToRGB")
+    rmp_mac.color_ramp.elements[0].position = 0.25
+    rmp_mac.color_ramp.elements[0].color = (0.93, 0.92, 0.90, 1.0)
+    rmp_mac.color_ramp.elements[1].position = 0.78
+    rmp_mac.color_ramp.elements[1].color = (1.04, 1.03, 1.01, 1.0)
+    ls.new(n_macro.outputs["Fac"], rmp_mac.inputs["Fac"])
+
+    mx_col = ns.new("ShaderNodeMix")
+    mx_col.data_type = "RGBA"
+    mx_col.blend_type = "MULTIPLY"
+    mx_col.inputs["Factor"].default_value = 0.90
+    ls.new(rmp_grain.outputs["Color"], mx_col.inputs[6])
+    ls.new(rmp_mac.outputs["Color"], mx_col.inputs[7])
+    ls.new(mx_col.outputs[2], pr.inputs["Base Color"])
+
+    bmp = ns.new("ShaderNodeBump")
+    bmp.inputs["Strength"].default_value = 0.48
+    bmp.inputs["Distance"].default_value = 0.014
+    ls.new(mr_fac.outputs["Result"], bmp.inputs["Height"])
+    ls.new(bmp.outputs["Normal"], pr.inputs["Normal"])
+    return m
 
 
 def build_corridor():
@@ -679,7 +754,9 @@ def build_corridor():
     bark_mat = make_pbr_mat("OliveBark", "655442", rough=0.92, custom_tex=TEX / "bark-paint.jpg", scale=(1.3, 1.3, 0.8), tex_mix=0.74, noise_var=0.11)
     linen_cloth = make_pbr_mat("LinenDrape", "EAE4D8", rough=0.94, pbr_folder="Plaster001", scale=(2.5, 2.5, 2.5), bump_strength=0.10, tex_mix=0.32, noise_var=0.05)
     garden_grass = make_pbr_mat("MediterraneanMeadow", "7B8968", rough=0.95, pbr_folder="Plaster001", scale=(0.35, 0.35, 0.35), bump_strength=0.22, tex_mix=0.46, noise_var=0.12)
-    pool_bed = make_pbr_mat("PoolBedStone", "516C72", rough=0.85, pbr_folder="Plaster001", scale=(0.6, 0.6, 0.6), bump_strength=0.15, tex_mix=0.40, noise_var=0.09)
+    dry_gravel = make_dry_gravel_mat("DryCourtyardGravel")
+    dry_path_stone = make_pbr_mat("DryPathLimestone", "E4E0D7", rough=0.72, custom_tex=TEX / "travertine-warm.jpg", scale=(0.75, 0.75, 0.75), bump_strength=0.16, tex_mix=0.48, noise_var=0.06)
+    dry_edging_stone = make_pbr_mat("DryEdgingStone", "DAD3C5", rough=0.80, custom_tex=TEX / "travertine-warm.jpg", scale=(0.65, 0.65, 0.65), bump_strength=0.20, tex_mix=0.50, noise_var=0.07)
     rock_mat = make_pbr_mat("GardenRock", "E2DBD0", rough=0.92, pbr_folder="Plaster001", scale=(0.75, 0.75, 0.75), bump_strength=0.34, tex_mix=0.50, noise_var=0.10)
     mortar_mat = make_pbr_mat("StoneMortar", "C9C1B3", rough=0.94, noise_var=0.05)
 
@@ -702,13 +779,12 @@ def build_corridor():
     vine_mat = make_alpha_foliage_mat("VineFlowers", FOLIAGE / "vine-flowers.png", "FFFDF5")
     lavender_mat = make_alpha_foliage_mat("LavenderMat", FOLIAGE / "lavender-clump.png", "F8F4FF")
 
-    # 烘焙分组列表
+    # 烘焙分组列表（2.5：已彻底清除 water_objs 与水体导出）
     floor_objs = []
     wall_objs = []
     roof_objs = []
     props_objs = []
     foliage_objs = []
-    water_objs = []
 
     # === 2. 地面铺装：大块交错温暖洞石板 + 真实深灰缝基底 ===
     add_box("MortarBed", (0.2, 16.0, -0.055), (5.4, 30.0, 0.08), mortar_mat, bevel=0.0, col=floor_objs)
@@ -731,9 +807,44 @@ def build_corridor():
                 col=floor_objs,
             )
 
-    # 庭院外围石材踏步与宽阔草坪基底
+    # 庭院外围石材露台步道（X=2.45–4.85 顶面 -0.010m，唯一拥有 X=4.60–4.85 西侧条带，绝不叠加双层地面）
     add_box("GardenTerraceWalk", (3.65, 16.0, -0.06), (2.4, 30.0, 0.10), flagstone_mats[1], bevel=0.01, col=floor_objs)
-    add_box("GardenLawn", (10.5, 16.0, -0.20), (14.0, 30.0, 0.24), garden_grass, bevel=0.0, col=floor_objs)
+    # 2.5：在干式庭院区域 (X=4.85–9.20, Y=8.70–22.30) 精准切除 GardenLawn，保留南/北/东三块草坪（顶面 -0.025m 防 80mm 悬空且零透绿）
+    add_box("GardenLawn_South", (11.175, 4.85, -0.145), (12.65, 7.70, 0.24), garden_grass, bevel=0.0, col=floor_objs)
+    add_box("GardenLawn_North", (11.175, 26.65, -0.145), (12.65, 8.70, 0.24), garden_grass, bevel=0.0, col=floor_objs)
+    add_box("GardenLawn_East",  (13.350, 15.50, -0.145), (8.30, 13.60, 0.24), garden_grass, bevel=0.0, col=floor_objs)
+
+    # === 2.5 开放式 Mediterranean Dry Sculpture Courtyard 地面系统（全部归 floor_objs → floor.glb，兼容 FLOOR_Y=0.0） ===
+    # 1) 干景暖灰砾石基底（X=4.85–9.20, Y=8.70–22.30，顶面 -0.010m，与 GardenTerraceWalk 齐平顺接！）
+    add_box("DryCourtyardGravelBed", (7.025, 15.50, -0.060), (4.35, 13.60, 0.10), dry_gravel, bevel=0.004, col=floor_objs)
+
+    # 2) 南北暖石主步道（X=4.85–6.20 净宽 1.35m，Y=8.95–22.05 长 13.10m，顶面 0.000m 嵌入式微缝大石板）
+    main_cols, main_rows = 2, 16
+    mw = 1.35 / main_cols
+    ml = 13.10 / main_rows
+    for ix in range(main_cols):
+        for iy in range(main_rows):
+            px = 4.85 + (ix + 0.5) * mw
+            py = 8.95 + (iy + 0.5) * ml
+            mat_p = dry_path_stone if (ix + iy) % 2 == 0 else flagstone_mats[(ix * 2 + iy) % len(flagstone_mats)]
+            add_box(f"DryPathMain_{ix}_{iy}", (px, py, -0.005), (mw - 0.008, ml - 0.008, 0.010), mat_p, bevel=0.0025, col=floor_objs)
+
+    # 3) 入口横向石材连接带（Y=15.145–16.495 净宽 1.35m，X=6.20–9.05 接续主步道至开放东缘，顶面 0.000m）
+    cross_cols, cross_rows = 3, 2
+    cw = (9.05 - 6.20) / cross_cols
+    cl = (16.495 - 15.145) / cross_rows
+    for ix in range(cross_cols):
+        for iy in range(cross_rows):
+            px = 6.20 + (ix + 0.5) * cw
+            py = 15.145 + (iy + 0.5) * cl
+            mat_p = dry_path_stone if (ix + iy) % 2 == 0 else flagstone_mats[(ix + iy + 1) % len(flagstone_mats)]
+            add_box(f"DryPathCross_{ix}_{iy}", (px, py, -0.005), (cw - 0.008, cl - 0.008, 0.010), mat_p, bevel=0.0025, col=floor_objs)
+
+    # 4) 齐平细暖石收边条（仅在砾石与草坪外缘平齐界定边界，东缘保持完全开放，零台阶断层）
+    add_box("DryEdging_South", (7.025, 8.74, -0.006), (4.35, 0.08, 0.012), dry_edging_stone, bevel=0.002, col=floor_objs)
+    add_box("DryEdging_North", (7.025, 22.26, -0.006), (4.35, 0.08, 0.012), dry_edging_stone, bevel=0.002, col=floor_objs)
+    add_box("DryEdging_EastSouth", (9.16, 11.922, -0.006), (0.08, 6.445, 0.012), dry_edging_stone, bevel=0.002, col=floor_objs)
+    add_box("DryEdging_EastNorth", (9.16, 19.397, -0.006), (0.08, 5.805, 0.012), dry_edging_stone, bevel=0.002, col=floor_objs)
 
     # === 3. 左侧厚重暖白石灰岩门墙 (X = -2.20) + 圆拱木门套 + 壁灯 ===
     west_stations = [(4.0, "lab"), (10.0, "work"), (22.0, "notes"), (28.0, "about")]
@@ -844,24 +955,8 @@ def build_corridor():
         b = add_box(f"ParapetBook_{k}", (2.22, 3.68, 0.688 + k * 0.032), (0.24, 0.30, 0.030), bm, 0.003, col=props_objs)
         b.rotation_euler.z = (k - 1) * 0.06
 
-    # === 7. 右侧开放式地中海建筑庭院（老橄榄树、镜面水池、天然巨石、薰衣草、柏树、远景地中海建筑） ===
-    # 静谧镜面水池（沿庭院中景展开，长 13.5m 宽 4.6m）
-    add_box("PoolBasinBed", (6.9, 15.5, -0.22), (4.6, 13.6, 0.14), pool_bed, 0.0, col=props_objs)
-    # 做旧石灰岩水池池沿四边
-    add_box("PoolRimWest", (4.55, 15.5, -0.02), (0.34, 14.0, 0.28), stone_cap, 0.014, col=props_objs)
-    add_box("PoolRimEast", (9.25, 15.5, -0.02), (0.34, 14.0, 0.28), stone_cap, 0.014, col=props_objs)
-    add_box("PoolRimSouth", (6.90, 8.65, -0.02), (5.04, 0.34, 0.28), stone_cap, 0.014, col=props_objs)
-    add_box("PoolRimNorth", (6.90, 22.35, -0.02), (5.04, 0.34, 0.28), stone_cap, 0.014, col=props_objs)
-    # 独立水体平面（供 Three.js 用镜面微光材质渲染天空倒影）
-    bpy.ops.mesh.primitive_plane_add(size=1.0, location=(6.9, 15.5, 0.04))
-    water = bpy.context.object
-    water.name = "ReflectingPoolWater"
-    water.scale = (4.42, 13.42, 1.0)
-    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    water.data.materials.append(pool_bed)
-    water_objs.append(water)
-
-    # 5 棵形态各异、苍劲扭曲的老橄榄树（2.4 校准：移开堵死 Garden 中央通道的 303 号树至北展墙外侧 y=20.15，树冠依然投射斑驳斜阳树影且零遮挡！）
+    # === 7. 右侧开放式地中海干式艺术庭院（老橄榄树、天然巨石、薰衣草、柏树、远景地中海建筑；2.5 已彻底拆除原水池池底/池沿/水面） ===
+    # 5 棵形态各异、苍劲扭曲的老橄榄树（移开堵死 Garden 中央通道的 303 号树至北展墙外侧 y=20.15，树冠依然投射斑驳斜阳树影且零遮挡！）
     olive_trees_spec = [
         ((3.65, 4.6, -0.08), 1.18, -0.78, -0.18, 301),
         ((3.82, 10.6, -0.08), 1.16, -0.78, 0.22, 302),
@@ -887,9 +982,65 @@ def build_corridor():
             col=foliage_objs,
         )
 
-    # 天然雕塑感石灰岩巨石（水池边与庭院绿地，呼应效果图 3 右侧巨石！）
-    add_sculptural_rock("GardenBoulder_1", (8.6, 10.6, 0.52), (1.35, 1.15, 0.92), 401, rock_mat, props_objs)
+    rosemary_mat = make_alpha_foliage_mat("RosemarySageMat", FOLIAGE / "olive-branch.png", "849176")
+
+    # 天然雕塑感石灰岩巨石与 2.5 干式庭院克制石组（GardenBoulder_1 稳固嵌入砾石床消除悬空；GardenBoulder_2 在 footprint 之外保持不动！）
+    add_sculptural_rock("GardenBoulder_1", (8.35, 10.55, 0.14), (1.18, 1.02, 0.72), 401, rock_mat, props_objs, base_clip=-0.32)
     add_sculptural_rock("GardenBoulder_2", (5.2, 23.8, 0.36), (0.95, 0.85, 0.65), 402, rock_mat, props_objs)
+
+    # 2.5 干式雕塑庭院南北过渡带与中段留白低矮石组（全部落在东侧砾石床 X>=6.70，严守 1.35m T 型步道与 Archive 桌零侵入）
+    dry_rocks = [
+        # 南端 Work 过渡带（Y=8.70–12.70）：GardenBoulder_1 伴生低矮石组
+        ("DryRock_SouthA", (7.18, 11.48, 0.04), (0.56, 0.44, 0.30), 411),
+        ("DryRock_SouthB", (7.58, 9.52, 0.03),  (0.42, 0.36, 0.22), 412),
+        # 中央南侧砾石角（横向连接带 Y=15.145–16.495 以南留白呼吸点）
+        ("DryRock_MidS",   (7.62, 13.78, 0.04), (0.54, 0.42, 0.28), 413),
+        # 北端 Notes 过渡带（Y=19.20–22.30，Archive 卫星桌以北留白）
+        ("DryRock_NorthA", (8.12, 20.85, 0.08), (0.74, 0.60, 0.42), 414),
+        ("DryRock_NorthB", (7.12, 21.38, 0.03), (0.42, 0.35, 0.22), 415),
+    ]
+    for rname, rloc, rscale, rseed in dry_rocks:
+        add_sculptural_rock(rname, rloc, rscale, rseed, rock_mat, props_objs, base_clip=-0.22)
+
+    # 干式庭院克制低矮植栽：少量薰衣草 + 贴地灰绿迷迭香/雕塑性观赏草（绝不做成植物园，零遮挡 H03 与展品！）
+    dry_lav_spots = [
+        (7.10, 9.95, 0.56, 0.48),
+        (8.62, 11.95, 0.54, 0.46),
+        (7.72, 21.65, 0.58, 0.50),
+    ]
+    for idx_dl, (dlx, dly, dlw, dlh) in enumerate(dry_lav_spots):
+        for k in range(2):
+            add_foliage_card(
+                f"DryLav_{idx_dl}_{k}",
+                (dlx + (k - 0.5) * 0.16, dly + (k - 0.5) * 0.14, -0.02),
+                dlw,
+                dlh,
+                Euler((0.08, 0.0, k * 1.55 + idx_dl * 0.7), "XYZ"),
+                lavender_mat,
+                bend=0.08,
+                col=foliage_objs,
+            )
+
+    # 低矮灰绿迷迭香与雕塑性丛植（点缀石组边缘与东缘收口，高度 <= 0.46m）
+    dry_rosemary_spots = [
+        (6.88, 10.90, 0.52, 0.40),
+        (8.30, 13.65, 0.48, 0.38),
+        (8.72, 17.05, 0.46, 0.36),
+        (8.52, 20.05, 0.54, 0.42),
+        (6.95, 20.65, 0.46, 0.36),
+    ]
+    for idx_dr, (drx, dry, drw, drh) in enumerate(dry_rosemary_spots):
+        for k in range(3):
+            add_foliage_card(
+                f"DryRosemary_{idx_dr}_{k}",
+                (drx + (k - 1) * 0.06, dry + (k - 1) * 0.05, -0.02),
+                drw,
+                drh,
+                Euler((0.32, 0.0, k * 2.09 + idx_dr * 0.5), "XYZ"),
+                rosemary_mat,
+                bend=0.14,
+                col=foliage_objs,
+            )
 
     # 成丛盛开的紫色地中海薰衣草（沿矮石墙外侧、水池畔自然丛生；2.4 校准：避开 Garden 北展墙前步区）
     lav_spots = [
@@ -1089,7 +1240,7 @@ def build_corridor():
         print(f"BAKED_GROUP {group_name} ({res}px) in {elapsed}s -> {glb_path.stat().st_size // 1024}KB", flush=True)
         return {"file": glb_path.name, "texture": jpg_path.name, "bytes": glb_path.stat().st_size}
 
-    # 先导出独立动态透明植物与镜面水体（在烘焙前不破坏其原始 UV 与材质！）
+    # 先导出独立动态透明植物（在烘焙前不破坏其原始 UV 与材质！2.5 已彻底移除 water.glb 导出）
     bpy.ops.object.select_all(action="DESELECT")
     for o in foliage_objs:
         o.select_set(True)
@@ -1103,19 +1254,6 @@ def build_corridor():
         export_normals=True,
     )
     print(f"EXPORTED foliage.glb ({(OUT / 'foliage.glb').stat().st_size // 1024}KB)", flush=True)
-
-    bpy.ops.object.select_all(action="DESELECT")
-    for o in water_objs:
-        o.select_set(True)
-    bpy.ops.export_scene.gltf(
-        filepath=str(OUT / "water.glb"),
-        export_format="GLB",
-        use_selection=True,
-        export_animations=False,
-        export_materials="NONE",
-        export_texcoords=True,
-        export_normals=True,
-    )
 
     # 将 4 个建筑静态组烘焙导出（保持植物在场景中参与完整阴影投射！）
     sc.cycles.samples = 48  # 48 samples + OptiX + OIDN 在 2K 烘焙上速度极快且纯净无噪
@@ -1135,7 +1273,6 @@ def build_corridor():
         "period": 30,
         "groups": groups_manifest,
         "foliage": "foliage.glb",
-        "water": "water.glb",
     }
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     print("CORRIDOR_PIPELINE_COMPLETE", flush=True)
@@ -1297,6 +1434,8 @@ def build_arched_doors():
 
 
 if __name__ == "__main__":
+    corridor_only = "--corridor-only" in sys.argv
     build_corridor()
-    build_arched_doors()
-    print("STAGE2_ALL_DONE")
+    if not corridor_only:
+        build_arched_doors()
+    print("STAGE2_CORRIDOR_ONLY_DONE" if corridor_only else "STAGE2_ALL_DONE")

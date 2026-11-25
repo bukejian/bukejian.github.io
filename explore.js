@@ -54,23 +54,25 @@
   }
   WALL_COLLIDERS.push({ minX: 1.96, maxX: 2.52, minZ: -19.05, maxZ: -17.25, kind: 'wall' });
   WALL_COLLIDERS.push({ minX: 1.96, maxX: 2.52, minZ: -14.75, maxZ: -12.95, kind: 'wall' });
-  // Garden 庭院边界（水池边缘与南北矮墙，确保不坠入水池或越界）
-  WALL_COLLIDERS.push({ minX: 4.55, maxX: 9.60, minZ: -20.5, maxZ: -11.5, kind: 'wall' });
-  WALL_COLLIDERS.push({ minX: 2.20, maxX: 4.80, minZ: -19.10, maxZ: -18.75, kind: 'wall' });
-  WALL_COLLIDERS.push({ minX: 2.20, maxX: 4.80, minZ: -13.25, maxZ: -12.90, kind: 'wall' });
+  // Garden 庭院结构边界（2.5 已彻底删除原水池整体 AABB，东缘保持视觉开放；仅保留南北实体矮墙与远景真实赤陶墙碰撞）
+  WALL_COLLIDERS.push({ minX: 2.20, maxX: 4.38, minZ: -19.10, maxZ: -18.75, kind: 'wall' });
+  WALL_COLLIDERS.push({ minX: 2.20, maxX: 4.38, minZ: -13.25, maxZ: -12.90, kind: 'wall' });
+  WALL_COLLIDERS.push({ minX: 11.30, maxX: 11.80, minZ: -31.0, maxZ: -1.0, kind: 'wall' });
 
-  // 大型家具简化碰撞体（植物、陶罐、小装饰不做阻挡，彻底避免移动卡顿；同步 2.4 Garden 轻型展架与北展墙碰撞）
+  // 大型家具简化碰撞体（植物、陶罐、小装饰不做阻挡，彻底避免移动卡顿；2.5 精准替换展架碰撞盒为真实 42mm 外边缘，净空 1.350m！）
   const FURNITURE_COLLIDERS = [
     // Lab：中央胡桃木工作台 & 西北书柜
     { id: 'lab-desk', minX: -5.56, maxX: -4.20, minZ: -5.28, maxZ: -2.56, kind: 'furniture' },
     { id: 'lab-shelf', minX: -6.96, maxX: -6.12, minZ: -6.78, maxZ: -5.55, kind: 'furniture' },
     // Work：中央石灰岩档案展台
     { id: 'work-plinth', minX: -6.48, maxX: -5.56, minZ: -10.65, maxZ: -9.35, kind: 'furniture' },
-    // Garden 2.4：北端暖石主展墙 & 水池西沿两座通透轻型展架 & 南端观景石凳（中间保留 >=1.35m 宽敞步行道！）
+    // Garden 2.5：北端暖石主展墙 & 精算位移后双轻型展架（精确物理外边缘）& 南端观景石凳 & Archive 卫星桌 & 东南角雕塑主石
     { id: 'garden-north-wall', minX: 2.44, maxX: 4.38, minZ: -19.12, maxZ: -18.80, kind: 'furniture' },
-    { id: 'garden-frame-north', minX: 3.96, maxX: 4.34, minZ: -17.85, maxZ: -16.45, kind: 'furniture' },
-    { id: 'garden-frame-south', minX: 3.96, maxX: 4.34, minZ: -15.32, maxZ: -13.68, kind: 'furniture' },
+    { id: 'garden-frame-north', minX: 4.029, maxX: 4.371, minZ: -18.037, maxZ: -16.495, kind: 'furniture' },
+    { id: 'garden-frame-south', minX: 4.029, maxX: 4.371, minZ: -15.145, maxZ: -13.563, kind: 'furniture' },
     { id: 'garden-south-bench', minX: 2.66, maxX: 3.74, minZ: -13.42, maxZ: -12.96, kind: 'furniture' },
+    { id: 'garden-archive-table', minX: 7.225, maxX: 7.875, minZ: -19.10, maxZ: -17.30, kind: 'furniture' },
+    { id: 'garden-boulder-south', minX: 7.35, maxX: 9.20, minZ: -11.45, maxZ: -9.65, kind: 'furniture' },
     // Notes：中央阅读圆桌
     { id: 'notes-table', minX: -5.45, maxX: -4.45, minZ: -22.98, maxZ: -21.02, kind: 'furniture' },
     // About：深胡桃木架构边柜 & 石膏雕塑展台
@@ -300,7 +302,7 @@
         if (lz > -25.0) return 'notes';
         return 'about';
       }
-      if (x > 2.15 && lz <= -13.0 && lz >= -19.0) {
+      if (x > 2.15 && lz <= -8.5 && lz >= -22.5) {
         return 'courtyard';
       }
       return 'corridor';

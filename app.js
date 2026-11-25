@@ -195,46 +195,7 @@
     roomHighlights[z.id] = { mat, target: 0 };
   }
 
-  /* ==================== 3. 动态镜面水池着色器 ==================== */
-  const waterUniforms = {
-    uTime: { value: 0 },
-    uSkyColor: { value: new T.Color(0x9fb8c9).convertSRGBToLinear() },
-    uDeepColor: { value: new T.Color(0x3a6477).convertSRGBToLinear() },
-    uSunColor: { value: new T.Color(0xfce8c0).convertSRGBToLinear() },
-  };
-  const waterMat = new T.ShaderMaterial({
-    uniforms: waterUniforms,
-    transparent: true,
-    vertexShader: `
-      varying vec3 vWorld;
-      void main() {
-        vec4 wp = modelMatrix * vec4(position, 1.0);
-        vWorld = wp.xyz;
-        gl_Position = projectionMatrix * viewMatrix * wp;
-      }
-    `,
-    fragmentShader: `
-      uniform float uTime;
-      uniform vec3 uSkyColor;
-      uniform vec3 uDeepColor;
-      uniform vec3 uSunColor;
-      varying vec3 vWorld;
-      void main() {
-        float r1 = sin(vWorld.x * 11.0 + vWorld.z * 2.4 + uTime * 0.85);
-        float r2 = sin(vWorld.x * 19.0 - vWorld.z * 4.8 - uTime * 0.62) * 0.5;
-        float r3 = sin(vWorld.z * 9.5 + uTime * 0.45) * 0.35;
-        float ripple = (r1 + r2 + r3) * 0.25 + 0.5;
-        vec3 viewDir = normalize(cameraPosition - vWorld);
-        float fresnel = pow(1.0 - max(0.0, viewDir.y), 2.2);
-        vec3 col = mix(uDeepColor, uSkyColor, clamp(0.36 + fresnel * 0.52 + ripple * 0.06, 0.0, 1.0));
-        float shimmer = smoothstep(0.76, 0.98, ripple) * 0.14 * (0.4 + fresnel);
-        col += uSunColor * shimmer;
-        gl_FragColor = vec4(col, 0.88);
-      }
-    `,
-  });
-
-  /* ==================== 4. 烘焙房间加载与实体展品/悬挂海报布置 ==================== */
+  /* ==================== 3. 烘焙房间加载与实体展品/悬挂海报布置（2.5 已彻底清除原水池 Shader） ==================== */
   function centerMeshOrigin(meshObj) {
     meshObj.updateMatrixWorld(true);
     const geo = meshObj.geometry.clone();
@@ -585,11 +546,6 @@
       });
       unitBody.add(folG.scene);
       distantTemplate.add(folG.scene.clone(true));
-
-      const waterG = await loadGLB(`scenes/corridor/${corManifest.water}`);
-      waterG.scene.traverse(o => { if (o.isMesh) o.material = waterMat; });
-      unitBody.add(waterG.scene);
-      distantTemplate.add(waterG.scene.clone(true));
     }
 
     // 加载 5 个主题房间
@@ -3791,7 +3747,6 @@
   function tick(now) {
     const dt = Math.min(0.045, (now - lastTime) / 1000);
     lastTime = now;
-    waterUniforms.uTime.value += dt;
 
     if (customCameraLock) {
       renderer.render(scene, camera);

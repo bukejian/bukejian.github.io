@@ -9,7 +9,7 @@
     "furniture": {
       "file": "furniture.glb",
       "texture": "furniture.jpg",
-      "bytes": 310448
+      "bytes": 431264
     }
   },
   "direct": "direct.glb",
