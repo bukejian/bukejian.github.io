@@ -4,16 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>rizet ngan. — AI Product Manager</title>
+  <meta name="description" content="rizet ngan. 的 AI 产品经理个人品牌空间：AI 产品实践、产品判断、原型实验、产品拆解与深度文章。">
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
-<body data-mode="overview">
+<body data-mode="overview" data-nav-mode="guided">
   <canvas id="view" aria-label="rizet ngan. AI 产品经理个人三维空间" tabindex="0"></canvas>
 
-  <!-- 极简顶部栏：仅保留品牌名、房间返回入口与无障碍直达内容索引（彻底移除重复空间导航） -->
+  <!-- 顶部极简栏：左上品牌字标（点击返全景）+ 右上 Guided/Explore 双模式切换（彻底移除重复空间导航） -->
   <header class="topbar">
     <div class="topbar-left">
       <button id="home" class="brand" type="button" aria-label="返回建筑全景总览">
@@ -26,60 +27,84 @@
       </div>
     </div>
     <div class="topbar-right">
+      <div class="mode-switch" role="group" aria-label="空间探索模式切换">
+        <button id="modeGuided" class="mode-btn is-active" type="button" data-explore-mode="guided" aria-pressed="true">
+          <span class="mode-en">Guided</span>
+          <span class="mode-zh">空间导览</span>
+        </button>
+        <button id="modeExplore" class="mode-btn" type="button" data-explore-mode="explore" aria-pressed="false">
+          <span class="mode-en">Explore</span>
+          <span class="mode-zh">自由探索</span>
+        </button>
+      </div>
       <button id="indexBtn" class="index-trigger" type="button" aria-label="打开全站内容目录">内容目录</button>
     </div>
   </header>
 
-  <!-- 全景首页极克制品牌落款（左上/左下留白区，融入画卷，不遮挡建筑模型） -->
-  <section id="overviewHero" class="overview-hero" aria-label="品牌介绍">
-    <p class="hero-role">AI Product Manager · AI 产品经理</p>
-    <h1 class="hero-title">rizet ngan<span class="dot">.</span></h1>
-    <p class="hero-desc">观察 AI 变化、拆解产品逻辑，并亲手把想法做成可体验的原型。</p>
-    <div id="overviewGuide" class="first-guide" aria-live="polite">
-      <span class="guide-chip">拖动 · 环绕建筑</span>
-      <span class="guide-chip">滚动 · 进入长廊</span>
+  <!-- 首页：The House Overview 建筑编辑式左侧品牌叙事（占左侧 ~29%，绝不与右侧建筑全景碰撞） -->
+  <section id="overviewHero" class="overview-hero" aria-label="AI 产品经理品牌叙事">
+    <p class="hero-kicker">AI PRODUCT MANAGER</p>
+    <h1 class="hero-headline">
+      <span>把想法，</span>
+      <span>做成产品。</span>
+    </h1>
+    <p class="hero-sub">AI 产品实践 · 产品判断 · 原型实验</p>
+    <div class="hero-actions">
+      <button id="heroPrimaryAction" class="hero-btn-primary" type="button">进入长廊</button>
+      <button id="heroSecondaryAction" class="hero-btn-secondary" type="button">直接查看作品</button>
     </div>
   </section>
 
-  <!-- 全景五房间悬浮导视牌层（实时投影 + 防重叠避让） -->
-  <div id="overviewPins" class="overview-pins" aria-label="建筑空间导视牌"></div>
+  <!-- 首页底部克制进入提示（操作后淡出，不常驻） -->
+  <div id="overviewHint" class="overview-hint" aria-live="polite">
+    <span class="hint-line" aria-hidden="true"></span>
+    <span id="overviewHintText">拖动环绕建筑 · 滚动进入长廊</span>
+  </div>
+
+  <!-- 首页五个建筑式长引线标签层（1px 暖灰引线 + 实时 3D 锚点投影 + 自动防交叉） -->
+  <svg id="calloutSvg" class="callout-svg" aria-hidden="true"></svg>
+  <div id="overviewCallouts" class="overview-callouts" aria-label="建筑空间导视"></div>
+
+  <!-- 移动端首页紧凑空间快捷条（小屏替代长引线，确保建筑清晰完整） -->
+  <div id="mobileOverviewBar" class="mobile-overview-bar" aria-label="空间快捷入口"></div>
 
   <!-- 首次进入长廊轻量提示（短暂出现后淡出，不常驻） -->
   <div id="corridorGuide" class="corridor-guide" aria-live="polite" hidden>
-    <span>滚动前进 · 拖动观察</span>
+    <span id="corridorGuideText">滚动前进 · 移动鼠标观察</span>
   </div>
 
-  <!-- 靠近实体门并展开时的轻量入室动作提示（贴近门侧下缘，不遮挡门画且不重复堆叠房间名） -->
+  <!-- 靠近实体门并展开时的轻量入室动作提示 -->
   <button id="doorAction" class="door-action" type="button" hidden>
+    <span id="doorActionLabel" class="door-action-label">Lab · 实验工坊</span>
     <span class="door-action-go">进入房间</span>
   </button>
 
-  <!-- 房间内悬停可交互展品时的贴近微标签（移开即隐，不常驻） -->
+  <!-- 房间内悬停可交互展品时的贴近微预览 -->
   <div id="objectTag" class="object-tag" aria-hidden="true" hidden>
-    <span id="objectTagAction" class="object-tag-action">查看产品</span>
+    <span id="objectTagAction" class="object-tag-action">查看案例</span>
     <span id="objectTagTitle" class="object-tag-title"></span>
   </div>
 
-  <!-- 底部唯一导航：暖润建筑插画质感灵动岛（单一容器自身形变展开，无二级外挂面板） -->
-  <nav id="island" class="island" aria-label="空间导览">
+  <!-- 底部唯一导航：暖润灵动岛（全景自动隐藏，长廊与房间常驻显示） -->
+  <nav id="island" class="island" aria-label="空间导览" hidden>
     <div id="islandPreview" class="island-preview" aria-hidden="true">
       <img id="islandPreviewImg" class="island-preview-thumb" src="assets/doors/lab.jpg" alt="">
       <div class="island-preview-meta">
         <strong id="islandPreviewTitle">Lab · 实验工坊</strong>
-        <span id="islandPreviewDesc">交互原型、AI 小工具与可亲自体验的在线实验</span>
+        <span id="islandPreviewDesc">AI 原型、在线 Demo、交互实验与 Vibe Coding 实践</span>
       </div>
     </div>
     <div class="island-core">
       <button id="islandCompact" class="island-compact" type="button" aria-expanded="false" aria-controls="islandList">
         <span class="island-dot" aria-hidden="true"></span>
-        <span id="islandCurrentEn" class="island-cur-en">The House</span>
-        <span id="islandCurrentZh" class="island-cur-zh">建筑全景</span>
+        <span id="islandCurrentEn" class="island-cur-en">Corridor</span>
+        <span id="islandCurrentZh" class="island-cur-zh">长廊</span>
       </button>
       <div id="islandList" class="island-list" role="list"></div>
     </div>
   </nav>
 
-  <!-- 宽适编辑出版物级内容阅读层（含文章、产品案例、拆解/测评、思考卡片、关于我与在线 Demo） -->
+  <!-- 宽适编辑出版物级内容阅读层 -->
   <div id="readerOverlay" class="reader-overlay" role="dialog" aria-modal="true" aria-labelledby="readerTitle" hidden>
     <div id="readerBackdrop" class="reader-backdrop"></div>
     <div class="reader-shell">

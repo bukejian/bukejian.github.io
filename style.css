@@ -1,6 +1,6 @@
-/* rizet ngan. — Spatial Experience 2.1
- * 品牌字体体系：Instrument Serif + Instrument Sans + Noto Sans SC
- * 色彩体系：暖象牙白 / 石灰岩 / 深胡桃木 / 橄榄绿 / 赤陶红 / 深炭墨（禁止蓝紫科技风）
+/* rizet ngan. — Spatial Experience 2.2
+ * 品牌字体体系：Instrument Serif + Instrument Sans (Variable) + Noto Sans SC
+ * 标准配色体系：Warm Ivory #EAE6DC / Ink #292A25 / Terracotta #A56F58 / Olive #778064 / Walnut #594536 / Stone #C9C2B7 / Warm Grey #77746B
  */
 
 @font-face {
@@ -21,28 +21,29 @@
 
 @font-face {
   font-family: "Instrument Sans";
-  src: url("assets/fonts/InstrumentSans-Regular.ttf") format("truetype");
+  src:
+    url("assets/fonts/InstrumentSans-Variable.woff2") format("woff2"),
+    url("assets/fonts/InstrumentSans-Regular.ttf") format("truetype");
   font-weight: 400 700;
   font-style: normal;
   font-display: swap;
 }
 
 :root {
-  --ivory: #f6f0e4;
-  --paper: #faf6ee;
-  --limestone: #e8decb;
-  --sand: #d8cab1;
-  --ink: #27221c;
-  --ink-body: #383128;
-  --ink-muted: #665b4c;
-  --walnut: #4e3422;
-  --terra: #a65c3e;
-  --terra-soft: rgba(166, 92, 62, 0.14);
-  --olive: #485e47;
-  --olive-soft: rgba(72, 94, 71, 0.13);
-  --slate: #4f5f71;
-  --border-warm: rgba(114, 94, 70, 0.22);
-  --border-subtle: rgba(114, 94, 70, 0.13);
+  --ivory: #eae6dc;
+  --paper: #f5f2ea;
+  --limestone: #dfd9cc;
+  --stone: #c9c2b7;
+  --ink: #292a25;
+  --ink-body: #393933;
+  --ink-muted: #77746b;
+  --walnut: #594536;
+  --terra: #a56f58;
+  --terra-soft: rgba(165, 111, 88, 0.14);
+  --olive: #778064;
+  --olive-soft: rgba(119, 128, 100, 0.14);
+  --border-warm: rgba(89, 69, 54, 0.22);
+  --border-subtle: rgba(89, 69, 54, 0.13);
 
   --font-serif: "Instrument Serif", Georgia, "Songti SC", serif;
   --font-sans-en: "Instrument Sans", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -62,11 +63,11 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #e2d7c2;
+  background: var(--ivory);
   color: var(--ink);
   font-family: var(--font-zh);
   font-size: 14px;
-  line-height: 1.65;
+  line-height: 1.72;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -99,66 +100,112 @@ canvas#view {
   color: var(--terra);
 }
 
-/* ==================== 顶部极简栏（零重复空间导航） ==================== */
+/* ==================== 顶部极简栏（左上品牌字标 + 右上 Guided/Explore 切换） ==================== */
 .topbar {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  padding: 22px 32px;
+  padding: 24px 36px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   pointer-events: none;
-  z-index: 12;
+  z-index: 15;
 }
 
 .topbar-left,
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
 }
 
-.topbar button {
+.topbar button,
+.mode-switch {
   pointer-events: auto;
 }
 
 .brand {
   font-family: var(--font-serif);
-  font-size: 30px;
+  font-size: 32px;
   line-height: 1;
   letter-spacing: -0.015em;
-  color: #fbf6ec;
-  text-shadow: 0 2px 14px rgba(32, 23, 15, 0.44);
-  transition: opacity 0.3s ease, color 0.25s ease;
+  color: #f8f5ee;
+  text-shadow: 0 2px 14px rgba(41, 42, 37, 0.42);
+  transition: opacity 0.25s ease, color 0.25s ease, background 0.25s ease;
 }
 
 .brand:hover {
-  opacity: 0.82;
+  opacity: 0.78;
 }
 
-/* 全景模式隐藏顶部小品牌名（由首页主标题承载）；房间模式采用暖象牙轻衬，确保明暗墙面均高对比 */
+/* 首页全景：暖象牙底上清晰深炭墨品牌字标（点击返全景） */
 body[data-mode="overview"] .brand {
-  opacity: 0;
-  pointer-events: none;
+  color: var(--ink);
+  text-shadow: none;
 }
 
-body[data-mode="room"] .brand {
+/* 房间模式：暖象牙轻衬，确保明暗墙面均高对比 */
+body[data-mode="room"] .brand,
+body[data-mode="explore"] .brand {
   color: var(--ink);
   text-shadow: none;
   font-size: 24px;
-  padding: 5px 13px 7px;
+  padding: 5px 14px 7px;
   border-radius: 999px;
-  background: rgba(246, 240, 228, 0.88);
+  background: rgba(234, 230, 220, 0.88);
   border: 1px solid var(--border-warm);
   backdrop-filter: blur(12px);
-  box-shadow: 0 6px 20px rgba(36, 26, 16, 0.12);
+  box-shadow: 0 6px 20px rgba(41, 42, 37, 0.11);
 }
 
-body[data-mode="room"] .index-trigger {
-  opacity: 0;
-  pointer-events: none;
+body[data-mode="room"] .index-trigger,
+body[data-mode="explore"] .index-trigger {
+  display: none;
+}
+
+/* 右上 Guided / Explore 模式切换胶囊 */
+.mode-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(234, 230, 220, 0.84);
+  border: 1px solid var(--border-warm);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 18px rgba(41, 42, 37, 0.08);
+}
+
+.mode-btn {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  color: var(--ink-muted);
+  transition: background 0.24s var(--ease-spring), color 0.22s ease;
+}
+
+.mode-btn:hover {
+  color: var(--ink);
+}
+
+.mode-btn.is-active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.mode-en {
+  font-family: var(--font-sans-en);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.mode-zh {
+  font-size: 11.5px;
+  opacity: 0.82;
 }
 
 .room-bar {
@@ -167,10 +214,10 @@ body[data-mode="room"] .index-trigger {
   gap: 10px;
   padding: 6px 14px;
   border-radius: 999px;
-  background: rgba(246, 240, 228, 0.88);
+  background: rgba(234, 230, 220, 0.90);
   border: 1px solid var(--border-warm);
   backdrop-filter: blur(12px);
-  box-shadow: 0 6px 20px rgba(36, 26, 16, 0.14);
+  box-shadow: 0 6px 20px rgba(41, 42, 37, 0.12);
   color: var(--ink);
   pointer-events: auto;
 }
@@ -188,27 +235,15 @@ body[data-mode="room"] .index-trigger {
 }
 
 .room-bar-sep {
-  color: rgba(102, 91, 76, 0.45);
-}
-
-.room-bar-en {
-  font-family: var(--font-sans-en);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-}
-
-.room-bar-zh {
-  font-size: 12.5px;
-  color: var(--ink-muted);
+  color: var(--stone);
 }
 
 .room-browse {
-  margin-left: 4px;
-  padding: 4px 11px;
+  margin-left: 2px;
+  padding: 4px 12px;
   border-radius: 999px;
   background: var(--ink);
-  color: var(--ivory);
+  color: var(--paper);
   font-size: 12px;
   font-weight: 500;
   transition: background 0.2s ease;
@@ -221,164 +256,305 @@ body[data-mode="room"] .index-trigger {
 .index-trigger {
   padding: 7px 14px;
   border-radius: 999px;
-  background: rgba(246, 240, 228, 0.82);
+  background: rgba(234, 230, 220, 0.82);
   border: 1px solid var(--border-warm);
   backdrop-filter: blur(10px);
   color: var(--ink);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
-  box-shadow: 0 4px 16px rgba(36, 26, 16, 0.1);
+  box-shadow: 0 4px 16px rgba(41, 42, 37, 0.08);
   transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
 .index-trigger:hover {
-  background: var(--ivory);
-  border-color: rgba(114, 94, 70, 0.42);
+  background: var(--paper);
+  border-color: rgba(89, 69, 54, 0.42);
   transform: translateY(-1px);
 }
 
-/* ==================== 全景首页品牌落款与首次引导 ==================== */
+/* ==================== 首页：The House Overview 左侧品牌叙事（占左 ~29%） ==================== */
 .overview-hero {
   position: fixed;
-  top: 34px;
-  left: 36px;
-  max-width: 460px;
-  z-index: 10;
+  top: 50%;
+  left: clamp(32px, 4.2vw, 64px);
+  width: clamp(290px, 28vw, 396px);
+  transform: translateY(-54%);
+  z-index: 11;
   pointer-events: none;
-  transition: opacity 0.45s var(--ease-soft), transform 0.5s var(--ease-spring), visibility 0.45s;
+  transition: opacity 0.48s var(--ease-soft), transform 0.52s var(--ease-spring), visibility 0.48s;
 }
 
 .overview-hero.is-hidden {
   opacity: 0;
-  transform: translateY(-10px);
+  transform: translateY(-60%);
   visibility: hidden;
 }
 
-.hero-role {
-  margin: 0 0 6px;
+.hero-kicker {
+  margin: 0 0 18px;
   font-family: var(--font-sans-en);
-  font-size: 12.5px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
   color: var(--ink-muted);
 }
 
-.hero-title {
-  margin: 0 0 10px;
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(46px, 5.2vw, 66px);
-  line-height: 0.96;
+.hero-headline {
+  margin: 0 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--font-zh);
+  font-weight: 600;
+  font-size: clamp(38px, 3.85vw, 54px);
+  line-height: 1.16;
   letter-spacing: -0.02em;
   color: var(--ink);
-  text-shadow: 0 2px 24px rgba(246, 240, 228, 0.72);
 }
 
-.hero-desc {
-  margin: 0 0 16px;
-  font-size: 14px;
-  line-height: 1.65;
-  color: var(--ink-body);
-  text-shadow: 0 1px 12px rgba(246, 240, 228, 0.85);
+.hero-sub {
+  margin: 0 0 32px;
+  font-size: 14.5px;
+  font-weight: 400;
+  line-height: 1.7;
+  color: var(--ink-muted);
+  letter-spacing: 0.02em;
 }
 
-.first-guide {
-  display: inline-flex;
+.hero-actions {
+  display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  transition: opacity 0.45s ease, transform 0.45s ease;
+  align-items: center;
+  gap: 12px;
+  pointer-events: auto;
 }
 
-.first-guide.is-dismissed {
-  opacity: 0;
-  transform: translateY(4px);
-  pointer-events: none;
-}
-
-.guide-chip {
+.hero-btn-primary {
   display: inline-flex;
   align-items: center;
-  padding: 5px 12px;
+  justify-content: center;
+  padding: 11px 24px;
   border-radius: 999px;
-  background: rgba(247, 242, 232, 0.82);
-  border: 1px solid var(--border-warm);
-  backdrop-filter: blur(8px);
-  font-size: 12px;
-  color: var(--ink-body);
-  box-shadow: 0 4px 12px rgba(42, 31, 20, 0.08);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  box-shadow: 0 10px 26px rgba(41, 42, 37, 0.16);
+  transition: background 0.24s var(--ease-spring), transform 0.24s var(--ease-spring), box-shadow 0.24s ease;
 }
 
-/* ==================== 全景五房间悬浮导视牌 ==================== */
-.overview-pins {
+.hero-btn-primary:hover {
+  background: var(--walnut);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 30px rgba(41, 42, 37, 0.22);
+}
+
+.hero-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: rgba(245, 242, 234, 0.68);
+  border: 1px solid rgba(89, 69, 54, 0.26);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+}
+
+.hero-btn-secondary:hover {
+  background: var(--paper);
+  border-color: var(--terra);
+  color: var(--terra);
+}
+
+/* 首页底部克制进入提示 */
+.overview-hint {
+  position: fixed;
+  left: clamp(32px, 4.2vw, 64px);
+  bottom: 30px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  letter-spacing: 0.03em;
+  pointer-events: none;
+  transition: opacity 0.45s ease, transform 0.45s ease, visibility 0.45s;
+}
+
+.overview-hint.is-dismissed,
+body:not([data-mode="overview"]) .overview-hint {
+  opacity: 0;
+  transform: translateY(6px);
+  visibility: hidden;
+}
+
+.hint-line {
+  width: 24px;
+  height: 1px;
+  background: var(--stone);
+}
+
+/* ==================== 首页五个建筑式长引线标签（Architectural Callouts） ==================== */
+.callout-svg {
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
   z-index: 9;
   transition: opacity 0.35s ease, visibility 0.35s;
 }
 
-.overview-pins.is-hidden {
+.callout-svg.is-hidden,
+.overview-callouts.is-hidden {
   opacity: 0;
   visibility: hidden;
+  pointer-events: none;
 }
 
-.room-pin {
+.callout-line {
+  fill: none;
+  stroke: rgba(119, 116, 107, 0.64);
+  stroke-width: 1;
+  transition: stroke 0.22s ease, opacity 0.25s ease;
+}
+
+.callout-dot {
+  fill: var(--ink-muted);
+  transition: fill 0.22s ease, r 0.22s ease, opacity 0.25s ease;
+}
+
+.callout-ring {
+  fill: none;
+  stroke: var(--terra);
+  stroke-width: 1;
+  opacity: 0;
+  transition: opacity 0.24s ease;
+}
+
+.callout-group.is-occluded .callout-line,
+.callout-group.is-occluded .callout-dot {
+  opacity: 0.36;
+}
+
+.callout-group.is-active .callout-line {
+  stroke: var(--terra);
+  opacity: 1;
+}
+
+.callout-group.is-active .callout-dot {
+  fill: var(--terra);
+  opacity: 1;
+}
+
+.callout-group.is-active .callout-ring {
+  opacity: 0.55;
+}
+
+.overview-callouts {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  transition: opacity 0.35s ease, visibility 0.35s;
+}
+
+.arch-callout {
   position: absolute;
   top: 0;
   left: 0;
   pointer-events: auto;
   display: inline-flex;
-  align-items: baseline;
-  gap: 7px;
-  padding: 6px 13px;
-  border-radius: 999px;
-  background: rgba(248, 243, 233, 0.90);
-  border: 1px solid rgba(114, 94, 70, 0.28);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 8px 24px rgba(38, 28, 18, 0.14);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 2px 4px 6px;
+  text-align: left;
   color: var(--ink);
   white-space: nowrap;
-  transform: translate(-50%, -50%);
-  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+  transition: opacity 0.25s ease, color 0.2s ease;
 }
 
-.room-pin::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 100%;
-  width: 1px;
-  height: 16px;
-  background: linear-gradient(180deg, rgba(114, 94, 70, 0.45), rgba(114, 94, 70, 0));
-  transform: translateX(-50%);
-  pointer-events: none;
+.arch-callout.is-right-aligned {
+  align-items: flex-end;
+  text-align: right;
 }
 
-.room-pin:hover,
-.room-pin:focus-visible {
-  background: var(--walnut);
-  border-color: var(--walnut);
-  color: var(--ivory);
-  box-shadow: 0 12px 28px rgba(36, 24, 14, 0.26);
-  z-index: 2;
+.arch-callout.is-occluded {
+  opacity: 0.44;
 }
 
-.room-pin-en {
+.arch-callout:hover,
+.arch-callout:focus-visible,
+.arch-callout.is-active {
+  opacity: 1;
+}
+
+.arch-callout-code {
   font-family: var(--font-sans-en);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-}
-
-.room-pin-zh {
   font-size: 12px;
-  color: var(--ink-muted);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  line-height: 1.25;
+  text-shadow: 0 0 10px rgba(234, 230, 220, 0.92);
   transition: color 0.2s ease;
 }
 
-.room-pin:hover .room-pin-zh,
-.room-pin:focus-visible .room-pin-zh {
-  color: rgba(246, 240, 228, 0.84);
+.arch-callout-zh {
+  font-family: var(--font-zh);
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--ink-muted);
+  line-height: 1.3;
+  text-shadow: 0 0 10px rgba(234, 230, 220, 0.92);
+  transition: color 0.2s ease;
+}
+
+.arch-callout-sub {
+  font-family: var(--font-sans-en);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--terra);
+  letter-spacing: 0.02em;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-height 0.24s var(--ease-spring), opacity 0.2s ease;
+}
+
+.arch-callout:hover .arch-callout-code,
+.arch-callout:focus-visible .arch-callout-code,
+.arch-callout.is-active .arch-callout-code {
+  color: var(--terra);
+}
+
+.arch-callout:hover .arch-callout-zh,
+.arch-callout:focus-visible .arch-callout-zh,
+.arch-callout.is-active .arch-callout-zh {
+  color: var(--ink);
+}
+
+.arch-callout:hover .arch-callout-sub,
+.arch-callout:focus-visible .arch-callout-sub,
+.arch-callout.is-active .arch-callout-sub {
+  max-height: 18px;
+  opacity: 1;
+}
+
+/* 移动端紧凑编号热点 & 底部空间速览（桌面隐藏） */
+.mobile-overview-bar {
+  display: none;
+}
+
+.arch-pin-mobile {
+  display: none;
 }
 
 /* ==================== 首次长廊引导 / 门提示 / 展品悬停标签 ==================== */
@@ -1374,8 +1550,25 @@ body.reader-open .island {
     padding: 14px 16px;
   }
 
+  .topbar-right {
+    gap: 8px;
+  }
+
   .brand {
-    font-size: 24px;
+    font-size: 25px;
+  }
+
+  .mode-btn {
+    padding: 4px 9px;
+  }
+
+  .mode-zh {
+    display: none;
+  }
+
+  .index-trigger {
+    padding: 5px 10px;
+    font-size: 12px;
   }
 
   .room-bar {
@@ -1383,24 +1576,134 @@ body.reader-open .island {
     gap: 7px;
   }
 
-  .room-bar-zh {
+  .overview-hero {
+    top: 64px;
+    left: 18px;
+    right: 18px;
+    width: auto;
+    transform: none;
+  }
+
+  .overview-hero.is-hidden {
+    transform: translateY(-8px);
+  }
+
+  .hero-kicker {
+    margin-bottom: 8px;
+    font-size: 11px;
+  }
+
+  .hero-headline {
+    margin-bottom: 8px;
+    font-size: 32px;
+    line-height: 1.18;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0;
+  }
+
+  .hero-sub {
+    margin-bottom: 14px;
+    font-size: 13px;
+  }
+
+  .hero-actions {
+    gap: 8px;
+  }
+
+  .hero-btn-primary,
+  .hero-btn-secondary {
+    padding: 8px 16px;
+    font-size: 13px;
+  }
+
+  .overview-hint {
     display: none;
   }
 
-  .overview-hero {
-    top: 18px;
-    left: 18px;
-    right: 98px;
-    max-width: none;
+  /* 移动端关闭长引线，改为紧凑编号圆点热点 + 底部五空间快捷条 */
+  .callout-svg {
+    display: none;
   }
 
-  .hero-title {
-    font-size: 40px;
+  .arch-callout {
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    transform: translate(-50%, -50%);
   }
 
-  .hero-desc {
-    font-size: 13px;
-    margin-bottom: 10px;
+  .arch-callout-code,
+  .arch-callout-zh,
+  .arch-callout-sub {
+    display: none;
+  }
+
+  .arch-pin-mobile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(245, 242, 234, 0.92);
+    border: 1px solid rgba(89, 69, 54, 0.34);
+    font-family: var(--font-sans-en);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink);
+    box-shadow: 0 4px 12px rgba(41, 42, 37, 0.16);
+  }
+
+  .arch-callout.is-active .arch-pin-mobile {
+    background: var(--terra);
+    border-color: var(--terra);
+    color: var(--paper);
+  }
+
+  body[data-mode="overview"] .mobile-overview-bar {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: 14px;
+    z-index: 12;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    padding: 5px 4px;
+    border-radius: 18px;
+    background: rgba(245, 242, 234, 0.92);
+    border: 1px solid var(--border-warm);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 10px 26px rgba(41, 42, 37, 0.14);
+  }
+
+  .mob-room-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 5px 2px;
+    border-radius: 12px;
+    color: var(--ink);
+    min-width: 0;
+  }
+
+  .mob-room-btn strong {
+    font-family: var(--font-sans-en);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .mob-room-btn span {
+    font-size: 10px;
+    color: var(--ink-muted);
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
   }
 
   .island {

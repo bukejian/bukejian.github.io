@@ -41,9 +41,9 @@
 
   const scene = new T.Scene();
   const corridorFogColor = new T.Color(0xe3d8c4).convertSRGBToLinear();
-  const overviewFogColor = new T.Color(0xe6dcc8).convertSRGBToLinear();
+  const overviewFogColor = new T.Color(0xeae6dc).convertSRGBToLinear();
   const corridorFog = new T.Fog(corridorFogColor, 34, 118);
-  const overviewFog = new T.Fog(overviewFogColor, 46, 112);
+  const overviewFog = new T.Fog(overviewFogColor, 52, 126);
   scene.background = overviewFogColor;
   scene.fog = overviewFog;
 
@@ -90,11 +90,11 @@
   const overviewStage = new T.Group();
   overviewStage.name = 'OverviewArchitecturalDiorama';
   {
-    const plinthMat = new T.MeshLambertMaterial({ color: new T.Color(0xdfd3be).convertSRGBToLinear() });
-    const plinthRimMat = new T.MeshLambertMaterial({ color: new T.Color(0xcab99c).convertSRGBToLinear() });
-    const studioGroundMat = new T.MeshLambertMaterial({ color: new T.Color(0xdccfb9).convertSRGBToLinear() });
-    const wallCapMat = new T.MeshLambertMaterial({ color: new T.Color(0xeae0ce).convertSRGBToLinear(), side: T.DoubleSide });
-    const sectionCapMat = new T.MeshLambertMaterial({ color: new T.Color(0xd8cab2).convertSRGBToLinear() });
+    const plinthMat = new T.MeshLambertMaterial({ color: new T.Color(0xdfd9cc).convertSRGBToLinear() });
+    const plinthRimMat = new T.MeshLambertMaterial({ color: new T.Color(0xc9c2b7).convertSRGBToLinear() });
+    const studioGroundMat = new T.MeshLambertMaterial({ color: new T.Color(0xe4dfd4).convertSRGBToLinear() });
+    const wallCapMat = new T.MeshLambertMaterial({ color: new T.Color(0xebe7de).convertSRGBToLinear(), side: T.DoubleSide });
+    const sectionCapMat = new T.MeshLambertMaterial({ color: new T.Color(0xd7d0c4).convertSRGBToLinear() });
 
     // 宽阔柔暖建筑展台大地延伸层（远端平滑融进 overviewFog，消除任何地平硬切线）
     const groundDisc = new T.Mesh(new T.CylinderGeometry(148, 148, 0.2, 64), studioGroundMat);
@@ -154,13 +154,13 @@
   }
   scene.add(overviewStage);
 
-  // 全景房间悬停柔和暖光指示框（鼠标移到导视牌时在对应房间上方温柔点亮）
+  // 全景房间悬停柔和暖光指示框（鼠标移到建筑长引线时在对应房间上方温柔点亮）
   const roomHighlights = {};
   for (const z of zones) {
     const isGarden = z.id === 'courtyard';
     const geo = new T.EdgesGeometry(new T.BoxGeometry(isGarden ? 6.2 : 4.9, 0.14, isGarden ? 9.0 : 5.7));
     const mat = new T.LineBasicMaterial({
-      color: new T.Color(0xa65c3e).convertSRGBToLinear(),
+      color: new T.Color(0xa56f58).convertSRGBToLinear(),
       transparent: true,
       opacity: 0,
     });
@@ -265,6 +265,18 @@
         }
         if (/Gobo/i.test(nm)) {
           o.visible = false;
+        } else if (/OutGardenWall|OutTerraceFloor|OutOlive|OutTrunk/i.test(nm)) {
+          // Lab 窗外假外景：仅在进入房间/长廊时显示，全景建筑剖面隐藏以保持建筑轮廓完整利落且不撞左侧文案！
+          o.userData.overviewHide = true;
+          if (/OutOlive/i.test(nm)) {
+            o.material = new T.MeshLambertMaterial({
+              map, alphaTest: 0.36, transparent: false, side: T.DoubleSide, color: 0xffffff,
+            });
+          } else if (map) {
+            o.material = new T.MeshLambertMaterial({ map, side: T.DoubleSide, color: 0xf6f0e4 });
+          } else {
+            o.material = new T.MeshLambertMaterial({ color: old?.color || 0x7a6550 });
+          }
         } else if (/MonsteraLeaf|Olive|ShelfIvy|Foliage|PlantLeaf|Vine|Lav/i.test(nm)) {
           o.material = new T.MeshLambertMaterial({
             map, alphaTest: 0.36, transparent: false, side: T.DoubleSide, color: 0xffffff,
@@ -422,6 +434,9 @@
     for (const seg of pool) {
       seg.group.visible = !showDioramaOnly || seg.index === 0;
       seg.roof.visible = !showDioramaOnly;
+      seg.body.traverse(o => {
+        if (o.userData && o.userData.overviewHide) o.visible = !showDioramaOnly;
+      });
       seg.group.updateMatrixWorld(true);
     }
 
@@ -592,20 +607,42 @@
 
   /* ==================== 6. 状态机、全景轨道、平滑转场与视角控制 ==================== */
   let mode = 'overview'; // overview | guided | room | free | reading
+  let navMode = (() => {
+    try { return localStorage.getItem('rizet_nav_mode') === 'explore' ? 'explore' : 'guided'; }
+    catch { return 'guided'; }
+  })();
   let p = 0;
   let targetP = 0;
   let enteredDeepCorridor = false; // 记录是否已深入无限长廊（防止在无限长廊后退时误触退回全景）
   let overviewExitAccum = 0;
 
-  // 全景轨道相机参数（默认 3/4 建筑模型黄金视角，可自由环绕且松开保持角度）
-  const orbitTarget = V(0.5, 0.85, -16.0);
+  // 光学中心偏移比例（1 = 桌面首页建筑居中于右侧 ~70% 视域；0 = 长廊/房间标准居中）
+  let viewOffsetWeight = 1;
+  function applyCameraViewOffset(weight) {
+    viewOffsetWeight = clamp(weight, 0, 1);
+    const portrait = innerWidth < 780;
+    if (!portrait && viewOffsetWeight > 0.001) {
+      const shiftX = -Math.round(innerWidth * 0.165 * viewOffsetWeight);
+      const shiftY = -Math.round(innerHeight * 0.045 * viewOffsetWeight);
+      camera.setViewOffset(innerWidth, innerHeight, shiftX, shiftY, innerWidth, innerHeight);
+    } else {
+      camera.clearViewOffset();
+    }
+  }
+
+  function overviewDesktopRadius() {
+    return innerWidth < 1360 ? 48.0 : 45.0;
+  }
+
+  // 全景轨道相机参数（默认 3/4 建筑模型黄金视角，留足上方纯净暖象牙画幅给建筑长引线）
+  const orbitTarget = V(0.5, 0.8, -16.0);
   const orbit = {
-    az: 0.64,
-    el: 0.54,
-    radius: 32.5,
-    targetAz: 0.64,
-    targetEl: 0.54,
-    targetRadius: 32.5,
+    az: 0.62,
+    el: 0.52,
+    radius: overviewDesktopRadius(),
+    targetAz: 0.62,
+    targetEl: 0.52,
+    targetRadius: overviewDesktopRadius(),
   };
 
   // 长廊左键原地观察偏角（松开保持，再次滚轮平滑回正）
@@ -660,11 +697,12 @@
 
   function applyOverviewCameraInstant() {
     const portrait = innerWidth < 780;
-    orbit.radius = orbit.targetRadius = portrait ? 50.0 : 32.5;
-    orbit.el = orbit.targetEl = portrait ? 0.68 : 0.54;
+    orbit.radius = orbit.targetRadius = portrait ? 52.0 : overviewDesktopRadius();
+    orbit.el = orbit.targetEl = portrait ? 0.64 : 0.52;
     pos.copy(getOrbitPos(orbit.az, orbit.el, orbit.radius));
     look.copy(orbitTarget);
-    camera.fov = portrait ? 44 : 38;
+    camera.fov = portrait ? 44 : 36;
+    applyCameraViewOffset(portrait ? 0 : 1);
     camera.updateProjectionMatrix();
     camera.lookAt(look);
   }
@@ -682,7 +720,7 @@
     );
   }
 
-  function startTransition({ duration, fromPos, midPos, toPos, fromLook, toLook, fromFov, toFov, onProgress, onDone }) {
+  function startTransition({ duration, fromPos, midPos, toPos, fromLook, toLook, fromFov, toFov, fromOffset, toOffset, onProgress, onDone }) {
     transitionSeq++;
     const id = transitionSeq;
     const dur = reduced ? 0.01 : duration;
@@ -697,6 +735,8 @@
       toLook: toLook.clone(),
       fromFov: fromFov ?? camera.fov,
       toFov: toFov ?? camera.fov,
+      fromOffset: fromOffset ?? viewOffsetWeight,
+      toOffset: toOffset ?? 0,
       onProgress,
       onDone,
     };
@@ -707,10 +747,34 @@
     transition = null;
   }
 
+  function setNavModePreference(next) {
+    navMode = next === 'explore' ? 'explore' : 'guided';
+    try { localStorage.setItem('rizet_nav_mode', navMode); } catch {}
+    document.body.dataset.navMode = navMode;
+    const gBtn = $('#modeGuided');
+    const eBtn = $('#modeExplore');
+    if (gBtn && eBtn) {
+      gBtn.classList.toggle('is-active', navMode === 'guided');
+      gBtn.setAttribute('aria-pressed', String(navMode === 'guided'));
+      eBtn.classList.toggle('is-active', navMode === 'explore');
+      eBtn.setAttribute('aria-pressed', String(navMode === 'explore'));
+    }
+    const primaryBtn = $('#heroPrimaryAction');
+    if (primaryBtn) primaryBtn.textContent = navMode === 'explore' ? '开始探索' : '进入长廊';
+    const hintText = $('#overviewHintText');
+    if (hintText) {
+      hintText.textContent = navMode === 'explore'
+        ? '拖动环绕建筑 · 点击房间或「开始探索」进入室内'
+        : '拖动环绕建筑 · 滚动进入长廊';
+    }
+  }
+  setNavModePreference(navMode);
+
   function dismissOverviewGuide() {
     if (overviewGuideDismissed) return;
     overviewGuideDismissed = true;
-    $('#overviewGuide').classList.add('is-dismissed');
+    const hint = $('#overviewHint');
+    if (hint) hint.classList.add('is-dismissed');
   }
 
   function showCorridorGuideOnce() {
@@ -737,9 +801,14 @@
     if (newMode === 'room' && activeRoom) document.body.dataset.room = activeRoom.id;
     else delete document.body.dataset.room;
 
-    $('#overviewHero').classList.toggle('is-hidden', newMode !== 'overview');
-    $('#overviewPins').classList.toggle('is-hidden', newMode !== 'overview');
+    const isOverview = newMode === 'overview';
+    $('#overviewHero').classList.toggle('is-hidden', !isOverview);
+    $('#overviewCallouts').classList.toggle('is-hidden', !isOverview);
+    $('#calloutSvg').classList.toggle('is-hidden', !isOverview);
     $('#roomBar').hidden = newMode !== 'room';
+    // 任务书第六章：全景不显示灵动岛；长廊与房间显示；阅读器打开时隐藏
+    const isl = $('#island');
+    if (isl) isl.hidden = isOverview || newMode === 'reading';
 
     if (newMode !== 'guided') hideDoorAction();
     if (newMode !== 'room' && newMode !== 'free') hideObjectTag();
@@ -795,8 +864,8 @@
     corridorLookYaw = 0;
     corridorLookPitch = 0;
     const portrait = innerWidth < 780;
-    orbit.targetRadius = portrait ? 50.0 : 32.5;
-    orbit.targetEl = portrait ? 0.68 : 0.54;
+    orbit.targetRadius = portrait ? 52.0 : overviewDesktopRadius();
+    orbit.targetEl = portrait ? 0.64 : 0.52;
     const toPos = getOrbitPos(orbit.az, orbit.targetEl, orbit.targetRadius);
     const midPos = V(pos.x * 0.5 + toPos.x * 0.5, Math.max(pos.y + 6.5, 10.5), pos.z * 0.4 + toPos.z * 0.6);
 
@@ -810,7 +879,9 @@
       fromLook: look,
       toLook: orbitTarget,
       fromFov: camera.fov,
-      toFov: portrait ? 44 : 38,
+      toFov: portrait ? 44 : 36,
+      fromOffset: viewOffsetWeight,
+      toOffset: portrait ? 0 : 1,
       onProgress: t => {
         if (!switchedToDiorama && t > 0.32) {
           switchedToDiorama = true;
@@ -970,60 +1041,243 @@
     setModeUI('free');
   }
 
-  /* ==================== 7. 全景五房间悬浮导视牌 + 智能防重叠避让 ==================== */
-  const pinEls = {};
-  const overviewPinsHost = $('#overviewPins');
-  for (const z of zones) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'room-pin';
-    btn.dataset.room = z.id;
-    btn.innerHTML = `<span class="room-pin-en">${z.label}</span><span class="room-pin-zh">${z.zh}</span>`;
-    btn.addEventListener('pointerenter', () => { roomHighlights[z.id].target = 0.9; });
-    btn.addEventListener('pointerleave', () => { roomHighlights[z.id].target = 0; });
-    btn.addEventListener('click', () => enterRoom(z.id));
-    overviewPinsHost.append(btn);
-    pinEls[z.id] = btn;
+  /* ==================== 7. 首页五个建筑式长引线标签（Architectural Callouts） ==================== */
+  const calloutSvg = $('#calloutSvg');
+  const calloutHost = $('#overviewCallouts');
+  const mobileOverviewBar = $('#mobileOverviewBar');
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const callouts = {};
+  let hoveredCalloutId = null;
+
+  function setCalloutHover(roomId) {
+    hoveredCalloutId = roomId;
+    for (const z of zones) {
+      const on = z.id === roomId;
+      roomHighlights[z.id].target = on ? 0.92 : 0;
+      callouts[z.id].el.classList.toggle('is-active', on);
+      callouts[z.id].svgGroup.classList.toggle('is-active', on);
+    }
   }
 
-  function updateOverviewPins() {
-    if (mode !== 'overview' || !assetsReady) return;
-    const projected = [];
-    for (const z of zones) {
-      const anchor = V(z.id === 'courtyard' ? 6.4 : -4.75, z.id === 'courtyard' ? 2.8 : 4.25, z.z);
-      const p3 = anchor.clone().project(camera);
-      const el = pinEls[z.id];
-      if (p3.z > 1 || p3.z < -1) {
-        el.style.opacity = '0';
-        el.style.pointerEvents = 'none';
-        continue;
+  for (const z of zones) {
+    const g = document.createElementNS(SVG_NS, 'g');
+    g.setAttribute('class', 'callout-group');
+    const poly = document.createElementNS(SVG_NS, 'polyline');
+    poly.setAttribute('class', 'callout-line');
+    const ring = document.createElementNS(SVG_NS, 'circle');
+    ring.setAttribute('class', 'callout-ring');
+    ring.setAttribute('r', '6.5');
+    const dot = document.createElementNS(SVG_NS, 'circle');
+    dot.setAttribute('class', 'callout-dot');
+    dot.setAttribute('r', '2.7');
+    g.append(poly, ring, dot);
+    calloutSvg.append(g);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'arch-callout';
+    btn.dataset.room = z.id;
+    btn.setAttribute('aria-label', `${z.num} ${z.label} ${z.zh}`);
+    btn.innerHTML = `
+      <span class="arch-callout-code">${z.num} / ${z.code}</span>
+      <span class="arch-callout-zh">${z.zh}</span>
+      <span class="arch-callout-sub">${z.subEn}</span>
+      <span class="arch-pin-mobile">${z.num}</span>
+    `;
+    btn.addEventListener('pointerenter', () => setCalloutHover(z.id));
+    btn.addEventListener('pointerleave', () => setCalloutHover(null));
+    btn.addEventListener('focus', () => setCalloutHover(z.id));
+    btn.addEventListener('blur', () => setCalloutHover(null));
+    btn.addEventListener('click', () => {
+      setCalloutHover(null);
+      enterRoom(z.id);
+    });
+    calloutHost.append(btn);
+
+    const mobBtn = document.createElement('button');
+    mobBtn.type = 'button';
+    mobBtn.className = 'mob-room-btn';
+    mobBtn.dataset.room = z.id;
+    mobBtn.innerHTML = `<strong>${z.num} ${z.label}</strong><span>${z.zh}</span>`;
+    mobBtn.addEventListener('click', () => enterRoom(z.id));
+    mobileOverviewBar.append(mobBtn);
+
+    callouts[z.id] = { z, el: btn, svgGroup: g, poly, dot, ring, lastPts: null };
+  }
+
+  function segsIntersect(a, b, c, d) {
+    const ccw = (p1, p2, p3) => (p3.y - p1.y) * (p2.x - p1.x) > (p2.y - p1.y) * (p3.x - p1.x);
+    return ccw(a, c, d) !== ccw(b, c, d) && ccw(a, b, c) !== ccw(a, b, d);
+  }
+
+  function distributeSlots(items, minY, maxY, minGap) {
+    items.sort((a, b) => a.desiredY - b.desiredY);
+    for (let i = 0; i < items.length; i++) {
+      items[i].ly = clamp(items[i].desiredY, minY, maxY);
+      if (i > 0 && items[i].ly < items[i - 1].ly + minGap) {
+        items[i].ly = items[i - 1].ly + minGap;
       }
-      el.style.opacity = '1';
-      el.style.pointerEvents = 'auto';
-      const sx = clamp((p3.x + 1) * 0.5 * innerWidth, 72, innerWidth - 72);
-      const sy = clamp((1 - p3.y) * 0.5 * innerHeight, 76, innerHeight - 108);
-      projected.push({ id: z.id, el, x: sx, y: sy, w: el.offsetWidth || 126, h: el.offsetHeight || 34 });
     }
-    // 迭代排斥算法：确保任意环绕角度下 5 个导视牌绝不互相重叠！
-    for (let iter = 0; iter < 4; iter++) {
-      for (let i = 0; i < projected.length; i++) {
-        for (let j = i + 1; j < projected.length; j++) {
-          const a = projected[i];
-          const b = projected[j];
-          const dx = b.x - a.x;
-          const dy = b.y - a.y;
-          const minX = (a.w + b.w) * 0.5 + 10;
-          const minY = (a.h + b.h) * 0.5 + 8;
-          if (Math.abs(dx) < minX && Math.abs(dy) < minY) {
-            const pushY = (minY - Math.abs(dy)) * 0.54 * (dy >= 0 ? 1 : -1);
-            a.y = clamp(a.y - pushY, 72, innerHeight - 106);
-            b.y = clamp(b.y + pushY, 72, innerHeight - 106);
-          }
+    if (items.length && items[items.length - 1].ly > maxY) {
+      let over = items[items.length - 1].ly - maxY;
+      for (let i = items.length - 1; i >= 0; i--) {
+        items[i].ly = Math.max(minY, items[i].ly - over);
+        if (i > 0 && items[i - 1].ly > items[i].ly - minGap) {
+          over = items[i - 1].ly - (items[i].ly - minGap);
+        } else {
+          over = 0;
         }
       }
     }
-    for (const item of projected) {
-      item.el.style.transform = `translate(${item.x.toFixed(1)}px, ${item.y.toFixed(1)}px) translate(-50%, -50%)`;
+  }
+
+  function updateOverviewCallouts() {
+    if (mode !== 'overview' || !assetsReady) return;
+    const W = innerWidth;
+    const H = innerHeight;
+    const portrait = W < 780;
+
+    if (!portrait) {
+      calloutSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    }
+
+    const items = [];
+    const camPos = camera.position;
+    const centerDist = camPos.distanceTo(orbitTarget);
+
+    for (const z of zones) {
+      const isGarden = z.id === 'courtyard';
+      const anchor = V(isGarden ? 5.2 : -4.75, isGarden ? 1.35 : 2.55, z.z);
+      const p3 = anchor.clone().project(camera);
+      const c = callouts[z.id];
+      if (p3.z > 1 || p3.z < -1) {
+        c.el.style.opacity = '0';
+        c.el.style.pointerEvents = 'none';
+        c.svgGroup.style.display = 'none';
+        continue;
+      }
+      c.el.style.opacity = '';
+      c.el.style.pointerEvents = 'auto';
+      c.svgGroup.style.display = '';
+
+      const ax = (p3.x + 1) * 0.5 * W;
+      const ay = (1 - p3.y) * 0.5 * H;
+      const dist = camPos.distanceTo(anchor);
+      // 背面环绕建筑外墙时，远侧房间锚点轻柔弱化（不遮蔽主体、悬停可立刻高亮）
+      const occluded = !isGarden && camPos.x < -7.6 && dist > centerDist + 1.2
+        || (isGarden && camPos.x < -9.5 && dist > centerDist + 4.5);
+
+      c.el.classList.toggle('is-occluded', occluded);
+      c.svgGroup.classList.toggle('is-occluded', occluded);
+
+      items.push({
+        id: z.id,
+        c,
+        ax,
+        ay,
+        w: Math.max(106, c.el.offsetWidth || 112),
+        h: Math.max(38, c.el.offsetHeight || 42),
+      });
+    }
+
+    if (portrait) {
+      // 移动端：紧凑编号圆点直接落在建筑锚点上，做轻量防重叠排斥
+      for (const it of items) {
+        it.px = clamp(it.ax, 28, W - 28);
+        it.py = clamp(it.ay, 215, H - 110);
+      }
+      for (let iter = 0; iter < 4; iter++) {
+        for (let i = 0; i < items.length; i++) {
+          for (let j = i + 1; j < items.length; j++) {
+            const dx = items[j].px - items[i].px;
+            const dy = items[j].py - items[i].py;
+            const d = Math.hypot(dx, dy);
+            if (d < 36) {
+              const push = (36 - d) * 0.52;
+              const nx = d > 0.1 ? dx / d : 0;
+              const ny = d > 0.1 ? dy / d : 1;
+              items[i].px = clamp(items[i].px - nx * push, 28, W - 28);
+              items[i].py = clamp(items[i].py - ny * push, 215, H - 110);
+              items[j].px = clamp(items[j].px + nx * push, 28, W - 28);
+              items[j].py = clamp(items[j].py + ny * push, 215, H - 110);
+            }
+          }
+        }
+      }
+      for (const it of items) {
+        it.c.el.classList.remove('is-right-aligned');
+        it.c.el.style.transform = `translate(${it.px.toFixed(1)}px, ${it.py.toFixed(1)}px) translate(-50%, -50%)`;
+      }
+      return;
+    }
+
+    // 桌面端：经典建筑剖面制图长引线 —— 统一向上引出至建筑上缘之外的纯净暖象牙留白带！
+    // 按锚点屏幕 X 从左到右严格单调排布，确保：
+    // 1) 文字全部落在建筑上方纯净浅底上，零树叶/深墙遮挡；
+    // 2) 左界严格 >= 33% 绝不碰触左侧品牌叙事；右界严格留边；
+    // 3) 5 条垂直+轻微斜折 1px 建筑标尺引线在任意环绕角度 100% 零交叉、零文字重叠！
+    const byX = [...items].sort((a, b) => a.ax - b.ax);
+    const bandLeft = Math.max(W * 0.34, 424);
+    const bandRight = W - 40;
+    const minColGap = 18;
+    const topBandY = 128; // 顶栏下方纯净暖象牙留白带基准高度（位于建筑轮廓之上）
+
+    // 水平防重叠分布：每个标签尽量贴近自己锚点的 X，再双向推开确保零碰撞
+    for (const it of byX) {
+      it.lx = clamp(it.ax - it.w * 0.5, bandLeft, bandRight - it.w);
+    }
+    for (let i = 1; i < byX.length; i++) {
+      const prev = byX[i - 1];
+      if (byX[i].lx < prev.lx + prev.w + minColGap) {
+        byX[i].lx = prev.lx + prev.w + minColGap;
+      }
+    }
+    if (byX.length && byX[byX.length - 1].lx + byX[byX.length - 1].w > bandRight) {
+      let over = byX[byX.length - 1].lx + byX[byX.length - 1].w - bandRight;
+      for (let i = byX.length - 1; i >= 0; i--) {
+        byX[i].lx = Math.max(bandLeft, byX[i].lx - over);
+        if (i > 0 && byX[i - 1].lx + byX[i - 1].w + minColGap > byX[i].lx) {
+          over = byX[i - 1].lx + byX[i - 1].w + minColGap - byX[i].lx;
+        } else {
+          over = 0;
+        }
+      }
+    }
+
+    // 阶梯错落高度（按锚点真实前后景微调高低，避免任意斜折线穿过邻项水平底线）
+    for (let i = 0; i < byX.length; i++) {
+      const it = byX[i];
+      const maxTopY = Math.min(234, it.ay - 48);
+      // 奇数项略低 28px，若右侧紧邻项锚点更靠左则抬高 28px 让出折线通道
+      const stepOffset = i % 2 === 1 ? 30 : 0;
+      it.ly = clamp(topBandY + stepOffset, 118, Math.max(118, maxTopY));
+    }
+
+    for (let i = 0; i < byX.length; i++) {
+      const it = byX[i];
+      const anchorX = it.ax;
+      const anchorY = it.ay;
+      // 尽量从标签靠锚点一侧垂直引出，避免长斜线扫过相邻标签底线
+      const stemX = clamp(anchorX, it.lx + 2, it.lx + it.w - 2);
+      const lineEndX = Math.abs(stemX - it.lx) <= Math.abs(stemX - (it.lx + it.w)) ? it.lx + it.w : it.lx;
+
+      it.c.el.classList.remove('is-right-aligned');
+      it.c.el.style.transform = `translate(${it.lx.toFixed(1)}px, ${(it.ly - it.h + 4).toFixed(1)}px)`;
+      it.c.dot.setAttribute('cx', anchorX.toFixed(1));
+      it.c.dot.setAttribute('cy', anchorY.toFixed(1));
+      it.c.ring.setAttribute('cx', anchorX.toFixed(1));
+      it.c.ring.setAttribute('cy', anchorY.toFixed(1));
+
+      const bendY = Math.min(anchorY - 14, it.ly + 16);
+      const pts = Math.abs(anchorX - stemX) < 5
+        ? `${anchorX.toFixed(1)},${anchorY.toFixed(1)} ${stemX.toFixed(1)},${it.ly.toFixed(1)} ${lineEndX.toFixed(1)},${it.ly.toFixed(1)}`
+        : `${anchorX.toFixed(1)},${anchorY.toFixed(1)} ${anchorX.toFixed(1)},${Math.max(it.ly + 12, bendY).toFixed(1)} ${stemX.toFixed(1)},${it.ly.toFixed(1)} ${lineEndX.toFixed(1)},${it.ly.toFixed(1)}`;
+      it.c.poly.setAttribute('points', pts);
+      it.c.lastPts = [
+        { x: anchorX, y: anchorY },
+        { x: stemX, y: it.ly },
+        { x: lineEndX, y: it.ly },
+      ];
     }
   }
 
@@ -1189,6 +1443,8 @@
       const prj = anchor.project(camera);
       if (prj.z > -1 && prj.z < 1 && Math.abs(prj.x) < 0.88) {
         activeDoorCue = bestDoor.zone;
+        const lbl = $('#doorActionLabel');
+        if (lbl) lbl.textContent = `${bestDoor.zone.label} · ${bestDoor.zone.zh}`;
         doorActionEl.setAttribute('aria-label', `进入 ${bestDoor.zone.label} ${bestDoor.zone.zh}`);
         doorActionEl.hidden = false;
         const sx = clamp((prj.x + 1) * 0.5 * innerWidth, 100, innerWidth - 100);
@@ -1891,20 +2147,38 @@
   $('#indexBtn').onclick = () => openReader({ scope: 'all' });
   $('#readerClose').onclick = () => closeReader(false);
   $('#readerBackdrop').onclick = () => closeReader(false);
-  $('#overviewGuide').addEventListener('click', () => enterCorridorFromOverview());
+
+  $('#modeGuided').onclick = () => setNavModePreference('guided');
+  $('#modeExplore').onclick = () => setNavModePreference('explore');
+
+  $('#heroPrimaryAction').onclick = () => {
+    dismissOverviewGuide();
+    if (navMode === 'explore') enterRoom('lab');
+    else enterCorridorFromOverview();
+  };
+  $('#heroSecondaryAction').onclick = () => {
+    dismissOverviewGuide();
+    openReader({ scope: 'work', itemId: 'actape' });
+  };
 
   window.addEventListener('resize', () => {
     renderer.setSize(innerWidth, innerHeight, false);
     camera.aspect = innerWidth / innerHeight;
     if (mode === 'overview') {
-      orbit.targetRadius = innerWidth < 780 ? 50.0 : 32.5;
-      orbit.targetEl = innerWidth < 780 ? 0.68 : 0.54;
-      camera.fov = innerWidth < 780 ? 44 : 38;
+      const portrait = innerWidth < 780;
+      orbit.targetRadius = portrait ? 52.0 : overviewDesktopRadius();
+      orbit.targetEl = portrait ? 0.64 : 0.52;
+      camera.fov = portrait ? 44 : 36;
+      applyCameraViewOffset(portrait ? 0 : 1);
     } else if (mode === 'room' && room) {
+      applyCameraViewOffset(0);
       Object.assign(room, roomCameraPose(room.station, room.z));
       camera.fov = room.fov;
     } else if (mode === 'guided') {
+      applyCameraViewOffset(0);
       camera.fov = innerWidth < 780 ? 58 : 44;
+    } else {
+      applyCameraViewOffset(0);
     }
     camera.updateProjectionMatrix();
   });
@@ -1925,6 +2199,7 @@
       pos.copy(evalQuadratic(transition.fromPos, transition.midPos, transition.toPos, t));
       look.lerpVectors(transition.fromLook, transition.toLook, t);
       camera.fov = lerp(transition.fromFov, transition.toFov, t);
+      applyCameraViewOffset(lerp(transition.fromOffset, transition.toOffset, t));
       camera.updateProjectionMatrix();
       camera.lookAt(look);
       if (transition.onProgress) transition.onProgress(rawT);
@@ -1946,7 +2221,7 @@
       for (const h of Object.values(roomHighlights)) {
         h.mat.opacity = lerp(h.mat.opacity, h.target, 1 - Math.exp(-dt * 10));
       }
-      updateOverviewPins();
+      updateOverviewCallouts();
     } else if (mode === 'guided') {
       p = reduced ? targetP : p + clamp((targetP - p) * (1 - Math.exp(-dt * 6.4)), -dt * 0.36, dt * 0.36);
       const railPos = curvePoint(p);
@@ -2049,6 +2324,26 @@
     setOrbit: (az, el) => {
       orbit.az = orbit.targetAz = az;
       orbit.el = orbit.targetEl = el;
+    },
+    calloutsAudit: () => {
+      const heroRect = $('#overviewHero').getBoundingClientRect();
+      const rects = zones.map(z => {
+        const r = callouts[z.id].el.getBoundingClientRect();
+        return { id: z.id, left: r.left, right: r.right, top: r.top, bottom: r.bottom, pts: callouts[z.id].lastPts };
+      });
+      let textOverlaps = 0;
+      let heroOverlaps = 0;
+      let lineCrossings = 0;
+      for (let i = 0; i < rects.length; i++) {
+        const a = rects[i];
+        if (a.left < heroRect.right && a.right > heroRect.left && a.top < heroRect.bottom && a.bottom > heroRect.top) heroOverlaps++;
+        for (let j = i + 1; j < rects.length; j++) {
+          const b = rects[j];
+          if (a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top) textOverlaps++;
+          if (a.pts && b.pts && segsIntersect(a.pts[0], a.pts[1], b.pts[0], b.pts[1])) lineCrossings++;
+        }
+      }
+      return { count: rects.length, textOverlaps, heroOverlaps, lineCrossings };
     },
     projectExhibit: id => {
       const cand = activeExhibitPicks
