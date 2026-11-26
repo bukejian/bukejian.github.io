@@ -17,8 +17,11 @@
   <!-- 顶部极简栏：左上 Rizet Ngan（Hover Tooltip Back to overview，不加地图图标）+ 右上 Guided/Explore 切换 + Spaces 建筑地图 -->
   <header class="topbar">
     <div class="topbar-left">
-      <button id="home" class="brand" type="button" data-tooltip="Back to overview" aria-label="Rizet Ngan — Back to overview">
+      <button id="home" class="brand" type="button" data-tooltip="返回建筑全景沙盘" aria-label="Rizet Ngan — 返回建筑全景沙盘">
         Rizet Ngan
+      </button>
+      <button id="overviewBackBtn" class="overview-back-btn" type="button" aria-label="返回建筑全景沙盘" hidden>
+        Overview 沙盘
       </button>
       <div id="roomBar" class="room-bar" hidden>
         <button id="roomBack" class="room-back" type="button" aria-label="返回长廊">← 返回长廊</button>
@@ -56,7 +59,7 @@
     </h1>
     <p class="hero-sub">AI 产品实践 · 产品判断 · 原型实验</p>
     <div class="hero-actions">
-      <button id="heroPrimaryAction" class="hero-btn-primary" type="button">进入长廊</button>
+      <button id="heroPrimaryAction" class="hero-btn-primary" type="button">推门步入工坊</button>
       <button id="heroSecondaryAction" class="hero-btn-secondary" type="button">探索建筑地图</button>
     </div>
   </section>
@@ -64,7 +67,7 @@
   <!-- 首页底部克制进入提示（操作后淡出，不常驻） -->
   <div id="overviewHint" class="overview-hint" aria-live="polite">
     <span class="hint-line" aria-hidden="true"></span>
-    <span id="overviewHintText">移动鼠标观察建筑 · 滚动进入长廊 · 按 WASD 自由探索</span>
+    <span id="overviewHintText">移动鼠标观察建筑 · 向下滚动推门入廊 · 按 WASD 自由探索</span>
   </div>
 
   <!-- 首页五个建筑图纸式长引线标签层（1px 暖灰引线 + 独立标签框 + 实时 3D 锚点投影 + 自动避让） -->

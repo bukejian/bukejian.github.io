@@ -1,34 +1,36 @@
 {
   "room": "lab",
+  "version": "2.9",
+  "doubleBay": true,
   "groups": {
     "architecture": {
       "file": "architecture.glb",
       "texture": "architecture.jpg",
-      "bytes": 334600
+      "bytes": 589088
     },
     "furniture": {
       "file": "furniture.glb",
       "texture": "furniture.jpg",
-      "bytes": 986540
+      "bytes": 1163592
     },
     "roof": {
       "file": "roof.glb",
       "texture": "roof.jpg",
-      "bytes": 17288
+      "bytes": 77804
     }
   },
   "direct": "direct.glb",
   "camera": {
     "position": [
-      -2.62,
-      1.44,
-      -3.72
+      -2.68,
+      1.56,
+      -10.35
     ],
     "target": [
-      -6.35,
-      1.24,
-      -4.18
+      -6.55,
+      1.48,
+      -9.2
     ],
-    "fov": 56
+    "fov": 58
   }
 }

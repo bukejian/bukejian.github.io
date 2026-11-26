@@ -11,11 +11,10 @@
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
-  // 真实建筑空间在 SVG 平面图中的精确比例坐标（viewBox: 0 0 680 440）
-  // 建筑沿 Z 轴纵向排布，在平面图上横置铺展（左 Entrance → Lab → Work → Garden/中廊 → Notes → About 右），视觉最舒展！
+  // 2.9 四室建筑平面图精确比例坐标（viewBox: 0 0 680 430）
+  // 南端正门双开拱门 → 6m 纯净迎宾玄关 → 01 造物工坊（12m 双开间，唯一门在 z=-10）→ 02 思考庭院 → 03 产品拆解 → 04 关于我
   const FLOORPLAN_ROOMS = {
-    lab:       { x: 96,  y: 44,  w: 112, h: 126, labelX: 152, labelY: 112, side: 'north', accent: '#a56f58' },
-    work:      { x: 214, y: 44,  w: 112, h: 126, labelX: 270, labelY: 112, side: 'north', accent: '#594536' },
+    lab:       { x: 96,  y: 44,  w: 230, h: 126, labelX: 211, labelY: 112, side: 'north', accent: '#a56f58' },
     courtyard: { x: 298, y: 244, w: 176, h: 148, labelX: 386, labelY: 322, side: 'south', accent: '#778064' },
     notes:     { x: 422, y: 44,  w: 112, h: 126, labelX: 478, labelY: 112, side: 'north', accent: '#594536' },
     about:     { x: 540, y: 44,  w: 112, h: 126, labelX: 596, labelY: 112, side: 'north', accent: '#a56f58' },
@@ -234,18 +233,22 @@
           x: g.x, y: g.y, width: g.w, height: g.h, rx: 3,
         }));
 
-        // 每个房间专属的 2.4 真实建筑平面家具线稿（精确呼应升级后的 3D 空间布局）
+        // 每个房间专属的 2.9 真实建筑平面家具线稿（精确呼应 4 室架构与 12m 双开间造物工坊）
         if (r.id === 'lab') {
-          grp.append(this._svgEl('rect', { class: 'fp-furn', x: g.x + 26, y: g.y + 38, width: 60, height: 34, rx: 2 }));
-          grp.append(this._svgEl('rect', { class: 'fp-furn', x: g.x + 12, y: g.y + 10, width: 22, height: 14, rx: 1 }));
-          grp.append(this._svgEl('path', { class: 'fp-door-arc', d: `M${g.x + 44} ${g.y + g.h} A 20 20 0 0 1 ${g.x + 64} ${g.y + g.h - 20}` }));
-        } else if (r.id === 'work') {
-          // Work 方案 A：西墙三联过程档案展板 + 中央过程档案长桌
-          grp.append(this._svgEl('line', { class: 'fp-frame-line', x1: g.x + 14, y1: g.y + 10, x2: g.x + 38, y2: g.y + 10 }));
-          grp.append(this._svgEl('line', { class: 'fp-frame-line', x1: g.x + 44, y1: g.y + 10, x2: g.x + 68, y2: g.y + 10 }));
-          grp.append(this._svgEl('line', { class: 'fp-frame-line', x1: g.x + 74, y1: g.y + 10, x2: g.x + 98, y2: g.y + 10 }));
-          grp.append(this._svgEl('rect', { class: 'fp-furn', x: g.x + 32, y: g.y + 42, width: 48, height: 22, rx: 2 }));
-          grp.append(this._svgEl('path', { class: 'fp-door-arc', d: `M${g.x + 44} ${g.y + g.h} A 20 20 0 0 1 ${g.x + 64} ${g.y + g.h - 20}` }));
+          // 12m 双开间旗舰工坊：南翼实验大桌(左) + 中央 3.1m 圆拱过道虚线 + 北翼三联主力案例墙与过程桌(右) + 唯一门洞(z=-10)
+          grp.append(this._svgEl('rect', { class: 'fp-furn', x: g.x + 24, y: g.y + 38, width: 58, height: 34, rx: 2 }));
+          grp.append(this._svgEl('rect', { class: 'fp-furn', x: g.x + 88, y: g.y + 10, width: 18, height: 14, rx: 1 }));
+          // 中央圆拱过道分隔线（两墩柱 + 虚线开间）
+          grp.append(this._svgEl('line', { class: 'fp-frame-line', x1: g.x + 114, y1: g.y + 2, x2: g.x + 114, y2: g.y + 26 }));
+          grp.append(this._svgEl('line', { class: 'fp-frame-line', x1: g.x + 114, y1: g.y + 98, x2: g.x + 114, y2: g.y + g.h - 2 }));
+          grp.append(this._svgEl('line', { class: 'fp-beam', x1: g.x + 114, y1: g.y + 28, x2: g.x + 114, y2: g.y + 96 }));
+          // 北翼三联主力产品案例板 + 过程档案长桌
+          grp.append(this._svgEl('line', { class: 'fp-frame-line', x1: g.x + 128, y1: g.y + 10, x2: g.x + 154, y2: g.y + 10 }));
+          grp.append(this._svgEl('line', { class: 'fp-frame-line', x1: g.x + 160, y1: g.y + 10, x2: g.x + 186, y2: g.y + 10 }));
+          grp.append(this._svgEl('line', { class: 'fp-frame-line', x1: g.x + 192, y1: g.y + 10, x2: g.x + 218, y2: g.y + 10 }));
+          grp.append(this._svgEl('rect', { class: 'fp-furn', x: g.x + 148, y: g.y + 42, width: 48, height: 22, rx: 2 }));
+          // 唯一走廊门弧（位于北翼 z = -10.0）
+          grp.append(this._svgEl('path', { class: 'fp-door-arc', d: `M${g.x + 162} ${g.y + g.h} A 20 20 0 0 1 ${g.x + 182} ${g.y + g.h - 20}` }));
         } else if (r.id === 'courtyard') {
           // Garden 2.8 干式雕塑庭院真实建筑线稿：北端 Actape 主展墙 + 中轴步道 + 东翼双独立暖石展碑（Snug / AI Workflow）+ Archive 卫星桌 + 边缘橄榄树
           grp.append(this._svgEl('rect', { class: 'fp-furn', x: g.x + 26, y: g.y + 10, width: g.w - 52, height: 112, rx: 3, 'fill-opacity': '0.18' }));

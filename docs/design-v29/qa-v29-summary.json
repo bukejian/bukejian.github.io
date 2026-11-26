@@ -1,0 +1,110 @@
+{
+  "version": "2.9",
+  "checks": {
+    "iaZeroDuplicates": {
+      "rooms": [
+        "lab",
+        "courtyard",
+        "notes",
+        "about"
+      ],
+      "counts": {
+        "lab": 6,
+        "courtyard": 9,
+        "notes": 6,
+        "about": 1
+      },
+      "totalUnique": 22,
+      "duplicates": 0
+    },
+    "overviewCallouts1920": {
+      "count": 4,
+      "textOverlaps": 0,
+      "heroOverlaps": 0,
+      "lineCrossings": 0
+    },
+    "foyerState": {
+      "camZ": -1.55,
+      "doorDeg": 78,
+      "signageVisible": true,
+      "host3DVisible": true,
+      "host3DLoaded": true,
+      "hostPhase": "waving",
+      "hasEnteredCorridor": true
+    },
+    "hostYield": {
+      "camZ": -10.77,
+      "splitAmount": 0.941,
+      "hostX": 1.105,
+      "phase": "idle"
+    },
+    "pureCorridorReverseLoop": {
+      "modeAfterReverse": "guided",
+      "camZ": 14.45,
+      "recycles": 4
+    },
+    "door01Preview": {
+      "state": "PREVIEW",
+      "roomId": "lab",
+      "previewVisible": true,
+      "mappedOnDoor": true
+    },
+    "labDrawerFilter": {
+      "projects": 3,
+      "experiments": 3
+    },
+    "notesDrawerFilter": {
+      "all": 6,
+      "teardown": 4,
+      "review": 2
+    },
+    "overviewBackBtnWorks": true
+  },
+  "fps": {
+    "overview": {
+      "fps": 56.8,
+      "frames": 50,
+      "maxDtMs": 18.1
+    },
+    "foyer": {
+      "fps": 56.7,
+      "frames": 50,
+      "maxDtMs": 18.1
+    },
+    "roomLab": {
+      "fps": 56.8,
+      "frames": 50,
+      "maxDtMs": 18.1
+    },
+    "edgeFoyer": {
+      "fps": 56.7,
+      "frames": 50,
+      "maxDtMs": 18.1
+    }
+  },
+  "viewports": {
+    "1440x900": {
+      "count": 4,
+      "textOverlaps": 0,
+      "heroOverlaps": 0,
+      "lineCrossings": 0
+    },
+    "1280x800": {
+      "count": 4,
+      "textOverlaps": 0,
+      "heroOverlaps": 0,
+      "lineCrossings": 0
+    }
+  },
+  "bootMs": 1156,
+  "warmupMs": 361,
+  "islandOrder": [
+    "lab",
+    "courtyard",
+    "notes",
+    "about",
+    "corridor"
+  ],
+  "chromeErrors": [],
+  "edgeErrors": []
+}

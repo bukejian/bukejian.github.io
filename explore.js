@@ -33,15 +33,27 @@
 
   /* ==================== 1. 建筑简化碰撞层（按 30m 周期本地坐标建模） ==================== */
   // 静态结构墙体：支持跨无限长廊周期与五房间完整包围（门洞处留出真实开口）
+  // 2.9 四室建筑结构碰撞层：
+  // - 玄关西侧实墙（z ∈ [-7.05, -0.95] 封闭无门洞，专供 Kunsthaus Zürich 立体古铜铭牌）
+  // - 01 造物工坊为 12m 双开间（z ∈ [-13.05, -0.95]，唯一走廊门在 z=-10.0，中央 z=-7.0 隔墙开 3.1m 宽圆拱门洞 x ∈ [-6.10, -3.06] 自由穿行！）
+  // - 03 产品拆解（z=-22）与 04 关于我（z=-28）保留独立西室与门洞
   const WALL_COLLIDERS = [];
-  // 西侧承重墙与四座西侧主题房间（Lab -4 / Work -10 / Notes -22 / About -28）
-  for (const rz of [-4, -10, -22, -28]) {
-    // 廊室隔墙（在 rz ± 0.94 留出 1.88m 门洞）
+  // 西侧 3 扇正式走廊门洞（lab -10 / notes -22 / about -28）
+  for (const rz of [-10, -22, -28]) {
     WALL_COLLIDERS.push({ minX: -2.42, maxX: -1.96, minZ: rz - 3.05, maxZ: rz - 0.94, kind: 'wall' });
     WALL_COLLIDERS.push({ minX: -2.42, maxX: -1.96, minZ: rz + 0.94, maxZ: rz + 3.05, kind: 'wall' });
-    // 房间西外墙
     WALL_COLLIDERS.push({ minX: -7.42, maxX: -6.96, minZ: rz - 3.05, maxZ: rz + 3.05, kind: 'wall' });
-    // 房间南北侧墙
+  }
+  // 01 造物工坊南半区（z ∈ [-7.05, -0.95]）：东侧为玄关整段实墙、西侧为外墙、南侧为外墙、中央 z=-7.0 仅左右两墩柱阻挡，中间 3.1m 拱道畅通！
+  WALL_COLLIDERS.push({ minX: -2.42, maxX: -1.96, minZ: -7.05, maxZ: -0.95, kind: 'wall' });
+  WALL_COLLIDERS.push({ minX: -7.42, maxX: -6.96, minZ: -7.05, maxZ: -0.95, kind: 'wall' });
+  WALL_COLLIDERS.push({ minX: -7.30, maxX: -2.10, minZ: -1.20, maxZ: -0.92, kind: 'wall' });
+  WALL_COLLIDERS.push({ minX: -7.30, maxX: -2.10, minZ: -13.08, maxZ: -12.82, kind: 'wall' });
+  // 双开间中央 z=-7.0 圆拱左右墩柱（留出 x ∈ [-6.08, -3.08] 宽敞自由穿行拱道！）
+  WALL_COLLIDERS.push({ minX: -7.30, maxX: -6.08, minZ: -7.18, maxZ: -6.82, kind: 'wall' });
+  WALL_COLLIDERS.push({ minX: -3.08, maxX: -2.10, minZ: -7.18, maxZ: -6.82, kind: 'wall' });
+  // Notes & About 南北侧墙
+  for (const rz of [-22, -28]) {
     WALL_COLLIDERS.push({ minX: -7.30, maxX: -2.10, minZ: rz - 3.08, maxZ: rz - 2.82, kind: 'wall' });
     WALL_COLLIDERS.push({ minX: -7.30, maxX: -2.10, minZ: rz + 2.82, maxZ: rz + 3.08, kind: 'wall' });
   }
@@ -59,14 +71,14 @@
   WALL_COLLIDERS.push({ minX: 2.20, maxX: 4.38, minZ: -13.25, maxZ: -12.90, kind: 'wall' });
   WALL_COLLIDERS.push({ minX: 11.30, maxX: 11.80, minZ: -31.0, maxZ: -1.0, kind: 'wall' });
 
-  // 大型家具简化碰撞体（植物、陶罐、小装饰不做阻挡，彻底避免移动卡顿；2.5 精准替换展架碰撞盒为真实 42mm 外边缘，净空 1.350m！）
+  // 大型家具简化碰撞体（植物、陶罐、小装饰不做阻挡，彻底避免移动卡顿）
   const FURNITURE_COLLIDERS = [
-    // Lab：中央胡桃木工作台 & 西北书柜
+    // 01 造物工坊南翼：胡桃木实验桌 & 西北书柜
     { id: 'lab-desk', minX: -5.56, maxX: -4.20, minZ: -5.28, maxZ: -2.56, kind: 'furniture' },
-    { id: 'lab-shelf', minX: -6.96, maxX: -6.12, minZ: -6.78, maxZ: -5.55, kind: 'furniture' },
-    // Work：中央石灰岩档案展台
-    { id: 'work-plinth', minX: -6.48, maxX: -5.56, minZ: -10.65, maxZ: -9.35, kind: 'furniture' },
-    // Garden 2.7：北端暖石主展墙 & 精算位移双展架（1.350m 净空）& 东侧双翼独立展碑 & Archive 卫星桌 & 东南角边缘雕塑石
+    { id: 'lab-shelf', minX: -7.02, maxX: -6.48, minZ: -6.78, maxZ: -5.68, kind: 'furniture' },
+    // 01 造物工坊北翼：中央过程档案长桌
+    { id: 'work-plinth', minX: -5.76, maxX: -4.96, minZ: -11.20, maxZ: -8.80, kind: 'furniture' },
+    // 02 思考庭院：北端主展墙 & 精算位移双展架（1.350m 净空）& 东侧双翼独立展碑 & 卫星桌 & 雕塑石
     { id: 'garden-north-wall', minX: 2.38, maxX: 4.44, minZ: -19.12, maxZ: -18.80, kind: 'furniture' },
     { id: 'garden-frame-north', minX: 4.029, maxX: 4.371, minZ: -18.037, maxZ: -16.495, kind: 'furniture' },
     { id: 'garden-frame-south', minX: 4.029, maxX: 4.371, minZ: -15.145, maxZ: -13.563, kind: 'furniture' },
@@ -75,17 +87,15 @@
     { id: 'garden-stele-workflow', minX: 6.84, maxX: 7.86, minZ: -14.43, maxZ: -13.47, kind: 'furniture' },
     { id: 'garden-archive-table', minX: 7.325, maxX: 7.975, minZ: -20.75, maxZ: -18.95, kind: 'furniture' },
     { id: 'garden-boulder-south', minX: 7.65, maxX: 9.15, minZ: -11.05, maxZ: -9.65, kind: 'furniture' },
-    // Notes：中央阅读圆桌
+    // 03 产品拆解室：中央阅读圆桌
     { id: 'notes-table', minX: -5.45, maxX: -4.45, minZ: -22.98, maxZ: -21.02, kind: 'furniture' },
-    // About：深胡桃木架构边柜 & 石膏雕塑展台
-    { id: 'about-bench', minX: -6.66, maxX: -5.75, minZ: -29.45, maxZ: -27.45, kind: 'furniture' },
-    { id: 'about-pedestal', minX: -6.66, maxX: -5.85, minZ: -27.25, maxZ: -26.35, kind: 'furniture' },
+    // 04 关于我：深胡桃木边柜
+    { id: 'about-bench', minX: -6.80, maxX: -6.28, minZ: -29.40, maxZ: -26.60, kind: 'furniture' },
   ];
 
-  // 实体门动态碰撞门洞定义（门开启角 < 32° 时封闭，>= 32° 时自由通行）
+  // 实体门动态碰撞门洞定义（2.9 四扇正式房门：lab -10 / courtyard -16 / notes -22 / about -28）
   const DOOR_GATES = [
-    { id: 'lab', minX: -2.30, maxX: -2.02, minZ: -4.96, maxZ: -3.04 },
-    { id: 'work', minX: -2.30, maxX: -2.02, minZ: -10.96, maxZ: -9.04 },
+    { id: 'lab', minX: -2.30, maxX: -2.02, minZ: -10.96, maxZ: -9.04 },
     { id: 'courtyard', minX: 2.02, maxX: 2.30, minZ: -17.25, maxZ: -14.75 },
     { id: 'notes', minX: -2.30, maxX: -2.02, minZ: -22.96, maxZ: -21.04 },
     { id: 'about', minX: -2.30, maxX: -2.02, minZ: -28.96, maxZ: -27.04 },
@@ -94,9 +104,7 @@
   // 各空间第一人称推荐初始落点（相对房间 worldZ）
   const SPAWN_POINTS = {
     corridor: { x: 0.0, dz: 0.0, yaw: 0.0, pitch: -0.02 },
-    lab: { x: -3.15, dz: 0.22, yaw: Math.PI * 0.52, pitch: -0.04 },
-    work: { x: -3.25, dz: 0.0, yaw: Math.PI * 0.50, pitch: 0.0 },
-    // 2.7：庭院第一人称出生在干景横向主步道交汇处，面向庭院主体，不再落在西侧狭长展品平台
+    lab: { x: -3.20, dz: 0.15, yaw: Math.PI * 0.50, pitch: -0.02 },
     courtyard: { x: 5.25, dz: 0.20, yaw: -Math.PI / 2, pitch: -0.02 },
     notes: { x: -3.20, dz: 0.35, yaw: Math.PI * 0.50, pitch: -0.02 },
     about: { x: -3.25, dz: 0.0, yaw: Math.PI * 0.50, pitch: 0.0 },
@@ -348,8 +356,7 @@
       const x = this.feetPos.x;
       const lz = localZOf(this.feetPos.z);
       if (x < -2.15) {
-        if (lz > -7.0) return 'lab';
-        if (lz > -13.0) return 'work';
+        if (lz > -13.0) return 'lab';
         if (lz > -25.0) return 'notes';
         return 'about';
       }

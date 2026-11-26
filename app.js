@@ -39,8 +39,8 @@
   }[perfTier];
 
   const PERIOD = 30;
-  const ORIGIN = -0.35;
-  const ENTRANCE_VIEW_Z = 1.05; // 2.8 ITom 式长廊迎宾前庭起点（在第一扇门 Lab z=-4.0 之前，留足 3m 最佳迎宾构图与景深）
+  const ORIGIN = -1.55;
+  const ENTRANCE_VIEW_Z = -1.55; // 2.9 推开南端双扇胡桃木大门(z=-0.72)后步入 6m 纯净石灰岩迎宾玄关最佳视点（16:9 与 16:10 均 100% 完整收纳左墙古铜铭牌 + 右侧 3D 主理人）
   const EYE = 1.56;
   const zones = STORE.getRooms();
 
@@ -182,71 +182,29 @@
   }
   scene.add(overviewStage);
 
-  /* ==================== 2.5 独立非循环入口 ITom 式无背板悬浮迎宾装置（绝不放入 30m 循环池！） ==================== */
+  /* ==================== 2.5 2.9 独立非循环迎宾玄关三大三维实体装置（双开大门 + 左墙古铜铭牌 + 3D 哑光主理人，绝不放入 30m 循环池！） ==================== */
+  const entranceDoorsGroup = new T.Group();
+  entranceDoorsGroup.name = 'EntranceDoubleDoors';
+  entranceDoorsGroup.visible = false;
+  let entranceDoorPivotL = null;
+  let entranceDoorPivotR = null;
+  let entranceDoorAngle = 0;
+  let entranceDoorTargetAngle = 0;
+
+  const entranceSignageGroup = new T.Group();
+  entranceSignageGroup.name = 'EntranceKunsthausSignage';
+  entranceSignageGroup.visible = false;
+  let entranceSignageLoaded = false;
+
   const entranceHostGroup = new T.Group();
-  entranceHostGroup.name = 'EntranceWelcomeHost';
+  entranceHostGroup.name = 'EntranceWelcomeHost3D';
   entranceHostGroup.visible = false;
-  let entranceHostTex = null;
-  let entranceHostMesh = null;
-  let entranceHostMat = null;
+  let entranceHostModel = null;
   let entranceHostShadowMat = null;
+  const hostBones = { torso: null, head: null, armRSh: null, armRElb: null, armLSh: null };
 
-  // 2.8 借鉴 ITom HeroText：彻底去除实心白底立牌，改为三层独立透明空间悬浮立体字标（随访客靠近视差向左侧优雅散开！）
-  const entranceBrandGroup = new T.Group();
-  entranceBrandGroup.name = 'EntranceBrandSpatialTypography';
-  entranceBrandGroup.visible = false;
-  const brandLayers = []; // { mesh, mat, tex, baseX, baseY, baseZ, splitX, splitY, phase }
-
-  function createSpatialTextLayer({ width = 1280, height = 220, planeW = 1.65, planeH = 0.28, drawFn }) {
-    const cv = document.createElement('canvas');
-    cv.width = width;
-    cv.height = height;
-    const ctx = cv.getContext('2d');
-    ctx.clearRect(0, 0, width, height);
-    drawFn(ctx, width, height);
-    const tex = new T.CanvasTexture(cv);
-    tex.encoding = T.sRGBEncoding;
-    tex.anisotropy = maxAniso;
-    tex.minFilter = T.LinearFilter;
-    const mat = new T.MeshBasicMaterial({
-      map: tex,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      side: T.DoubleSide,
-    });
-    const mesh = new T.Mesh(new T.PlaneGeometry(planeW, planeH), mat);
-    mesh.renderOrder = 4;
-    return { cv, tex, mat, mesh, drawFn, width, height };
-  }
-
-  function redrawSpatialBrandLayers() {
-    for (const layer of brandLayers) {
-      const ctx = layer.cv.getContext('2d');
-      ctx.clearRect(0, 0, layer.width, layer.height);
-      layer.drawFn(ctx, layer.width, layer.height);
-      layer.tex.needsUpdate = true;
-    }
-  }
-
+  // 柔和地面投影贴片（垫于 3D 主理人鞋底 y=0.008）
   {
-    const hostMat = new T.MeshBasicMaterial({
-      color: 0xffffff,
-      transparent: true,
-      opacity: 0,
-      alphaTest: 0.02,
-      depthWrite: false,
-      side: T.DoubleSide,
-    });
-    // 512px 画布中鞋底统一锁死 y=486（距底 26px = 5.08%），1.86m 面片中心放于 y=0.836 使鞋底 100% 精准接地 y=0.000
-    const hostMesh = new T.Mesh(new T.PlaneGeometry(1.86, 1.86), hostMat);
-    hostMesh.position.set(0, 0.836, 0);
-    hostMesh.renderOrder = 5;
-    entranceHostGroup.add(hostMesh);
-    entranceHostMesh = hostMesh;
-    entranceHostMat = hostMat;
-
-    // 柔和地面投影贴片（暖胡桃低饱和阴影）
     const shCv = document.createElement('canvas');
     shCv.width = 128;
     shCv.height = 128;
@@ -258,285 +216,176 @@
     sg.fillStyle = sgr;
     sg.fillRect(0, 0, 128, 128);
     const shTex = new T.CanvasTexture(shCv);
-    const shMat = new T.MeshBasicMaterial({ map: shTex, transparent: true, opacity: 0, depthWrite: false });
-    const shMesh = new T.Mesh(new T.PlaneGeometry(0.92, 0.52), shMat);
+    const shMat = new T.MeshBasicMaterial({ map: shTex, transparent: true, opacity: 0.9, depthWrite: false });
+    const shMesh = new T.Mesh(new T.PlaneGeometry(0.86, 0.56), shMat);
     shMesh.rotation.x = -Math.PI * 0.5;
-    shMesh.position.set(0.02, 0.008, 0.02);
+    shMesh.position.set(0.0, 0.008, 0.0);
     shMesh.renderOrder = 2;
     entranceHostGroup.add(shMesh);
     entranceHostShadowMat = shMat;
-
-    // 右侧新造型全身欢迎人物：位于前庭段 z=-1.68（与 z=-4.0 的第一扇门 Lab 错开 2.32m 纵深，绝不抢戏！）
-    entranceHostGroup.position.set(0.76, 0, -1.68);
-
-    // 左侧无背板三层空间悬浮字标（落于长廊中轴干净透视通道偏左，避开左墙 Lab 拱门画面）
-    const layerName = createSpatialTextLayer({
-      width: 1280,
-      height: 290,
-      planeW: 1.44,
-      planeH: 0.33,
-      drawFn: (ctx, W, H) => {
-        ctx.save();
-        ctx.textBaseline = 'middle';
-        ctx.lineJoin = 'round';
-        ctx.shadowColor = 'rgba(246, 243, 236, 0.95)';
-        ctx.shadowBlur = 24;
-        ctx.font = '400 184px "Instrument Serif", Georgia, serif';
-        ctx.strokeStyle = 'rgba(246, 243, 236, 0.80)';
-        ctx.lineWidth = 10;
-        ctx.strokeText(STORE.brand.name, 26, H * 0.54);
-        ctx.fillStyle = '#1E211F';
-        ctx.fillText(STORE.brand.name, 26, H * 0.54);
-        ctx.restore();
-      },
-    });
-    Object.assign(layerName, { baseX: -0.06, baseY: 1.80, baseZ: -1.52, splitX: -0.82, splitY: 0.14, phase: 0.0 });
-
-    const layerRole = createSpatialTextLayer({
-      width: 1280,
-      height: 150,
-      planeW: 1.38,
-      planeH: 0.16,
-      drawFn: (ctx, W, H) => {
-        ctx.save();
-        ctx.textBaseline = 'middle';
-        ctx.lineJoin = 'round';
-        ctx.shadowColor = 'rgba(246, 243, 236, 0.98)';
-        ctx.shadowBlur = 18;
-        ctx.font = '600 48px "Instrument Sans", sans-serif';
-        ctx.strokeStyle = 'rgba(246, 243, 236, 0.88)';
-        ctx.lineWidth = 8;
-        ctx.strokeText('AI   PRODUCT   MANAGER', 28, H * 0.42);
-        ctx.fillStyle = '#9C4637';
-        ctx.fillText('AI   PRODUCT   MANAGER', 28, H * 0.42);
-        const lineGrad = ctx.createLinearGradient(28, 0, 820, 0);
-        lineGrad.addColorStop(0, 'rgba(172, 139, 92, 0.96)');
-        lineGrad.addColorStop(0.7, 'rgba(172, 139, 92, 0.46)');
-        lineGrad.addColorStop(1, 'rgba(172, 139, 92, 0)');
-        ctx.fillStyle = lineGrad;
-        ctx.fillRect(28, H * 0.80, 790, 4);
-        ctx.restore();
-      },
-    });
-    Object.assign(layerRole, { baseX: -0.08, baseY: 1.54, baseZ: -1.48, splitX: -0.68, splitY: 0.04, phase: 0.9 });
-
-    const layerTags = createSpatialTextLayer({
-      width: 1280,
-      height: 180,
-      planeW: 1.40,
-      planeH: 0.20,
-      drawFn: (ctx, W, H) => {
-        ctx.save();
-        ctx.textBaseline = 'middle';
-        ctx.lineJoin = 'round';
-        ctx.shadowColor = 'rgba(246, 243, 236, 0.98)';
-        ctx.shadowBlur = 20;
-        ctx.font = '600 50px "Noto Sans SC", "Microsoft YaHei", sans-serif';
-        ctx.strokeStyle = 'rgba(246, 243, 236, 0.90)';
-        ctx.lineWidth = 8;
-        ctx.strokeText(STORE.brand.subtitle, 28, H * 0.36);
-        ctx.fillStyle = '#22211E';
-        ctx.fillText(STORE.brand.subtitle, 28, H * 0.36);
-        ctx.font = '500 32px "Noto Sans SC", "Microsoft YaHei", sans-serif';
-        ctx.strokeStyle = 'rgba(246, 243, 236, 0.90)';
-        ctx.lineWidth = 6;
-        ctx.strokeText('向下滚动步入长廊，探索五个主题空间  →', 28, H * 0.80);
-        ctx.fillStyle = '#534F47';
-        ctx.fillText('向下滚动步入长廊，探索五个主题空间  →', 28, H * 0.80);
-        ctx.restore();
-      },
-    });
-    Object.assign(layerTags, { baseX: -0.06, baseY: 1.32, baseZ: -1.44, splitX: -0.54, splitY: -0.06, phase: 1.8 });
-
-    for (const lyr of [layerName, layerRole, layerTags]) {
-      lyr.mesh.position.set(lyr.baseX, lyr.baseY, lyr.baseZ);
-      lyr.mesh.rotation.y = 0.04;
-      entranceBrandGroup.add(lyr.mesh);
-      brandLayers.push(lyr);
-    }
-
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(redrawSpatialBrandLayers).catch(() => {});
-    }
+    // 2.9 3D 迎宾主理人稳立于玄关右侧 z = -4.45（与左墙古铜铭牌 z=-3.75..-5.65 分列左右，中央走廊灭点通透，距首扇门 z=-10 尚有 5.5m！）
+    entranceHostGroup.position.set(0.76, 0, -4.45);
   }
+  scene.add(entranceDoorsGroup);
+  scene.add(entranceSignageGroup);
   scene.add(entranceHostGroup);
-  scene.add(entranceBrandGroup);
 
-  // 2.8 9 帧自然克制欢迎序列：站立(0) -> 注意(1) -> 抬手迎客(2) -> 温和挥手(3,4,5,4,3) -> 柔和收手(6) -> 自然待机(7)；靠近时切换优雅伸手引导让道(8)
-  const HOST_WAVE_SEQ = [0, 0, 1, 2, 3, 4, 5, 4, 3, 4, 5, 4, 3, 6, 7];
+  let hasEnteredCorridor = false;
+  let foyerPassedOnce = false;
+
   const entranceHost = {
     triggered: false,
     active: false,
     completed: false,
     wavedOnce: false,
-    phase: 'hidden', // hidden | waving | idle | yielding | fading | done
+    phase: 'hidden', // hidden | waving | idle | yielding | done
     elapsed: 0,
     waveElapsed: 0,
-    frame: 0,
-    opacity: 0,
-    brandOpacity: 0,
+    opacity: 1,
     splitAmount: 0,
     baseX: 0.76,
     curX: 0.76,
-    z: -1.68,
-    textureLoaded: false,
+    z: -4.45,
+    modelLoaded: false,
   };
 
-  function setEntranceHostFrame(frameIdx) {
-    const f = clamp(Math.floor(frameIdx), 0, 8);
-    entranceHost.frame = f;
-    if (!entranceHostTex) return;
-    const col = f % 3;
-    const row = Math.floor(f / 3);
-    const inset = 0.0025;
-    entranceHostTex.repeat.set(1 / 3 - inset * 2, 1 / 3 - inset * 2);
-    entranceHostTex.offset.set(col / 3 + inset, (2 - row) / 3 + inset);
-  }
-
-  function triggerEntranceHostOnce() {
-    // 首次进入长廊播放一次完整友好挥手；后续在同一会话回到起点第 0 段仍可优雅呈现（可逆空间存在，不在 30m 后续循环段重复）
+  function triggerEntranceHostOnce(resetFoyer = false) {
+    if (resetFoyer) foyerPassedOnce = false;
     entranceHost.active = true;
     entranceHost.completed = false;
-    if (!entranceHost.triggered) {
+    if (!entranceHost.triggered || resetFoyer) {
       entranceHost.triggered = true;
       entranceHost.wavedOnce = false;
       entranceHost.phase = 'waving';
       entranceHost.waveElapsed = 0;
-      setEntranceHostFrame(reduced ? 4 : 0);
     } else if (entranceHost.phase === 'hidden' || entranceHost.phase === 'done') {
       entranceHost.phase = 'idle';
-      setEntranceHostFrame(7);
     }
   }
 
   function updateEntranceHost(dt) {
-    if (!entranceHost.textureLoaded) {
+    // 1. 南端双开胡桃木拱门实时平顺开合动画（0° ~ 78° 向玄关内侧推开）
+    const doorDamp = reduced ? 1 : 1 - Math.exp(-dt * 10.5);
+    entranceDoorAngle = lerp(entranceDoorAngle, entranceDoorTargetAngle, doorDamp);
+    if (entranceDoorPivotL) entranceDoorPivotL.rotation.y = -entranceDoorAngle;
+    if (entranceDoorPivotR) entranceDoorPivotR.rotation.y = entranceDoorAngle;
+
+    const isOverviewMode = mode === 'overview' && !transition;
+    const inFoyerSpan = pos.z >= -9.5 && pos.z <= 4.5 && !foyerPassedOnce;
+    // 一旦访客走过玄关深入长廊（z < -9.5 或走过完整循环），隐藏入口大门与迎宾角色，确保 30m 无限循环长廊纯净无缝！
+    if ((mode === 'guided' || mode === 'explore') && !transition && pos.z < -9.5) {
+      foyerPassedOnce = true;
+    }
+
+    const showEntrancePortal = !isOverviewMode && (transition ? (pos.z > -10.5 && pos.y < 5.5) : (!foyerPassedOnce && pos.z > -9.5 && pos.z < 5.5));
+    entranceDoorsGroup.visible = showEntrancePortal;
+    entranceSignageGroup.visible = entranceSignageLoaded && !isOverviewMode && !foyerPassedOnce && pos.z >= -10.5 && pos.z <= 5.5;
+
+    if (!entranceHost.modelLoaded) {
       entranceHostGroup.visible = false;
-      entranceBrandGroup.visible = false;
       return;
     }
 
-    // 仅在长廊浏览（Guided / Explore）且位于第 0 起始迎宾段（z ∈ [-4.4, +3.5]）时存在，30m 后续循环段与 Overview/房间内严格隐藏
-    const inOriginZone = pos.z >= -4.4 && pos.z <= 3.5;
     const inCorridorContext = (mode === 'guided' || mode === 'explore')
       && (!transition || pos.y < 3.6)
-      && inOriginZone;
+      && inFoyerSpan;
 
     if (!inCorridorContext) {
-      entranceHost.opacity = lerp(entranceHost.opacity, 0, reduced ? 1 : 1 - Math.exp(-dt * 8.0));
-      entranceHost.brandOpacity = lerp(entranceHost.brandOpacity, 0, reduced ? 1 : 1 - Math.exp(-dt * 8.0));
-      entranceHostMat.opacity = entranceHost.opacity;
-      entranceHostShadowMat.opacity = entranceHost.opacity * 0.9;
-      entranceHostGroup.visible = entranceHost.opacity > 0.015;
-      for (const lyr of brandLayers) lyr.mat.opacity = entranceHost.brandOpacity;
-      entranceBrandGroup.visible = entranceHost.brandOpacity > 0.015;
-      if (mode === 'overview' && !transition) {
-        entranceHostGroup.visible = false;
-        entranceBrandGroup.visible = false;
-      }
+      entranceHostGroup.visible = false;
       return;
     }
 
+    entranceHostGroup.visible = true;
     if (!entranceHost.active) {
       entranceHost.active = true;
       entranceHost.phase = entranceHost.wavedOnce ? 'idle' : 'waving';
     }
 
     entranceHost.elapsed += dt;
-    const distZ = pos.z - entranceHost.z; // 起点 ENTRANCE_VIEW_Z(1.05) 时 distZ = +3.0m；0 擦肩；<0 已走过
-    const passedHost = distZ < -0.75;
-    const approachingClose = distZ <= 2.15 && distZ >= -0.75;
+    const distZ = pos.z - entranceHost.z; // 落点 z=-1.95 时 distZ = +2.50m；0 擦肩；<0 已走过
+    const approachingClose = distZ <= 2.10 && distZ >= -1.80;
 
-    if (passedHost) {
-      entranceHost.phase = 'fading';
-    } else if (entranceHost.phase === 'waving') {
+    if (entranceHost.phase === 'waving') {
       if (!transition) entranceHost.waveElapsed += dt;
-      if (reduced) {
-        setEntranceHostFrame(entranceHost.waveElapsed < 1.8 ? 4 : 7);
-        if (entranceHost.waveElapsed >= 2.2) {
-          entranceHost.wavedOnce = true;
-          entranceHost.phase = 'idle';
-        }
-      } else {
-        const fps = 9.5;
-        const idx = Math.floor(entranceHost.waveElapsed * fps);
-        if (idx < HOST_WAVE_SEQ.length) {
-          setEntranceHostFrame(HOST_WAVE_SEQ[idx]);
-        } else {
-          setEntranceHostFrame(7);
-          entranceHost.wavedOnce = true;
-          entranceHost.phase = 'idle';
-        }
+      if (entranceHost.waveElapsed >= (reduced ? 1.6 : 2.8)) {
+        entranceHost.wavedOnce = true;
+        entranceHost.phase = approachingClose ? 'yielding' : 'idle';
       }
     } else {
       entranceHost.phase = approachingClose ? 'yielding' : 'idle';
-      setEntranceHostFrame(approachingClose ? 8 : 7);
     }
 
-    // 借鉴 ITom Avatar Dodge + HeroText Split：按真实距离连续计算双向视差开合进度（可逆！）
+    // 随访客走近平滑向右侧让出中央步道，绝不挡路
     let rawSplit = 0;
-    if (distZ < 2.25 && distZ > -0.95) {
-      rawSplit = clamp((2.25 - distZ) / 2.25, 0, 1);
-      rawSplit = rawSplit * (2 - rawSplit); // easeOutQuad
-    } else if (distZ <= -0.95) {
+    if (distZ < 2.05 && distZ > -1.2) {
+      rawSplit = clamp((2.05 - distZ) / 2.05, 0, 1);
+      rawSplit = rawSplit * (2 - rawSplit);
+    } else if (distZ <= -1.2) {
       rawSplit = 1;
     }
-    const splitDamp = reduced ? 1 : 1 - Math.exp(-dt * 5.2);
+    const splitDamp = reduced ? 1 : 1 - Math.exp(-dt * 4.8);
     entranceHost.splitAmount = lerp(entranceHost.splitAmount, rawSplit, splitDamp);
 
-    // 右侧人物平滑向右让出中央步道，不参与物理碰撞
-    const targetX = entranceHost.baseX + 0.56 * entranceHost.splitAmount;
-    const posDamp = reduced ? 1 : 1 - Math.exp(-dt * 4.8);
-    entranceHost.curX = lerp(entranceHost.curX, targetX, posDamp);
+    const targetX = entranceHost.baseX + 0.44 * entranceHost.splitAmount;
+    entranceHost.curX = lerp(entranceHost.curX, targetX, splitDamp);
     entranceHostGroup.position.set(entranceHost.curX, 0, entranceHost.z);
 
-    // 左侧悬浮字标随接近向左优雅视差散开并提前淡出，走入第一扇门前彻底消隐，让出完整长廊视野
-    const targetOpacity = passedHost ? 0 : clamp(1 - Math.max(0, -distZ - 0.1) * 1.4, 0, 1);
-    const targetBrandOpacity = passedHost ? 0 : clamp(1 - entranceHost.splitAmount * 1.65, 0, 1);
-    const opDamp = reduced ? 1 : 1 - Math.exp(-dt * (passedHost ? 6.0 : 5.2));
-    entranceHost.opacity = lerp(entranceHost.opacity, targetOpacity, opDamp);
-    entranceHost.brandOpacity = lerp(entranceHost.brandOpacity, targetBrandOpacity, opDamp);
-
-    entranceHostMat.opacity = entranceHost.opacity;
-    entranceHostShadowMat.opacity = entranceHost.opacity * 0.9;
-    entranceHostGroup.visible = entranceHost.opacity > 0.015;
-
-    for (const lyr of brandLayers) {
-      const floatY = reduced ? 0 : Math.sin(entranceHost.elapsed * 1.15 + lyr.phase) * 0.008;
-      lyr.mesh.position.set(
-        lyr.baseX + lyr.splitX * entranceHost.splitAmount,
-        lyr.baseY + lyr.splitY * entranceHost.splitAmount + floatY,
-        lyr.baseZ
-      );
-      lyr.mat.opacity = entranceHost.brandOpacity;
-    }
-    entranceBrandGroup.visible = entranceHost.brandOpacity > 0.015;
-
-    // 柔和注视访客与微呼吸
+    // 柔和注视访客（站在右侧，面向迎面走来的访客，让道时略微转向长廊纵深做“请进”姿态）
     const lookAngle = Math.atan2(pos.x - entranceHost.curX, pos.z - entranceHost.z);
-    const desiredYaw = clamp(lookAngle, -0.46, 0.46) - entranceHost.splitAmount * 0.14;
-    entranceHostGroup.rotation.y = lerp(entranceHostGroup.rotation.y, desiredYaw, reduced ? 1 : 1 - Math.exp(-dt * 5.0));
+    const desiredYaw = clamp(lookAngle, -0.52, 0.42) - entranceHost.splitAmount * 0.24;
+    entranceHostGroup.rotation.y = lerp(entranceHostGroup.rotation.y, desiredYaw, splitDamp);
 
-    if (!reduced && entranceHostMesh) {
-      const breath = 1 + Math.sin(entranceHost.elapsed * 2.05) * 0.0045;
-      entranceHostMesh.scale.set(1, breath, 1);
+    // 3D 关节实时动画：呼吸、微微点头、右臂挥手迎客 / 伸手礼让
+    const t = entranceHost.elapsed;
+    if (hostBones.torso && !reduced) {
+      hostBones.torso.position.y = 0.88 + Math.sin(t * 2.1) * 0.004;
+      hostBones.torso.rotation.y = Math.sin(t * 0.9) * 0.025;
     }
-
-    if (passedHost && entranceHost.opacity <= 0.015) {
-      entranceHost.completed = true;
+    if (hostBones.head) {
+      const headYaw = clamp(lookAngle * 0.35, -0.25, 0.25);
+      const headNod = reduced ? 0 : Math.sin(t * 1.45) * 0.022;
+      hostBones.head.rotation.y = lerp(hostBones.head.rotation.y, headYaw, splitDamp);
+      hostBones.head.rotation.x = lerp(hostBones.head.rotation.x, headNod, splitDamp);
+    }
+    if (hostBones.armRSh && hostBones.armRElb) {
+      let shX = -0.05;
+      let shZ = -0.06;
+      let elbX = -0.04;
+      let elbZ = -0.04;
+      if (entranceHost.phase === 'waving') {
+        const wEnv = reduced ? 1 : Math.sin(clamp(entranceHost.waveElapsed / 2.8, 0, 1) * Math.PI);
+        const waveOsc = reduced ? 0 : Math.sin(entranceHost.waveElapsed * 7.8) * 0.22;
+        shX = -0.38 * wEnv;
+        shZ = -0.92 * wEnv;
+        elbX = -0.18 * wEnv;
+        elbZ = (-0.72 + waveOsc) * wEnv;
+      } else if (entranceHost.phase === 'yielding' || entranceHost.splitAmount > 0.15) {
+        const yAmt = Math.max(entranceHost.splitAmount, approachingClose ? 0.65 : 0);
+        shX = -0.28 * yAmt;
+        shZ = -0.56 * yAmt;
+        elbX = -0.16 * yAmt;
+        elbZ = -0.24 * yAmt;
+      }
+      const armDamp = reduced ? 1 : 1 - Math.exp(-dt * 7.5);
+      hostBones.armRSh.rotation.x = lerp(hostBones.armRSh.rotation.x, shX, armDamp);
+      hostBones.armRSh.rotation.z = lerp(hostBones.armRSh.rotation.z, shZ, armDamp);
+      hostBones.armRElb.rotation.x = lerp(hostBones.armRElb.rotation.x, elbX, armDamp);
+      hostBones.armRElb.rotation.z = lerp(hostBones.armRElb.rotation.z, elbZ, armDamp);
     }
   }
 
   const roomHighlights = {};
   for (const z of zones) {
     const isGarden = z.id === 'courtyard';
+    const isDualLab = z.id === 'lab';
     const w = isGarden ? 8.2 : 5.1;
-    const d = 5.9;
+    const d = isDualLab ? 11.9 : 5.9;
     const cx = isGarden ? 6.5 : -4.75;
+    const cz = isDualLab ? -7.0 : z.z;
     const geo = new T.EdgesGeometry(new T.BoxGeometry(w, 0.22, d));
     const mat = new T.LineBasicMaterial({ color: 0xa56f58, transparent: true, opacity: 0 });
     const wire = new T.LineSegments(geo, mat);
-    wire.position.set(cx, isGarden ? 0.25 : 3.74, z.z);
+    wire.position.set(cx, isGarden ? 0.25 : 3.74, cz);
     overviewStage.add(wire);
     roomHighlights[z.id] = { mat, target: 0 };
   }
@@ -625,19 +474,25 @@
           o.userData.exhibitId = 'notes-catalogue-desk';
           o.userData.registerKind = 'book';
           centerMeshOrigin(o);
+        } else if (/^Exhibit__(essay-chat-to-workbench|essay-agent-trust|research-vibe-coding)$/i.test(nm)) {
+          const eid = nm.match(/^Exhibit__(.+)$/i)[1].toLowerCase();
+          o.material = new T.MeshBasicMaterial({ map, side: T.DoubleSide });
+          o.userData.exhibitId = eid;
+          o.userData.registerKind = 'poster';
+          centerMeshOrigin(o);
         } else if (/Exhibit__actape/i.test(nm)) {
           o.material = new T.MeshBasicMaterial({ map, side: T.DoubleSide });
-          o.userData.exhibitId = roomId === 'courtyard' ? 'garden-actape' : 'actape';
+          o.userData.exhibitId = 'actape';
           o.userData.registerKind = 'poster';
           centerMeshOrigin(o);
         } else if (/Exhibit__snug/i.test(nm)) {
           o.material = new T.MeshBasicMaterial({ map, side: T.DoubleSide });
-          o.userData.exhibitId = roomId === 'courtyard' ? 'garden-snug' : 'snug';
+          o.userData.exhibitId = 'snug';
           o.userData.registerKind = 'poster';
           centerMeshOrigin(o);
         } else if (/Exhibit__ai-workflow-delivery/i.test(nm)) {
           o.material = new T.MeshBasicMaterial({ map, side: T.DoubleSide });
-          o.userData.exhibitId = roomId === 'courtyard' ? 'garden-workflow' : 'ai-workflow-delivery';
+          o.userData.exhibitId = 'ai-workflow-delivery';
           o.userData.registerKind = 'poster';
           centerMeshOrigin(o);
         } else if (/^Exhibit__(thought-0[1-6])$/i.test(nm)) {
@@ -873,9 +728,9 @@
           o.visible = !cullClosedRoomId || o.userData.roomDirectId === cullClosedRoomId;
         }
       });
-      // 2.8 前庭纯净保护：位于起始段前方（z > -2.5）时隐藏 seg.index === -1 上位于 z=+2.0 的上一周期 About 门，避免前庭穿帮
+      // 2.9 玄关纯净保护：处于首次入廊玄关阶段时隐藏 seg.index === -1 上位于 z=+2.0 的上一周期 About 门，避免正门穿帮；进入无限循环后全量放行！
       for (const d of seg.doors) {
-        const isBehindOriginAbout = !showDioramaOnly && seg.index === -1 && d.userData.doorId === 'about' && pos.z > -3.5;
+        const isBehindOriginAbout = !showDioramaOnly && !foyerPassedOnce && seg.index === -1 && d.userData.doorId === 'about' && pos.z > -6.0;
         d.visible = !isBehindOriginAbout;
       }
       seg.group.updateMatrixWorld(true);
@@ -901,26 +756,75 @@
   }
 
   async function bootAssets() {
-    const [skyTex, corManifest, updatedAboutTex, hostSheetTex] = await Promise.all([
+    const [skyTex, corManifest, updatedAboutTex, hostGltf, doorsGltf, signageGltf] = await Promise.all([
       loadTex('assets/sky/mediterranean-sky-dome.jpg', true),
       tryFetchJson('scenes/corridor/manifest.json'),
-      loadTex('assets/rooms-v28/about-portrait-hero.png', false)
-        .catch(() => loadTex('assets/rooms/plate-about.jpg', false).catch(() => null)),
-      loadTex('assets/avatar/host-welcome-v28-sheet.png', true)
-        .catch(() => loadTex('assets/avatar/host-welcome-sheet.png', true).catch(() => null)),
+      loadTex('assets/rooms-v29/about-3d-portrait-hero.png', false)
+        .catch(() => loadTex('assets/rooms-v28/about-portrait-hero.png', false).catch(() => null)),
+      loadGLB('scenes/entrance/host-3d.glb').catch(() => null),
+      loadGLB('scenes/entrance/entrance_doors.glb').catch(() => null),
+      loadGLB('scenes/entrance/wall_signage.glb').catch(() => null),
     ]);
-    if (hostSheetTex) {
-      hostSheetTex.minFilter = T.LinearFilter;
-      hostSheetTex.magFilter = T.LinearFilter;
-      hostSheetTex.generateMipmaps = false;
-      hostSheetTex.wrapS = T.ClampToEdgeWrapping;
-      hostSheetTex.wrapT = T.ClampToEdgeWrapping;
-      entranceHostTex = hostSheetTex;
-      entranceHostMat.map = hostSheetTex;
-      entranceHostMat.needsUpdate = true;
-      entranceHost.textureLoaded = true;
-      setEntranceHostFrame(0);
+
+    // 2.9 挂载温润哑光 3D 主理人模型（Léo Parpeix 同源 3D 雕塑质感，实时受长廊太阳光与天光照射）
+    if (hostGltf && hostGltf.scene) {
+      entranceHostModel = hostGltf.scene;
+      entranceHostModel.traverse(o => {
+        if (o.name === 'HostTorso') hostBones.torso = o;
+        if (o.name === 'HostHead') hostBones.head = o;
+        if (o.name === 'HostArmR_Shoulder') hostBones.armRSh = o;
+        if (o.name === 'HostArmR_Elbow') hostBones.armRElb = o;
+        if (o.name === 'HostArmL_Shoulder') hostBones.armLSh = o;
+        if (o.isMesh && o.material) {
+          o.material.roughness = Math.max(o.material.roughness ?? 0.78, 0.55);
+          o.material.envMapIntensity = 0.7;
+        }
+      });
+      entranceHostGroup.add(entranceHostModel);
+      entranceHost.modelLoaded = true;
     }
+
+    // 2.9 挂载南端可独立开合的双扇胡桃木拱门（z = -0.72，保留 DoorPivot_L / DoorPivot_R）
+    if (doorsGltf && doorsGltf.scene) {
+      doorsGltf.scene.traverse(o => {
+        if (o.name === 'DoorPivot_L') entranceDoorPivotL = o;
+        if (o.name === 'DoorPivot_R') entranceDoorPivotR = o;
+        if (o.isMesh && o.material) {
+          o.material.side = T.DoubleSide;
+        }
+      });
+      entranceDoorsGroup.add(doorsGltf.scene);
+    }
+
+    // 2.9 挂载 Kunsthaus Zürich 风格左墙三维立体古铜铭牌（彻底告别半空发光 2D Canvas 贴片！）
+    if (signageGltf && signageGltf.scene) {
+      signageGltf.scene.traverse(o => {
+        if (!o.isMesh) return;
+        const nm = o.name || '';
+        if (/Sign_Name/i.test(nm)) {
+          o.material = new T.MeshStandardMaterial({
+            color: new T.Color(0x28221c).convertSRGBToLinear(),
+            metalness: 0.62,
+            roughness: 0.36,
+          });
+        } else if (/Sign_Role|Sign_BrassRule/i.test(nm)) {
+          o.material = new T.MeshStandardMaterial({
+            color: new T.Color(0xb28d56).convertSRGBToLinear(),
+            metalness: 0.86,
+            roughness: 0.28,
+          });
+        } else {
+          o.material = new T.MeshStandardMaterial({
+            color: new T.Color(0x4b443c).convertSRGBToLinear(),
+            metalness: 0.25,
+            roughness: 0.52,
+          });
+        }
+      });
+      entranceSignageGroup.add(signageGltf.scene);
+      entranceSignageLoaded = true;
+    }
+
     skyDome.material.map = skyTex;
     skyDome.material.color.setHex(0xffffff);
     skyDome.material.needsUpdate = true;
@@ -958,8 +862,8 @@
       distantTemplate.add(folG.scene.clone(true));
     }
 
-    // 加载 5 个主题房间
-    const roomIds = ['lab', 'work', 'courtyard', 'notes', 'about'];
+    // 2.9 精简加载 4 个独立互不重复主题空间（lab 已升级为 12m 双开间旗舰工坊，不再加载旧 work）
+    const roomIds = ['lab', 'courtyard', 'notes', 'about'];
     const loadedRooms = await Promise.all(roomIds.map(id => loadBakedRoom(id, updatedAboutTex)));
     for (let i = 0; i < roomIds.length; i++) {
       const res = loadedRooms[i];
@@ -969,32 +873,14 @@
       roomManifests[roomIds[i]] = res.manifest;
     }
 
-    // 在长廊 Lab 与 Work 门之间的石膏墙面挂装一幅长廊策展悬挂海报（指向深度文章《从对话框到工作台》）
-    const essayContent = STORE.getContent('essay-chat-to-workbench');
-    const essayDetail = STORE.getDetail('essay-chat-to-workbench');
-    const corridorPoster = window.RizetInteraction.createHangingPoster({
-      objectId: 'essay-chat-to-workbench',
-      kicker: 'NOTES · ESSAY',
-      num: '04',
-      title: '从对话框到工作台',
-      subtitle: essayContent.summary,
-      backQuote: essayDetail.quote,
-      backPoints: ['选中即上下文，省去反复口头复述', '修改即原地对比，Diff 一次确认', '对话退居逃生通道，对象重回主角'],
-      accent: '#594536',
-      width: 0.64,
-      height: 0.86,
-    });
-    corridorPoster.position.set(-1.97, 1.66, -6.10);
-    corridorPoster.rotation.y = Math.PI * 0.5;
-    unitBody.add(corridorPoster);
-
-    // 加载 5 扇实体门
+    // 加载 4 扇 2.9 新版实体门（01 Lab & Works / 02 Writing / 03 Notes / 04 About）
     const doorTemplates = {};
     await Promise.all(
       zones.map(async z => {
         const [g, freshDoorTex] = await Promise.all([
           loadGLB(`scenes/doors/door_${z.id}.glb`),
-          loadTex(`assets/doors/${z.id}.jpg`, false),
+          loadTex(`assets/doors/v29-${z.id}.jpg`, false)
+            .catch(() => loadTex(`assets/doors/${z.id}.jpg`, false)),
         ]);
         g.scene.traverse(o => {
           if (!o.isMesh) return;
@@ -1724,6 +1610,8 @@
     $('#overviewHero').classList.toggle('is-hidden', !isOverview);
     $('#overviewCallouts').classList.toggle('is-hidden', !isOverview);
     $('#calloutSvg').classList.toggle('is-hidden', !isOverview);
+    const ovBtn = $('#overviewBackBtn');
+    if (ovBtn) ovBtn.hidden = isOverview || newMode === 'reading';
     $('#roomBar').hidden = !inRoom;
     const isl = $('#island');
     if (isl) isl.hidden = isOverview || newMode === 'reading';
@@ -1748,18 +1636,21 @@
     dismissOverviewGuide();
     hideOverviewPreview();
     collapseIsland(true);
-    // 若本次转场是为了直接进入第一人称 Explore，绝不释放刚刚在用户点击事件中预申请的 Pointer Lock
     if (enterExploreAfter || preservePointerLock) {
       exploreCtrl.active = false;
       exploreCtrl.clearInput();
     } else {
       exploreCtrl.leave();
     }
+    const isFoyerEntry = Math.abs(targetZ - ENTRANCE_VIEW_Z) < 2.6;
     p = targetP = progressFor(targetZ);
-    enteredDeepCorridor = p > 0.22;
-    hasCorridorScrolled = p > 0.04;
+    hasEnteredCorridor = true;
+    foyerPassedOnce = !isFoyerEntry;
+    enteredDeepCorridor = true; // 2.9：一旦步入长廊，锁入双向无限循环，取消倒退滚轮出屋！
+    hasCorridorScrolled = !isFoyerEntry;
     overviewExitAccum = 0;
-    corridorLookYaw = corridorTargetYaw = 0;
+    // 玄关落点略微左偏注视左墙 Kunsthaus Zürich 立体古铜铭牌与右侧 3D 迎宾主理人
+    corridorLookYaw = corridorTargetYaw = isFoyerEntry ? 0.14 : 0;
     corridorLookPitch = corridorTargetPitch = 0;
     doorAutoYaw = doorAutoPitch = doorAutoTargetYaw = doorAutoTargetPitch = doorAutoBlend = 0;
     corridorManualHold = false;
@@ -1769,14 +1660,24 @@
     resetDoorFocus();
 
     const targetPos = curvePoint(p);
-    const targetLook = targetPos.clone().add(V(0, 0, -14));
-    const midPos = V(0.5, 4.2, targetPos.z + 5.2);
-    const targetFov = innerWidth < 780 ? 58 : 44;
+    if (isFoyerEntry) targetPos.x = 0.36;
+    const targetLook = isFoyerEntry
+      ? V(-0.56, 1.54, -5.85)
+      : targetPos.clone().add(V(0, 0, -14));
+    // 2.9 推门入室动线：先飞抵南端正门外侧 (0.0, 2.05, +3.75) -> 双扇胡桃木大门提前向内推开 78° -> 零穿模穿门滑入 6m 石灰岩迎宾玄关！
+    const midPos = isFoyerEntry ? V(0.0, 2.05, 3.75) : V(0.5, 4.2, targetPos.z + 5.2);
+    const targetFov = innerWidth < 780 ? 58 : 48;
+
+    if (isFoyerEntry) {
+      entranceDoorAngle = 0;
+      entranceDoorTargetAngle = 0;
+    }
 
     setModeUI('guided');
     let switchedToCorridor = false;
+    let openedDoubleDoors = false;
     startTransition({
-      duration: 1.06,
+      duration: isFoyerEntry ? 1.52 : 1.06,
       fromPos: pos,
       midPos,
       toPos: targetPos,
@@ -1785,13 +1686,21 @@
       fromFov: camera.fov,
       toFov: targetFov,
       onProgress: t => {
-        if (!switchedToCorridor && t > 0.56) {
+        if (!switchedToCorridor && t > 0.22) {
           switchedToCorridor = true;
           syncSegments(targetPos.z, false);
-          if (Math.abs(targetPos.z - ENTRANCE_VIEW_Z) < 2.6 || Math.abs(targetPos.z - ORIGIN) < 2.6) triggerEntranceHostOnce();
+          if (isFoyerEntry) triggerEntranceHostOnce(true);
+        }
+        if (isFoyerEntry && !openedDoubleDoors && t > 0.28) {
+          openedDoubleDoors = true;
+          entranceDoorTargetAngle = (78 * Math.PI) / 180;
         }
       },
       onDone: () => {
+        if (isFoyerEntry) {
+          entranceDoorTargetAngle = (78 * Math.PI) / 180;
+          entranceDoorAngle = entranceDoorTargetAngle;
+        }
         syncSegments(targetPos.z, false);
         if (enterExploreAfter || navMode === 'explore') {
           activateFirstPersonExplore({ preserveLockFailure: true });
@@ -1816,14 +1725,22 @@
     if (wasExplore) exploreCtrl.leave();
     room = null;
     p = targetP = progressFor(wp.z);
-    enteredDeepCorridor = waypointId === 'corridor';
-    corridorLookYaw = corridorTargetYaw = 0;
+    hasEnteredCorridor = true;
+    enteredDeepCorridor = true;
+    const toEntrance = waypointId === 'entrance';
+    foyerPassedOnce = !toEntrance;
+    if (toEntrance) {
+      entranceDoorTargetAngle = (78 * Math.PI) / 180;
+      triggerEntranceHostOnce(true);
+    }
+    corridorLookYaw = corridorTargetYaw = toEntrance ? 0.14 : 0;
     corridorLookPitch = corridorTargetPitch = 0;
     corridorManualHold = false;
     recenteringLook = false;
     queuedCorridorWheel = 0;
     const destPos = curvePoint(p);
-    const destLook = destPos.clone().add(V(0, 0, -14));
+    if (toEntrance) destPos.x = 0.28;
+    const destLook = toEntrance ? V(-0.42, 1.54, -5.65) : destPos.clone().add(V(0, 0, -14));
     setModeUI('guided');
     syncSegments(destPos.z, false);
     startTransition({
@@ -1851,6 +1768,7 @@
     exploreCtrl.leave();
     room = null;
     activeDoorTarget = null;
+    entranceDoorTargetAngle = 0;
     corridorLookYaw = corridorTargetYaw = 0;
     corridorLookPitch = corridorTargetPitch = 0;
     doorAutoYaw = doorAutoPitch = doorAutoTargetYaw = doorAutoTargetPitch = doorAutoBlend = 0;
@@ -1892,11 +1810,11 @@
     });
   }
 
-  // 2.8 全站五房间统一多视点导览配置（保留 Garden 2.7 四视点零改动，补齐 Lab / Work / Notes / About 多视点空间聚焦！）
+  // 2.9 四大主题空间统一多视点导览配置（01 造物工坊支持 12m 双开间穿拱 5 视点！）
   const COURTYARD_GUIDED_STOPS = [
     {
       id: 'overview',
-      label: '庭院主览',
+      label: '思考庭院总览',
       position: [5.30, 1.56, -15.10],
       target: [5.55, 1.42, -18.45],
       fov: 58,
@@ -1904,7 +1822,7 @@
     },
     {
       id: 'exhibits',
-      label: 'Actape 主展墙',
+      label: '北墙深度文章展碑',
       position: [3.28, 1.56, -15.35],
       target: [3.41, 1.52, -18.88],
       fov: 54,
@@ -1912,7 +1830,7 @@
     },
     {
       id: 'archive',
-      label: 'Archive 卫星桌',
+      label: '东翼文章与手稿桌',
       position: [5.72, 1.56, -18.75],
       target: [7.60, 1.04, -19.65],
       fov: 52,
@@ -1920,7 +1838,7 @@
     },
     {
       id: 'sculpture',
-      label: '东翼展碑与南翼',
+      label: '正在思考命题展区',
       position: [5.42, 1.56, -15.45],
       target: [7.10, 1.36, -13.95],
       fov: 54,
@@ -1930,26 +1848,21 @@
 
   const ROOM_GUIDED_STOPS = {
     lab: [
-      { id: 'overview', label: '工坊总览', position: [-2.62, 1.46, -3.72], target: [-6.35, 1.24, -4.18], fov: 60, mobileFov: 68 },
-      { id: 'guided-reading', label: '引导阅读屏', position: [-3.98, 1.36, -3.96], target: [-5.32, 0.98, -4.18], fov: 46, mobileFov: 56 },
-      { id: 'expression-mirror', label: '表达练习镜', position: [-4.05, 1.34, -4.58], target: [-5.42, 1.02, -4.74], fov: 44, mobileFov: 54 },
-      { id: 'workflow-sandbox', label: '边界沙盒与手稿', position: [-3.82, 1.52, -4.08], target: [-6.88, 1.62, -4.22], fov: 48, mobileFov: 58 },
-    ],
-    work: [
-      { id: 'overview', label: '案例室总览', position: [-2.68, 1.56, -10.00], target: [-6.90, 1.50, -10.00], fov: 56, mobileFov: 66 },
-      { id: 'actape', label: 'Actape 案例', position: [-4.32, 1.64, -8.52], target: [-6.95, 1.82, -8.46], fov: 46, mobileFov: 56 },
-      { id: 'snug', label: 'Snug 案例', position: [-4.32, 1.64, -10.00], target: [-6.95, 1.82, -10.00], fov: 46, mobileFov: 56 },
-      { id: 'ai-workflow-delivery', label: 'AI 工作流与架构台', position: [-4.12, 1.54, -11.35], target: [-6.85, 1.62, -11.45], fov: 50, mobileFov: 60 },
+      { id: 'overview', label: '工坊总览 · 案例墙与圆拱', position: [-2.68, 1.56, -10.35], target: [-6.55, 1.48, -9.20], fov: 58, mobileFov: 66 },
+      { id: 'actape', label: 'Actape & 主力案例墙', position: [-4.12, 1.64, -9.15], target: [-6.95, 1.82, -9.35], fov: 50, mobileFov: 58 },
+      { id: 'ai-workflow-delivery', label: 'Snug · AI工作流与过程桌', position: [-4.12, 1.54, -11.05], target: [-6.85, 1.62, -10.85], fov: 50, mobileFov: 58 },
+      { id: 'guided-reading', label: '穿拱入实验桌 · 双屏原型', position: [-3.30, 1.48, -6.10], target: [-5.60, 1.15, -3.90], fov: 54, mobileFov: 64 },
+      { id: 'workflow-sandbox', label: '人机边界沙盒墙', position: [-3.82, 1.52, -4.15], target: [-6.92, 1.68, -4.35], fov: 48, mobileFov: 58 },
     ],
     courtyard: COURTYARD_GUIDED_STOPS,
     notes: [
       { id: 'overview', label: '阅览室总览', position: [-2.68, 1.54, -22.25], target: [-6.75, 1.46, -21.95], fov: 56, mobileFov: 66 },
-      { id: 'shelf', label: '出版物档案墙', position: [-4.22, 1.48, -22.02], target: [-6.78, 1.44, -22.00], fov: 50, mobileFov: 60 },
+      { id: 'shelf', label: '产品拆解杂志墙', position: [-4.22, 1.48, -22.02], target: [-6.78, 1.44, -22.00], fov: 50, mobileFov: 60 },
       { id: 'desk', label: '中央阅览目录桌', position: [-3.65, 1.48, -20.85], target: [-4.72, 0.84, -21.45], fov: 48, mobileFov: 58 },
     ],
     about: [
       { id: 'overview', label: '品牌展厅总览', position: [-2.65, 1.52, -28.00], target: [-6.85, 1.50, -28.00], fov: 56, mobileFov: 66 },
-      { id: 'portrait', label: '肖像与经历主墙', position: [-4.18, 1.66, -28.00], target: [-6.96, 1.82, -28.00], fov: 48, mobileFov: 58 },
+      { id: 'portrait', label: '3D肖像与成长主墙', position: [-4.18, 1.66, -28.00], target: [-6.96, 1.82, -28.00], fov: 48, mobileFov: 58 },
       { id: 'contact', label: '边柜联系信函', position: [-4.95, 1.30, -28.00], target: [-6.54, 0.88, -28.00], fov: 44, mobileFov: 54 },
     ],
   };
@@ -4467,7 +4380,7 @@
   $('#objectDetailClose').onclick = () => closeObjectDetail(false);
 
   /* ---------- 2.8 无限扩容空间全量目录台（兼容 nihao 分类筛选、自动排序分页、3+N 扩展实验与镜头聚焦联动） ---------- */
-  const drawerFilterState = { notesFilter: '全部', notesPage: 1 };
+  const drawerFilterState = { labFilter: '全部', writingFilter: '全部', notesFilter: '全部', notesPage: 1 };
   const NOTES_PER_PAGE = 6;
 
   function openRoomDrawer(roomId) {
@@ -4514,46 +4427,68 @@
     };
 
     if (roomId === 'lab') {
-      addSectionLabel(`Experiments · 实验原型与可扩展实验台（${allItems.length}）`);
+      const counts = {
+        全部: allItems.length,
+        主力产品: allItems.filter(it => it.type === 'project').length,
+        交互实验: allItems.filter(it => it.type === 'experiment').length,
+      };
+      const filterBar = document.createElement('div');
+      filterBar.className = 'rd-filter-bar';
+      for (const fk of ['全部', '主力产品', '交互实验']) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `rd-filter-tab${drawerFilterState.labFilter === fk ? ' is-active' : ''}`;
+        btn.dataset.labFilter = fk;
+        btn.innerHTML = `${fk}<sup>${counts[fk]}</sup>`;
+        btn.onclick = () => {
+          drawerFilterState.labFilter = fk;
+          openRoomDrawer('lab');
+        };
+        filterBar.append(btn);
+      }
+      roomDrawerBody.append(filterBar);
+
+      const shownItems = STORE.getLabByFilter(drawerFilterState.labFilter);
       const grid = document.createElement('div');
       grid.className = 'rd-featured-grid';
       const labStops = getStopsForRoom('lab') || [];
-      for (const item of allItems) {
+      for (const item of shownItems) {
         const d = STORE.getDetail(item.id) || {};
         const demoHref = item.link || d.demoUrl || '';
+        const isProject = item.type === 'project';
         const hasStop = labStops.some(st => st.id === item.id);
         const card = document.createElement('article');
         card.className = 'rd-card-box';
         card.dataset.contentId = item.id;
 
-        if (item.cover && String(item.cover).trim()) {
+        if (!isProject && item.cover && String(item.cover).trim()) {
           const thumb = document.createElement('img');
           thumb.className = 'rd-exp-thumb';
           thumb.src = item.cover;
           thumb.alt = item.title;
           card.append(thumb);
-        } else {
-          const art = document.createElement('div');
-          art.className = 'rd-exp-art';
-          art.textContent = item.art === 'film' ? '◈  ·  ◈' : '·  ·  ·';
-          card.append(art);
         }
 
         const isWip = Boolean(item.wip || item.status === '进行中');
         const metaDiv = document.createElement('div');
         metaDiv.className = 'rd-card-meta';
         metaDiv.innerHTML = `
-          <span class="rd-card-badge"><i class="rd-wip-dot${isWip ? ' is-wip' : ''}"></i>${item.status || (isWip ? '进行中' : '在线可玩')}</span>
+          <span class="rd-card-badge"><i class="rd-wip-dot${isWip ? ' is-wip' : ''}"></i>${isProject ? '主力产品' : (item.status || '交互实验')}</span>
           ${item.tag ? `<span class="rd-card-pill">${item.tag}</span>` : ''}
           <span>${item.date || ''}</span>
         `;
         const hStrong = document.createElement('strong');
         hStrong.textContent = item.title;
         const pDesc = document.createElement('p');
-        pDesc.textContent = item.summary || item.desc || '';
+        pDesc.textContent = item.summary || item.subtitle || '';
         card.append(metaDiv, hStrong, pDesc);
 
-        if (Array.isArray(item.points) && item.points.length) {
+        if (isProject && d.keyJudgment) {
+          const jDiv = document.createElement('div');
+          jDiv.className = 'rd-judgment';
+          jDiv.textContent = d.keyJudgment;
+          card.append(jDiv);
+        } else if (Array.isArray(item.points) && item.points.length) {
           const dl = document.createElement('dl');
           dl.className = 'rd-exp-points';
           for (const pt of item.points.slice(0, 3)) {
@@ -4573,16 +4508,16 @@
             openDemoExperience(item.id, 'space');
           }));
         }
+        actions.append(makeDetailBtn(isProject ? '阅读完整项目案例 →' : '查看研究手稿', demoHref ? 'rd-action-sec' : 'rd-action-primary', () => {
+          closeRoomDrawer();
+          openReader({ contentId: item.id, collectionId: 'lab', entryContext: isProject ? 'work' : 'lab' });
+        }));
         if (hasStop && room?.station?.id === 'lab' && navMode === 'guided') {
-          actions.append(makeDetailBtn('移镜至实验台', 'rd-action-sec', () => {
+          actions.append(makeDetailBtn('移镜至展位', 'rd-action-sec', () => {
             closeRoomDrawer();
             focusRoomStopById(item.id);
           }));
         }
-        actions.append(makeDetailBtn('查看研究手稿', demoHref ? 'rd-action-sec' : 'rd-action-primary', () => {
-          closeRoomDrawer();
-          openReader({ contentId: item.id, collectionId: roomId, entryContext: 'lab' });
-        }));
         if (item.repo) {
           actions.append(makeDetailLink('GitHub ↗', item.repo, 'rd-action-sec'));
         }
@@ -4590,88 +4525,71 @@
         grid.append(card);
       }
       roomDrawerBody.append(grid);
-    } else if (roomId === 'work') {
-      addSectionLabel(`Selected Work · 代表项目深度案例档案（${allItems.length}）`);
-      const grid = document.createElement('div');
-      grid.className = 'rd-featured-grid';
-      const workStops = getStopsForRoom('work') || [];
-      for (const item of allItems) {
-        const d = STORE.getDetail(item.id) || {};
-        const hasStop = workStops.some(st => st.id === item.id);
-        const card = document.createElement('article');
-        card.className = 'rd-card-box';
-        card.dataset.contentId = item.id;
-        card.innerHTML = `
-          <div class="rd-card-meta">
-            <span class="rd-card-badge">${item.status}</span>
-            ${d.platform ? `<span>${d.platform}</span><span>·</span>` : ''}
-            <span>${item.date}</span>
-          </div>
-          <strong>${item.title}</strong>
-          <p>${item.subtitle}</p>
-          ${d.keyJudgment ? `<div class="rd-judgment">${d.keyJudgment}</div>` : ''}
-        `;
-        const actions = document.createElement('div');
-        actions.className = 'rd-card-actions';
-        actions.append(makeDetailBtn('阅读完整项目案例 →', 'rd-action-primary', () => {
-          closeRoomDrawer();
-          openReader({ contentId: item.id, collectionId: 'work', entryContext: 'work' });
-        }));
-        if (hasStop && room?.station?.id === 'work' && navMode === 'guided') {
-          actions.append(makeDetailBtn('移镜至展面', 'rd-action-sec', () => {
-            closeRoomDrawer();
-            focusRoomStopById(item.id);
-          }));
-        }
-        card.append(actions);
-        grid.append(card);
-      }
-      roomDrawerBody.append(grid);
     } else if (roomId === 'courtyard') {
-      const coreWorks = allItems.filter(it => it.type === 'project');
+      const essays = allItems.filter(it => it.type === 'essay' || it.type === 'research');
       const thoughts = allItems.filter(it => it.type === 'thought');
-      addSectionLabel(`Core Works · 核心作品展区（${coreWorks.length}）`);
-      const fGrid = document.createElement('div');
-      fGrid.className = 'rd-featured-grid';
-      for (const item of coreWorks) {
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.className = 'rd-featured-card';
-        card.dataset.contentId = item.id;
-        card.innerHTML = `
-          <div class="rd-card-meta">
-            <span class="rd-card-badge">${item.status}</span>
-            <span>${item.date}</span>
-          </div>
-          <strong>${item.title}</strong>
-          <p>${item.summary}</p>
-        `;
-        card.onclick = () => {
-          closeRoomDrawer();
-          openReader({ contentId: item.id, collectionId: roomId, entryContext: 'courtyard' });
+      const counts = { 全部: allItems.length, 深度文章: essays.length, 正在思考: thoughts.length };
+      const filterBar = document.createElement('div');
+      filterBar.className = 'rd-filter-bar';
+      for (const fk of ['全部', '深度文章', '正在思考']) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `rd-filter-tab${drawerFilterState.writingFilter === fk ? ' is-active' : ''}`;
+        btn.dataset.writingFilter = fk;
+        btn.innerHTML = `${fk}<sup>${counts[fk]}</sup>`;
+        btn.onclick = () => {
+          drawerFilterState.writingFilter = fk;
+          openRoomDrawer('courtyard');
         };
-        fGrid.append(card);
+        filterBar.append(btn);
       }
-      roomDrawerBody.append(fGrid);
+      roomDrawerBody.append(filterBar);
 
-      addSectionLabel(`Thinking · 产品思考展区（${thoughts.length}）`);
-      const cList = document.createElement('div');
-      cList.className = 'rd-collection-list';
-      for (const item of thoughts) {
-        cList.append(makeCollectionRow(item, `${item.subtitle} · ${item.status} · ${item.date}`, 'courtyard'));
+      if (drawerFilterState.writingFilter !== '正在思考') {
+        addSectionLabel(`Essays · 原创深度长文与研究（${essays.length}）`);
+        const fGrid = document.createElement('div');
+        fGrid.className = 'rd-featured-grid';
+        for (const item of essays) {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'rd-featured-card';
+          card.dataset.contentId = item.id;
+          card.innerHTML = `
+            <div class="rd-card-meta">
+              <span class="rd-card-badge">${item.type === 'research' ? '深度研究' : '深度文章'}</span>
+              <span>${item.date}</span>
+            </div>
+            <strong>${item.title}</strong>
+            <p>${item.summary}</p>
+          `;
+          card.onclick = () => {
+            closeRoomDrawer();
+            openReader({ contentId: item.id, collectionId: 'courtyard', entryContext: 'courtyard' });
+          };
+          fGrid.append(card);
+        }
+        roomDrawerBody.append(fGrid);
       }
-      roomDrawerBody.append(cList);
+
+      if (drawerFilterState.writingFilter !== '深度文章') {
+        addSectionLabel(`Thinking · 正在思考（${thoughts.length}）`);
+        const cList = document.createElement('div');
+        cList.className = 'rd-collection-list';
+        for (const item of thoughts) {
+          cList.append(makeCollectionRow(item, `${item.subtitle} · ${item.status} · ${item.date}`, 'courtyard'));
+        }
+        roomDrawerBody.append(cList);
+      }
     } else if (roomId === 'notes') {
       const allSorted = STORE.getNotesByFilter('全部');
       const countMap = {
         全部: allSorted.length,
-        文章: allSorted.filter(x => x.normKind === '文章').length,
         拆解: allSorted.filter(x => x.normKind === '拆解').length,
         测评: allSorted.filter(x => x.normKind === '测评').length,
       };
       const filterBar = document.createElement('div');
       filterBar.className = 'rd-filter-bar';
-      for (const fk of ['全部', '文章', '拆解', '测评']) {
+      for (const fk of ['全部', '拆解', '测评']) {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `rd-filter-tab${drawerFilterState.notesFilter === fk ? ' is-active' : ''}`;
@@ -5896,16 +5814,7 @@
     doorFocus.manualOverride = false;
     manualLookLastMoveAt = 0;
 
-    if (step < 0 && !enteredDeepCorridor && p <= 0.04) {
-      overviewExitAccum += Math.abs(deltaY);
-      if (overviewExitAccum >= 240) {
-        overviewExitAccum = 0;
-        returnToOverview();
-        return;
-      }
-      targetP = Math.max(-0.015, targetP + step * 0.25);
-      return;
-    }
+    // 2.9 锁入长廊纯无限循环：一旦进屋，上下滚轮均在 30m 四室长廊内平滑无限循环，绝不倒退弹出 Overview（仅由顶栏按钮显式返回）
     overviewExitAccum = 0;
 
     const deviation = Math.hypot(corridorLookYaw, corridorLookPitch);
@@ -6365,9 +6274,11 @@
 
   /* ==================== 13. 顶栏、首页与 Explore 门控按钮绑定 ==================== */
   $('#home').onclick = () => returnToOverview();
+  const overviewBackBtnEl = $('#overviewBackBtn');
+  if (overviewBackBtnEl) overviewBackBtnEl.onclick = () => returnToOverview();
   $('#roomBack').onclick = () => leaveRoom(0);
   $('#roomBrowse').onclick = () => {
-    const rid = room?.station?.id || (exploreCtrl.currentZoneId !== 'corridor' ? exploreCtrl.currentZoneId : 'work');
+    const rid = room?.station?.id || (exploreCtrl.currentZoneId !== 'corridor' ? exploreCtrl.currentZoneId : 'lab');
     openRoomDrawer(rid);
   };
   $('#spacesBtn').onclick = () => openSpacesMap();
@@ -6713,18 +6624,29 @@
         sub: rwSubEl?.textContent || '',
         lastRoomId: lastWelcomeRoomId,
       },
+      hasEnteredCorridor,
+      foyerPassedOnce,
+      entranceDoors: {
+        visible: entranceDoorsGroup.visible,
+        angleDeg: Math.round((entranceDoorAngle * 180) / Math.PI),
+        targetDeg: Math.round((entranceDoorTargetAngle * 180) / Math.PI),
+      },
+      wallSignage: {
+        loaded: entranceSignageLoaded,
+        visible: entranceSignageGroup.visible,
+      },
       entranceHost: {
         triggered: entranceHost.triggered,
         active: entranceHost.active,
         completed: entranceHost.completed,
         phase: entranceHost.phase,
-        frame: entranceHost.frame,
+        is3D: true,
         splitAmount: Number((entranceHost.splitAmount || 0).toFixed(3)),
-        opacity: Number(entranceHost.opacity.toFixed(3)),
         visible: entranceHostGroup.visible,
-        brandPanelVisible: entranceBrandGroup.visible,
+        brandPanelVisible: entranceSignageGroup.visible,
         position: entranceHostGroup.position.toArray().map(n => Number(n.toFixed(3))),
-        textureLoaded: entranceHost.textureLoaded,
+        modelLoaded: entranceHost.modelLoaded,
+        textureLoaded: entranceHost.modelLoaded,
       },
       cullClosedRoomId: lastCullClosedRoomId,
       activeEntryContext,

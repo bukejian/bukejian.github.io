@@ -1,5 +1,6 @@
 {
-  "period": 30,
+  "version": "2.9",
+  "period": 30.0,
   "groups": {
     "floor": {
       "file": "floor.glb",
@@ -9,7 +10,7 @@
     "walls": {
       "file": "walls.glb",
       "texture": "walls.jpg",
-      "bytes": 688960
+      "bytes": 619844
     },
     "roof": {
       "file": "roof.glb",
@@ -19,8 +20,10 @@
     "props": {
       "file": "props.glb",
       "texture": "props.jpg",
-      "bytes": 881068
+      "bytes": 876896
     }
   },
-  "foliage": "foliage.glb"
+  "foliage": "foliage.glb",
+  "entranceDoors": "scenes/entrance/entrance_doors.glb",
+  "wallSignage": "scenes/entrance/wall_signage.glb"
 }
