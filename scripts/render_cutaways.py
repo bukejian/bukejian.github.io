@@ -73,7 +73,7 @@ def main():
         call("Page.enable")
         call("Runtime.enable")
         call("Emulation.setDeviceMetricsOverride", {"width": 800, "height": 600, "deviceScaleFactor": 1, "mobile": False})
-        call("Page.navigate", {"url": "http://127.0.0.1:8774/"})
+        call("Page.navigate", {"url": "http://127.0.0.1:8776/"})
 
         end = time.monotonic() + 30
         while time.monotonic() < end:

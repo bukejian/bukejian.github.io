@@ -247,12 +247,21 @@
           grp.append(this._svgEl('rect', { class: 'fp-furn', x: g.x + 32, y: g.y + 42, width: 48, height: 22, rx: 2 }));
           grp.append(this._svgEl('path', { class: 'fp-door-arc', d: `M${g.x + 44} ${g.y + g.h} A 20 20 0 0 1 ${g.x + 64} ${g.y + g.h - 20}` }));
         } else if (r.id === 'courtyard') {
-          // Garden 2.4 主展场：镜面水池 + 池西双轻型展架 + 北端主展墙 + 外侧橄榄树冠
-          grp.append(this._svgEl('rect', { class: 'fp-pool', x: g.x + 18, y: g.y + 46, width: g.w - 36, height: 70, rx: 4 }));
-          grp.append(this._svgEl('line', { class: 'fp-frame-line', x1: g.x + 28, y1: g.y + 38, x2: g.x + 74, y2: g.y + 38 }));
-          grp.append(this._svgEl('line', { class: 'fp-frame-line', x1: g.x + 100, y1: g.y + 38, x2: g.x + 146, y2: g.y + 38 }));
-          grp.append(this._svgEl('line', { class: 'fp-frame-line', x1: g.x + g.w - 14, y1: g.y + 14, x2: g.x + g.w - 14, y2: g.y + 44 }));
-          grp.append(this._svgEl('circle', { class: 'fp-tree', cx: g.x + g.w - 22, cy: g.y + 22, r: 9 }));
+          // Garden 2.8 干式雕塑庭院真实建筑线稿：北端 Actape 主展墙 + 中轴步道 + 东翼双独立暖石展碑（Snug / AI Workflow）+ Archive 卫星桌 + 边缘橄榄树
+          grp.append(this._svgEl('rect', { class: 'fp-furn', x: g.x + 26, y: g.y + 10, width: g.w - 52, height: 112, rx: 3, 'fill-opacity': '0.18' }));
+          // 北端 Actape 主展墙（右侧北缘）
+          grp.append(this._svgEl('line', { class: 'fp-frame-line', x1: g.x + g.w - 16, y1: g.y + 18, x2: g.x + g.w - 16, y2: g.y + 62 }));
+          // 东翼两座独立建筑展碑（Snug 北碑 + AI Workflow 南碑）
+          grp.append(this._svgEl('rect', { class: 'fp-furn', x: g.x + 42, y: g.y + 82, width: 32, height: 10, rx: 1 }));
+          grp.append(this._svgEl('rect', { class: 'fp-furn', x: g.x + 104, y: g.y + 82, width: 32, height: 10, rx: 1 }));
+          // 低矮双位斜向阅读台与南翼悬挂展架
+          grp.append(this._svgEl('line', { class: 'fp-frame-line', x1: g.x + 34, y1: g.y + 34, x2: g.x + 76, y2: g.y + 34 }));
+          grp.append(this._svgEl('line', { class: 'fp-frame-line', x1: g.x + 102, y1: g.y + 34, x2: g.x + 144, y2: g.y + 34 }));
+          // Work Archive 卫星展桌（东北角）
+          grp.append(this._svgEl('rect', { class: 'fp-furn', x: g.x + g.w - 44, y: g.y + 92, width: 24, height: 18, rx: 2 }));
+          // 边缘退让的橄榄树冠与置石
+          grp.append(this._svgEl('circle', { class: 'fp-tree', cx: g.x + 20, cy: g.y + 106, r: 8 }));
+          grp.append(this._svgEl('circle', { class: 'fp-tree', cx: g.x + g.w - 20, cy: g.y + 22, r: 7 }));
         } else if (r.id === 'notes') {
           // Notes R3：独立杂志书架墙 + 偏南阅览圆桌
           grp.append(this._svgEl('rect', { class: 'fp-furn', x: g.x + 12, y: g.y + 8, width: g.w - 24, height: 14, rx: 1 }));

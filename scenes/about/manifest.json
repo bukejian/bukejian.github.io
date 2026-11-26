@@ -1,5 +1,6 @@
 {
   "room": "about",
+  "version": "2.8",
   "groups": {
     "architecture": {
       "file": "architecture.glb",
@@ -9,7 +10,7 @@
     "furniture": {
       "file": "furniture.glb",
       "texture": "furniture.jpg",
-      "bytes": 231508
+      "bytes": 234812
     },
     "roof": {
       "file": "roof.glb",
@@ -21,12 +22,12 @@
   "camera": {
     "position": [
       -2.65,
-      1.52,
+      1.54,
       -28.0
     ],
     "target": [
       -6.85,
-      1.5,
+      1.56,
       -28.0
     ],
     "fov": 56

@@ -121,12 +121,12 @@
     <span id="rwSub" class="rw-sub">AI Experiments</span>
   </div>
 
-  <!-- 2.7 Garden Guided：四个策展视点，滚轮切换；Explore 时隐藏 -->
-  <nav id="courtyardGuideNav" class="courtyard-guide-nav" aria-label="庭院展览视点" hidden>
-    <button class="courtyard-guide-dot" type="button" data-courtyard-stop="0" aria-label="庭院视点 1" aria-pressed="true"></button>
-    <button class="courtyard-guide-dot" type="button" data-courtyard-stop="1" aria-label="庭院视点 2" aria-pressed="false"></button>
-    <button class="courtyard-guide-dot" type="button" data-courtyard-stop="2" aria-label="庭院视点 3" aria-pressed="false"></button>
-    <button class="courtyard-guide-dot" type="button" data-courtyard-stop="3" aria-label="庭院视点 4" aria-pressed="false"></button>
+  <!-- 2.8 五房间通用空间视点刻度导航（Guided Room 下滚轮/点选切换；Explore 时隐藏；保留原 id 兼容既有探针） -->
+  <nav id="courtyardGuideNav" class="courtyard-guide-nav" aria-label="空间展览视点" hidden>
+    <button class="courtyard-guide-dot" type="button" data-courtyard-stop="0" aria-label="空间视点 1" aria-pressed="true"></button>
+    <button class="courtyard-guide-dot" type="button" data-courtyard-stop="1" aria-label="空间视点 2" aria-pressed="false"></button>
+    <button class="courtyard-guide-dot" type="button" data-courtyard-stop="2" aria-label="空间视点 3" aria-pressed="false"></button>
+    <button class="courtyard-guide-dot" type="button" data-courtyard-stop="3" aria-label="空间视点 4" aria-pressed="false"></button>
   </nav>
 
   <!-- 第一人称 Explore 极克制中心准星（仅 Pointer Lock 激活时显现） -->
@@ -160,7 +160,7 @@
     <button id="mobileJumpBtn" class="pad-jump" type="button" aria-label="跳跃">跳</button>
   </div>
 
-  <!-- 房间内悬停/准星对准可交互展品时的轻量 L2 识别卡（200ms 防抖延迟、一次点击直达阅读器） -->
+  <!-- 房间内悬停/准星对准可交互展品时的轻量 L2 识别卡（200ms 防抖延迟、一次点击直达阅读器或实验 Demo） -->
   <div id="objectTag" class="object-preview" role="region" aria-label="物件识别" hidden>
     <div class="object-preview-top">
       <span id="objectTagCategory" class="object-preview-cat">Project</span>
@@ -168,7 +168,10 @@
     </div>
     <strong id="objectTagTitle" class="object-preview-title"></strong>
     <p id="objectTagDesc" class="object-preview-desc"></p>
-    <button id="objectTagBtn" class="object-preview-btn" type="button">打开详情 →</button>
+    <div class="object-preview-actions">
+      <button id="objectTagBtn" class="object-preview-btn" type="button">打开详情 →</button>
+      <button id="objectTagSecBtn" class="object-preview-sec-btn" type="button" hidden>研究手稿</button>
+    </div>
   </div>
 
   <!-- 点击物件进入 INSPECT 态后的差异化展陈卡（配合 3D 画框飞入 / 海报翻转动画） -->
@@ -255,6 +258,10 @@
         </div>
       </div>
       <div class="demo-frame-wrap">
+        <div id="demoFrameLoader" class="demo-frame-loader" hidden>
+          <span class="demo-loader-dot" aria-hidden="true"></span>
+          <span>正在加载在线交互原型…</span>
+        </div>
         <iframe id="demoFrame" class="demo-iframe" title="Lab 在线原型体验"></iframe>
       </div>
     </div>
@@ -322,6 +329,16 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- 2.8 阅读器文内配图高清放大灯箱 -->
+  <div id="imageLightbox" class="image-lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览" hidden>
+    <div id="imageLightboxBackdrop" class="image-lightbox-backdrop"></div>
+    <figure class="image-lightbox-figure">
+      <img id="imageLightboxImg" class="image-lightbox-img" src="" alt="">
+      <figcaption id="imageLightboxCaption" class="image-lightbox-cap" hidden></figcaption>
+      <button id="imageLightboxClose" class="image-lightbox-close" type="button" aria-label="关闭大图">关闭 · Esc</button>
+    </figure>
   </div>
 
   <!-- 首次加载温和过渡幕 -->

@@ -1,0 +1,250 @@
+{
+  "version": "Spatial Experience 2.8",
+  "elapsedSec": 161.8,
+  "desktop1920": {
+    "viewport": "1920x1080",
+    "browser": "Chrome",
+    "checks": {
+      "overview_callouts": {
+        "count": 5,
+        "textOverlaps": 0,
+        "heroOverlaps": 0,
+        "lineCrossings": 0
+      },
+      "entrance_v28_spatial_welcome": {
+        "wavingFrame": 2,
+        "splitAmountNear": 0.524,
+        "yieldPhase": "yielding",
+        "reversibleBackSplit": 0.032
+      },
+      "door_approaching_scroll_pass": true,
+      "doors_all_6_mapped": [
+        {
+          "room": "lab",
+          "worldZ": -4.0,
+          "mappedOnDoor": true
+        },
+        {
+          "room": "work",
+          "worldZ": -10.0,
+          "mappedOnDoor": true
+        },
+        {
+          "room": "courtyard",
+          "worldZ": -16.0,
+          "mappedOnDoor": true
+        },
+        {
+          "room": "notes",
+          "worldZ": -22.0,
+          "mappedOnDoor": true
+        },
+        {
+          "room": "about",
+          "worldZ": -28.0,
+          "mappedOnDoor": true
+        },
+        {
+          "room": "lab",
+          "worldZ": -34.0,
+          "mappedOnDoor": true
+        }
+      ],
+      "avatar_no_repeat_in_30m_loop": true,
+      "explore_360_drag_deg": 816.8,
+      "lab_direct_demo_and_notes": {
+        "primaryBtn": "立即体验 Demo →",
+        "secBtn": "研究手稿",
+        "directDemoOk": true
+      },
+      "work_vs_garden_reader_focus": {
+        "work": {
+          "entryContext": "work",
+          "hasHighlightsGrid": false,
+          "secCount": 10
+        },
+        "garden": {
+          "entryContext": "courtyard",
+          "hasHighlightsGrid": true,
+          "pillarCount": 3
+        }
+      },
+      "bidirectional_shared_element": {
+        "reverseCount": 1,
+        "restoreDriftM": 0.0
+      },
+      "garden_9_exhibits_registered": true,
+      "notes_filter_counts": {
+        "全部": 6,
+        "文章": 3,
+        "拆解": 2,
+        "测评": 1
+      },
+      "all_5_rooms_guided_stops": {
+        "lab": [
+          "overview",
+          "guided-reading",
+          "expression-mirror",
+          "workflow-sandbox"
+        ],
+        "work": [
+          "overview",
+          "actape",
+          "snug",
+          "ai-workflow-delivery"
+        ],
+        "courtyard": [
+          "overview",
+          "exhibits",
+          "archive",
+          "sculpture"
+        ],
+        "notes": [
+          "overview",
+          "shelf",
+          "desk"
+        ],
+        "about": [
+          "overview",
+          "portrait",
+          "contact"
+        ]
+      },
+      "nihao_full_compatibility": {
+        "autoCoverIsSvgDataUri": true,
+        "notesCount": 8,
+        "labCount": 4,
+        "lab3PlusNOk": true,
+        "richHtmlLightboxOk": true,
+        "wipDraftHideOk": true
+      },
+      "demos_http_200": {
+        "guided-reading": "demos/guided-reading/index.html",
+        "expression-mirror": "demos/expression-mirror/index.html",
+        "workflow-sandbox": "demos/workflow-sandbox/index.html"
+      }
+    },
+    "perf": {
+      "overview": {
+        "frames": 61,
+        "avgFps": 61,
+        "p95FrameMs": 16.8,
+        "heapMB": 24
+      },
+      "corridor": {
+        "frames": 61,
+        "avgFps": 61,
+        "p95FrameMs": 16.7,
+        "heapMB": 35
+      },
+      "lab": {
+        "frames": 61,
+        "avgFps": 61,
+        "p95FrameMs": 16.8,
+        "heapMB": 40
+      },
+      "work": {
+        "frames": 61,
+        "avgFps": 61,
+        "p95FrameMs": 16.7,
+        "heapMB": 24
+      },
+      "garden": {
+        "frames": 61,
+        "avgFps": 61,
+        "p95FrameMs": 16.7,
+        "heapMB": 29
+      },
+      "about": {
+        "frames": 61,
+        "avgFps": 60,
+        "p95FrameMs": 16.7,
+        "heapMB": 26
+      }
+    },
+    "bootMs": 1339,
+    "warmupMs": 248,
+    "perfTier": "HIGH",
+    "errors": [],
+    "ok": true
+  },
+  "desktopMatrix": [
+    {
+      "target": "Chrome-1440x900",
+      "viewport": "1440x900",
+      "calloutsAudit": {
+        "count": 5,
+        "textOverlaps": 0,
+        "heroOverlaps": 0,
+        "lineCrossings": 0
+      },
+      "perf": {
+        "frames": 55,
+        "avgFps": 61,
+        "p95FrameMs": 16.8,
+        "heapMB": 31
+      },
+      "shots": [
+        "27-vp-1440x900-overview.png",
+        "28-vp-1440x900-entrance.png",
+        "29-vp-1440x900-work.png"
+      ],
+      "errors": [],
+      "ok": true
+    },
+    {
+      "target": "Chrome-1280x800",
+      "viewport": "1280x800",
+      "calloutsAudit": {
+        "count": 5,
+        "textOverlaps": 0,
+        "heroOverlaps": 0,
+        "lineCrossings": 0
+      },
+      "perf": {
+        "frames": 55,
+        "avgFps": 60,
+        "p95FrameMs": 16.7,
+        "heapMB": 25
+      },
+      "shots": [
+        "30-vp-1280x800-overview.png",
+        "31-vp-1280x800-about.png",
+        "32-vp-1280x800-reader.png"
+      ],
+      "errors": [],
+      "ok": true
+    },
+    {
+      "target": "Edge-1440x900",
+      "viewport": "1440x900",
+      "calloutsAudit": {
+        "count": 5,
+        "textOverlaps": 0,
+        "heroOverlaps": 0,
+        "lineCrossings": 0
+      },
+      "perf": {
+        "frames": 55,
+        "avgFps": 60,
+        "p95FrameMs": 16.8,
+        "heapMB": 26
+      },
+      "shots": [
+        "33-edge-overview.png",
+        "34-edge-entrance.png",
+        "35-edge-work.png"
+      ],
+      "errors": [],
+      "ok": true
+    }
+  ],
+  "walkthroughVideo": {
+    "file": "rizet-spatial-2.8-walkthrough.mp4",
+    "frames": 217,
+    "sizeKB": 4926,
+    "errors": [],
+    "ok": true
+  },
+  "allOk": true
+}

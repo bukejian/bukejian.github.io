@@ -12,6 +12,7 @@
     role: 'AI Product Manager',
     roleZh: 'AI 产品经理',
     subtitle: 'AI 产品实践 · 产品判断 · 原型实验',
+    headline: '把想法，做成产品。',
     email: 'hello@rizetngan.com',
     github: 'https://github.com/rizetngan',
   };
@@ -148,7 +149,7 @@
 
   /* ==================== 第二层：Content（统一内容索引表，全局唯一 Content ID） ==================== */
   const CONTENTS = [
-    // --- LAB · Experiments ---
+    // --- LAB · Experiments（兼容 nihao 扩展实验结构：wip / tag / link / repo / points / art） ---
     {
       id: 'guided-reading',
       type: 'experiment',
@@ -157,9 +158,19 @@
       subtitle: '把 AI 阅读助手从“全文总结”拉回“带着问题精读原文”',
       summary: '不生成一键 TL;DR 替你读完，而是在你选中某句原文时，提供“追问前提 / 联系反例 / 拆解论证”三种轻脚手架。',
       cover: 'assets/rooms-v24/lab-screen-guided-reading.png',
+      coverText: 'Guided Reading',
+      tag: 'AI 阅读',
       tags: ['AI 阅读', '交互原型', '在线 Demo'],
       date: '2026-10',
-      status: '进行中',
+      status: '在线可玩',
+      wip: false,
+      link: 'demos/guided-reading/index.html',
+      repo: '',
+      art: 'film',
+      points: [
+        { k: '核心思路', v: '选中原文段落触发局部追问，先引用原文前提再发问，保持读者主动思考。' },
+        { k: '运行方式', v: '纯前端零后端本地演示，支持页内放大试玩与独立窗口打开。' },
+      ],
       roomId: 'lab',
       featured: true,
       order: 1,
@@ -174,9 +185,19 @@
       subtitle: '面向产品评审与跨部门汇报的本地实时文本诊断实验',
       summary: '纯本地运行的表达诊断镜：输入一段汇报草稿，即时标出填充词、空泛黑话、句长节奏与首句结论前置度。',
       cover: 'assets/rooms-v24/lab-screen-expression-mirror.png',
+      coverText: 'Expression Mirror',
+      tag: 'AI 互动',
       tags: ['产品表达', '本地实时诊断', '在线 Demo'],
       date: '2026-09',
-      status: '已验证',
+      status: '在线可玩',
+      wip: false,
+      link: 'demos/expression-mirror/index.html',
+      repo: '',
+      art: 'dots',
+      points: [
+        { k: '核心思路', v: '用赤陶色高亮口水词、橄榄绿高亮结论锚点，原地激发改写而非替你一键改写。' },
+        { k: '隐私边界', v: '100% 本地实时规则引擎运算，零网络上传、零延迟反馈。' },
+      ],
       roomId: 'lab',
       featured: true,
       order: 2,
@@ -191,9 +212,19 @@
       subtitle: '模拟 Agent 多步自动执行与关键人工检查点的交互沙盒',
       summary: '交互式策略沙盒：切换“全自动黑箱 / 关键节点确认 / 逐步确认”，亲身感受不同授权边界下的效率与安心感。',
       cover: 'assets/rooms-v24/lab-board-workflow-sandbox.png',
+      coverText: 'Workflow Sandbox',
+      tag: 'Agent 边界',
       tags: ['Agent 边界', '人机协同', '在线 Demo'],
       date: '2026-11',
       status: '进行中',
+      wip: true,
+      link: 'demos/workflow-sandbox/index.html',
+      repo: '',
+      art: 'film',
+      points: [
+        { k: '验证假设', v: '按“可逆性 × 影响半径”分级授权，只在对外不可逆关口暂停 3 秒请人拍板。' },
+        { k: '关联沉淀', v: '与 Actape 安全机制及《Agent 产品的信任边界》深度文章互相印证。' },
+      ],
       roomId: 'lab',
       featured: true,
       order: 3,
@@ -476,6 +507,15 @@
       platform: 'Windows Desktop',
       role: '产品定义 · 架构设计 · 独立落地与迭代',
       keyJudgment: '放弃复杂的节点连线画布，收敛为“线性步骤列表 + 单步可控抽屉 + 全局急停热键”，优先保障 60 秒内跑通首个宏。',
+      gardenHighlights: {
+        lead: '面向高频多软件操作者的轻量可控桌面自动化工作台：把安全边界与可解释性放在自动化长度之上。',
+        pillars: [
+          { label: '交互减法', text: '舍弃复杂节点连线画布，改为一眼可读的线性步骤列表与单步属性抽屉。' },
+          { label: '安全可控', text: '内置录制去抖、速度倍率与 F6/F7 全局热键急停，彻底打消黑箱失控焦虑。' },
+          { label: '渐进 AI', text: '确定性本地键鼠执行引擎优先，自然语言仅辅助生成可逐条审阅的步骤草稿。' },
+        ],
+        metricNote: '实测单条常用宏从录制、编辑到稳定回放闭环压缩至 60 秒内完成（自用与小范围试用阶段）。',
+      },
       sections: [
         { heading: '背景', body: '在高频跨软件办公与日常测试场景里，大量固定重复的桌面点击与表单流转消耗了知识工作者的注意力，但传统 RPA 平台学习曲线过陡、轻量脚本工具又缺乏可视化透明反馈。' },
         { heading: '用户问题', body: '非研发用户看不懂脚本语法；老旧按键录制工具容易误触、缺少清晰步骤预览与全局急停保护，导致用户不敢把真实工作流交给自动化执行。' },
@@ -498,6 +538,15 @@
       platform: 'Windows / Companion UI',
       role: '产品定位 · 信息架构 · 体验设计',
       keyJudgment: '把“窗口管理”重新定义为“注意力管理”：砍掉 CPU/内存仪表盘焦虑，收敛为运行中/全部双视角与两项最高频直接动作。',
+      gardenHighlights: {
+        lead: '多任务 AI 协作时代的安静桌面伴侣：3 秒扫清全部活跃应用，用低噪秩序替代拥挤任务栏。',
+        pillars: [
+          { label: '克制减法', text: '经两周真实工作流自测，果断删掉所有制造焦虑的 CPU/内存仪表盘曲线。' },
+          { label: '直觉高频', text: '收敛为“运行中 / 全部”双视图 + 即时搜索 + 置顶 / 关闭两项最高频直接动作。' },
+          { label: '不滥用 AI', text: '窗口枚举与检索坚持 100% 本地毫秒级原生实现，绝不为贴标签硬塞大模型。' },
+        ],
+        metricNote: '已完成 Windows 运行态实时聚合、瞬时搜索与高频多任务切换稳定性自测。',
+      },
       sections: [
         { heading: '背景', body: 'AI 协作时代，知识工作者同时开启浏览器、编辑器、多个 Agent 工具与文档窗口成为常态，Windows 原生任务栏在窗口超过十个后迅速变得拥挤难辨。' },
         { heading: '用户问题', body: '用户在高频切换任务时很难在 3 秒内扫清“当前到底有哪些活跃应用”，想快速置顶或关闭某几个窗口往往需要在任务栏反复悬停翻找。' },
@@ -519,6 +568,15 @@
       platform: '组织协作 · 产品方法论与管理交付',
       role: '产品负责人 · 跨部门推进 · 业务架构',
       keyJudgment: '团队用 AI 提效的关键不是给每个人发聊天账号，而是把业务经验拆解为可验收的中间产物、清晰人机交接点和可复用的团队工作流。',
+      gardenHighlights: {
+        lead: '沉淀自省广集团、广东新华集团、希扬集团等真实商业与产品现场的 AI 协作推进方法论。',
+        pillars: [
+          { label: '综合成本口径', text: '计算“生成 + 核验 + 返工 + 跨部门沟通”全链路成本，拒绝为概念演示买单。' },
+          { label: '四段式架构', text: '输入结构化 → 模型多案草拟 → 风险项显性标注 → 人工审定回流团队规则库。' },
+          { label: '原型先行', text: '先以可运行小切口原型跑通 2 周小团队真实试点，验证有效耗时后再扩研发投入。' },
+        ],
+        metricNote: '已多次应用于跨部门方案评审与业务试点推进（严守保密边界，不虚构财务数字）。',
+      },
       sections: [
         { heading: '背景', body: '结合在省广集团、广东新华集团、希扬集团等机构的真实商业、内容与产品实践，持续观察各类业务团队引入 AI 工具时的真实落地阻力与组织协同规律。' },
         { heading: '用户问题', body: '一线业务与内容同事面对通用聊天框时，往往出现“会写提示词的少数人偶发提效，大多数人产出不稳定、返工比手写还累”的断层。' },
@@ -621,10 +679,17 @@
       ],
     },
 
-    /* ---------- Notes · Product Notes（7 维专属结构） ---------- */
+    /* ---------- Notes · Product Notes（完整兼容 nihao 拆解/测评双结构 + 保留 7 维 sections） ---------- */
     'note-readwise-breakdown': {
       targetProduct: 'Readwise Reader',
-      noteKind: '产品拆解',
+      noteKind: '拆解',
+      period: '2026.10',
+      link: 'https://readwise.io/read',
+      question: '它在读前、读中、读后各放了什么 AI 功能？哪一层最值得迁移到“锚点式引导阅读”？',
+      problem: '经常阅读行业长文、论文、PDF 和 Newsletter 的知识工作者，资料散落在各处，收藏后很难系统阅读、批注与回找；Reader 试图用统一收件箱把“摄入—精读—划线沉淀”串成闭环。',
+      highlight: '全键盘流顺滑、排版接近独立出版物；Ghostreader AI 严格附着在段落与选中文本上按需唤起，不强行弹出聊天气泡打断阅读心流。',
+      improve: '为新用户提供更轻量的默认两级队列模板以降低上手配置成本；在精读模式引入可开关的“章节锚点反向追问”，把收藏进一步转化为可复述的理解。',
+      body: '【目标用户与场景】Reader 明显服务于高频重度阅读者，而不是偶尔收藏几篇文章的轻度用户。它通过 Feed → Inbox → Later/Archive 三级漏斗解决信息过载，但高自由度的过滤视图也拉高了新人的首次配置门槛。\n\n【克制的 AI 站位】它证明了专业向 AI 产品不必把聊天框摆在画面正中央——先把阅读对象本身和标注流做到极致，再让 AI 附着在具体段落上按需补位，反而能释放更高的长期留存价值。',
       sections: [
         { heading: '产品背景', body: '信息摄入渠道高度碎片化（长文、PDF、Newsletter、字幕、社交长帖），传统稍后阅读工具只解决了“一键存下来”，普遍沦为永不打开的吃灰收藏夹。' },
         { heading: '核心场景', body: '每日高频摄入行业长文与英文资料的知识工作者，在通勤筛选订阅源、晚间沉浸精读、原地划线批注与跨篇检索回顾的全链路阅读场景。' },
@@ -641,7 +706,16 @@
 
     'note-granola-review': {
       targetProduct: 'Granola',
-      noteKind: '体验测评',
+      noteKind: '测评',
+      period: '2026.09',
+      link: 'https://www.granola.ai',
+      question: '“不派机器人进会议室”的克制设计为什么能赢下口碑？它与传统会议纪要工具的边界在哪？',
+      verdict: '极具启发的克制型 AI 会议笔记：把人类亲手记下的关键词当作优先级信号，比全自动流水账纪要贴心得多。',
+      feeling: '持续深度使用约 6 周，覆盖跨部门评审、1v1 访谈与需求同步会。本机静默采集音频转写彻底消解了客户会议里突然冒出录制 Bot 的社交尴尬；会后 AI 基于我的手记要点补全上下文与待办，读起来很像我自己整理的笔记。不过中文专有名词与多人插话区分偶有偏差，且不长留原始录音，核对争议数字时需更依赖人工复核。',
+      rating: '★★★★☆',
+      tags: ['克制 AI', '会议工作流', '个人笔记'],
+      image: '',
+      body: '【为什么“不入会”成了核心卖点】许多外部客户沟通或临时讨论并不适合突然多出一个“AI 录音助手”参会席位。Granola 精准切中了真实会议里的社交心理，让工具退到用户桌面一角静默辅助。\n\n【产品启发】与其让模型把整场一小时对话一视同仁压缩成平淡总结，不如让使用者随手记下 5 行真正关心的关键词，再由 AI 围绕人的意图补齐论据与行动项——这才是高信任感的人机协作。',
       sections: [
         { heading: '产品背景', body: '市面上大多数 AI 会议纪要工具选择派一个“虚拟 Bot”进入 Zoom / 腾讯会议录制，虽实现简单，却在客户沟通与敏感讨论中频繁造成社交尴尬与抵触。' },
         { heading: '核心场景', body: '持续深度使用约 6 周，覆盖线上跨部门评审、1v1 访谈与需求同步会——既需要专注倾听当下对话，又不想会后遗漏关键结论、责任人与待核验事项。' },
@@ -656,7 +730,14 @@
 
     'note-cursor-workflow': {
       targetProduct: '新一代 AI 编程工作台',
-      noteKind: '产品拆解',
+      noteKind: '拆解',
+      period: '2026.09',
+      link: '',
+      question: '面对高密度对象工作流，AI IDE 如何按任务颗粒度拆解三种入口而不塞进同一个聊天框？',
+      problem: '代码编辑高度结构化且需要频繁局部修改，单一侧边聊天窗口会导致大量复制粘贴损耗与上下文丢失，无法匹配毫秒级补全到跨文件重构的多尺度任务。',
+      highlight: '精准分层设计：行级即时 Tab 预测（零打断）→ 选中区原地局部 Diff 改写（可控半径）→ 跨文件多步 Agent 编排（明确变更清单与检查点）。',
+      improve: '在长对话多步执行前强化“变更范围清单预审”与自动最小回归测试绑定，降低 Agent 顺手误改范围外代码的隐性漂移风险。',
+      body: '【可迁移的通用架构原则】“按修改半径和任务颗粒度分层设计 AI 入口”不仅适用于编程工具，也同样适用于文档编辑、表格分析、内容生产与企业工作台——永远不要试图用一个自由聊天框硬套全部任务。',
       sections: [
         { heading: '产品背景', body: '代码编辑是天然高密度、强结构化的对象工作流，最早也最彻底地暴露了单一侧边聊天框的效率瓶颈。' },
         { heading: '核心场景', body: '开发者与动手型产品经理在日常编码、局部重构、跨文件联调与原型探索中的连续操作流。' },
@@ -709,9 +790,20 @@
       openBranch: '这正是本空间 2.3 坚持建筑编辑式克制美学的出发点。',
     },
 
-    /* ---------- About（5 维专属结构：个人介绍 / 职业经历 / 能力 / 成长节点 / 联系方式） ---------- */
+    /* ---------- About（5 维专属结构 + 兼容 nihao 多段自述、领域标签、自由日期成长记录与信条） ---------- */
     'about-me': {
       role: 'AI Product Manager · AI 产品经理',
+      headline: '把想法，做成产品。',
+      paragraphs: [
+        'Rizet Ngan，一名专注 AI 应用工作流、人机协作体验与数字产品落地的 AI 产品经理与独立创作者。',
+        '在真实商业现场与独立动手制造之间保持双线并行——先用清晰的产品判断定义值得做的事，再结合 Vibe Coding 亲手把想法做成可运行、可验证的真实产品。',
+      ],
+      tags: ['AI 产品实践', '产品判断', '原型实验', '人机协作体验', 'Vibe Coding'],
+      timeline: [
+        { date: '现在', title: '独立打磨 Actape、Snug for Windows 与 Lab 可交互原型', desc: '持续围绕桌面效率、引导阅读、人机边界开展原型实验与公开产品研究，打通“判断 → 原型 → 真实体验 → 迭代”闭环。', placeholder: false },
+        { date: '2025–2026', title: '系统转向 AI 应用工作流方法论与跨部门试点交付', desc: '结合真实业务现场沉淀“综合交付成本优先、原型先行、显性风控门禁”的 AI 产品协作框架，并持续拆解海内外标杆 AI 产品。', placeholder: false },
+        { date: '机构商业实践时期', title: '省广集团 · 广东新华集团 · 希扬集团一线实践', desc: '深度经历商业内容、跨部门产品推进与团队协作交付，建立对组织沟通成本、业务闭环与交付节奏的敬畏。', placeholder: false },
+      ],
       sections: [
         {
           heading: '个人介绍',
@@ -1002,7 +1094,7 @@
       roomId: 'about',
       interactionType: 'poster',
       readerLayout: 'd3',
-      category: 'About · 个人品牌档案',
+      category: 'About · 个人品牌主视觉',
       focusDim: 0,
       action: '查看完整个人档案',
     },
@@ -1012,9 +1104,9 @@
       roomId: 'about',
       interactionType: 'poster',
       readerLayout: 'd3',
-      category: 'About · 成长时间线与专业判断',
+      category: 'About · 成长时间线与职业经历',
       focusDim: 1,
-      action: '查看经历与专业判断',
+      action: '查看经历与成长记录',
     },
     'about-contact': {
       contentId: 'about-me',
@@ -1022,18 +1114,115 @@
       roomId: 'about',
       interactionType: 'plaque',
       readerLayout: 'd1',
-      category: 'About · 联系信纸与古铜铭牌',
+      category: 'About · 联系信函与古铜铭牌',
       focusDim: 3,
       action: '展开联系方式与外链',
     },
     'about-story': { contentId: 'about-me', collectionId: 'about', roomId: 'about', interactionType: 'poster', readerLayout: 'd3', category: 'About · 个人叙事', focusDim: 0, action: '查看个人叙事' },
-    'about-craft': { contentId: 'about-me', collectionId: 'about', roomId: 'about', interactionType: 'plaque', readerLayout: 'd1', category: 'About · 能力与联系', focusDim: 2, action: '查看能力与联系' },
+    'about-craft': { contentId: 'about-me', collectionId: 'about', roomId: 'about', interactionType: 'plaque', readerLayout: 'd1', category: 'About · 核心能力与代表项目', focusDim: 2, action: '查看能力与代表作' },
+
+    // 2.8 新增空间功能载体热区（Lab 研究手稿、Work 过程架构台、Notes 中央阅览目录桌）
+    'lab-research-notes': {
+      contentId: 'guided-reading',
+      collectionId: 'lab',
+      roomId: 'lab',
+      interactionType: 'poster',
+      readerLayout: 'd3',
+      category: 'Lab · 实验研究手稿',
+      action: '展开实验记录',
+      forceReader: true,
+    },
+    'work-process-desk': {
+      contentId: 'ai-workflow-delivery',
+      collectionId: 'work',
+      roomId: 'work',
+      interactionType: 'book',
+      readerLayout: 'd3',
+      category: 'Work · 项目过程与架构目录台',
+      action: '浏览全部项目档案',
+      openDrawerRoom: 'work',
+    },
+    'notes-catalogue-desk': {
+      contentId: 'essay-chat-to-workbench',
+      collectionId: 'notes',
+      roomId: 'notes',
+      interactionType: 'book',
+      readerLayout: 'd3',
+      category: 'Notes · 中央阅览桌总目录',
+      action: '打开研究与笔记总目录',
+      openDrawerRoom: 'notes',
+    },
   };
 
   const ROOM_MAP = Object.fromEntries(ROOMS.map(r => [r.id, r]));
   const CONTENT_MAP = Object.fromEntries(CONTENTS.map(c => [c.id, c]));
 
-  /* ==================== 单一数据源 Store API（支持 Canonical + Collection + Entry Context） ==================== */
+  /* ==================== 2.8 nihao 内容体系兼容工具：日期解析 / 待写检测 / 自动文字封面 ==================== */
+  const textCoverCache = new Map();
+
+  function isPendingText(val) {
+    if (val === null || val === undefined) return true;
+    const s = String(val).trim();
+    return !s || /^(待写|待填写)/.test(s);
+  }
+
+  function parseDateKey(dateStr) {
+    const s = String(dateStr || '').trim();
+    if (!s || isPendingText(s)) return -1;
+    const m = s.match(/(\d{4})(?:\D+(\d{1,2}))?(?:\D+(\d{1,2}))?/);
+    if (!m) return 0;
+    const y = Number(m[1]);
+    const mo = Number(m[2] || 1);
+    const d = Number(m[3] || 1);
+    return y * 10000 + mo * 100 + d;
+  }
+
+  function escapeXml(str) {
+    return String(str || '').replace(/[&<>"']/g, ch => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    }[ch]));
+  }
+
+  function generateEditorialTextCover(item) {
+    const label = String(item?.coverText || item?.title || 'RIZET NOTE').replace(/^待填写[：:]?/, '').trim();
+    const key = `${item?.type || 'note'}|${item?.date || ''}|${label}`;
+    if (textCoverCache.has(key)) return textCoverCache.get(key);
+    const shortTitle = label.length > 18 ? `${label.slice(0, 17)}…` : label;
+    const kicker = item?.type === 'essay' ? 'ESSAY · 深度研究'
+      : item?.type === 'product-note' ? `NOTE · ${item?.noteKind || '产品笔记'}`
+      : item?.type === 'experiment' ? 'LAB · 原型实验'
+      : 'RIZET NGAN · ARCHIVE';
+    const accent = item?.type === 'essay' ? '#A04D3E' : item?.type === 'product-note' ? '#778064' : '#AC8B5C';
+    const lines = [];
+    const perLine = /[A-Za-z0-9]/.test(shortTitle) && !/[\u4e00-\u9fa5]/.test(shortTitle) ? 14 : 7;
+    for (let i = 0; i < shortTitle.length && lines.length < 3; i += perLine) {
+      lines.push(shortTitle.slice(i, i + perLine));
+    }
+    const textNodes = lines.map((ln, idx) => (
+      `<text x="48" y="${250 + idx * 54}" fill="#202321" font-family="Georgia, 'Noto Sans SC', serif" font-size="38" font-weight="600">${escapeXml(ln)}</text>`
+    )).join('');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="600" viewBox="0 0 480 600">
+      <rect width="480" height="600" fill="#EFECE4"/>
+      <rect x="20" y="20" width="440" height="560" fill="#F7F5EF" stroke="#AC8B5C" stroke-width="2" stroke-opacity="0.65"/>
+      <rect x="48" y="64" width="42" height="4" fill="${accent}"/>
+      <text x="48" y="102" fill="${accent}" font-family="sans-serif" font-size="16" font-weight="600" letter-spacing="2">${escapeXml(kicker)}</text>
+      ${textNodes}
+      <line x1="48" y1="476" x2="432" y2="476" stroke="#8E715F" stroke-opacity="0.32" stroke-width="1.5"/>
+      <text x="48" y="514" fill="#656159" font-family="sans-serif" font-size="16">${escapeXml(item?.date || item?.period || '2026')}</text>
+      <text x="432" y="514" text-anchor="end" fill="#8E715F" font-family="Georgia, serif" font-size="16">Rizet Ngan</text>
+    </svg>`;
+    const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    textCoverCache.set(key, url);
+    return url;
+  }
+
+  function resolveCover(item, coverOverride = '') {
+    if (coverOverride) return coverOverride;
+    if (item?.cover && String(item.cover).trim()) return item.cover;
+    return generateEditorialTextCover(item);
+  }
+
+  /* ==================== 单一数据源 Store API（支持 Canonical + Collection + Entry Context + nihao 扩容） ==================== */
   const STORE = {
     brand: BRAND,
     rooms: ROOMS,
@@ -1042,6 +1231,10 @@
     contents: CONTENTS,
     details: DETAILS,
     objectBindings: OBJECT_BINDINGS,
+    isPendingText,
+    parseDateKey,
+    generateEditorialTextCover,
+    resolveCover,
 
     getRooms() { return ROOMS; },
     getRoom(roomId) { return ROOM_MAP[roomId] || null; },
@@ -1051,7 +1244,54 @@
     getCollectionContents(collectionId) {
       const col = COLLECTIONS[collectionId];
       if (!col) return [];
-      return col.itemIds.map(id => CONTENT_MAP[id]).filter(Boolean);
+      const baseIds = new Set(col.itemIds);
+      const list = col.itemIds.map(id => CONTENT_MAP[id]).filter(Boolean);
+      // 2.8 无限扩容兼容：任何运行时追加至 CONTENTS 且属于该房间的条目自动并入该集合，无需手动改 COLLECTIONS 列表
+      for (const item of CONTENTS) {
+        if (!baseIds.has(item.id) && item.roomId === collectionId) {
+          list.push(item);
+        }
+      }
+      return list;
+    },
+    // 支持运行时动态注册新增内容（如 nihao 风格的公众号多图长文、拆解/测评笔记、扩展小实验）
+    registerContent(contentItem, detailObj = {}) {
+      if (!contentItem || !contentItem.id) return null;
+      const normalized = {
+        status: contentItem.status || (contentItem.type === 'product-note' ? '产品笔记' : (contentItem.type === 'experiment' ? (contentItem.wip ? '进行中' : '在线可玩') : '已发布')),
+        ...contentItem,
+      };
+      const existingIdx = CONTENTS.findIndex(c => c.id === normalized.id);
+      if (existingIdx >= 0) {
+        CONTENTS[existingIdx] = { ...CONTENTS[existingIdx], ...normalized };
+        CONTENT_MAP[normalized.id] = CONTENTS[existingIdx];
+      } else {
+        CONTENTS.push(normalized);
+        CONTENT_MAP[normalized.id] = normalized;
+      }
+      if (detailObj && Object.keys(detailObj).length) {
+        DETAILS[normalized.id] = { ...(DETAILS[normalized.id] || {}), ...detailObj };
+      }
+      const col = COLLECTIONS[normalized.roomId];
+      if (col && !col.itemIds.includes(normalized.id)) {
+        col.itemIds.push(normalized.id);
+      }
+      return CONTENT_MAP[normalized.id];
+    },
+    getNotesByFilter(filterKey = '全部') {
+      const allNotes = this.getRoomContents('notes');
+      const enriched = allNotes.map(item => {
+        const d = DETAILS[item.id] || {};
+        const normKind = item.type === 'essay'
+          ? '文章'
+          : (/测评/.test(d.noteKind || item.subtitle || '') ? '测评' : '拆解');
+        const sortDate = parseDateKey(d.period || item.date);
+        return { item, detail: d, normKind, sortDate };
+      });
+      const filtered = filterKey === '全部'
+        ? enriched
+        : enriched.filter(x => x.normKind === filterKey);
+      return filtered.sort((a, b) => b.sortDate - a.sortDate || (a.item.order || 99) - (b.item.order || 99));
     },
     getDefaultCollectionForContent(contentId) {
       const c = CONTENT_MAP[contentId];

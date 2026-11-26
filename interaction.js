@@ -42,12 +42,38 @@
         uniform float uGlow;
         uniform float uBronzeRim;
         varying vec2 vUv;
+
+        float paintRand(vec2 n) {
+          return fract(sin(dot(n, vec2(12.9898, 4.1414))) * 43758.5453);
+        }
+
+        float paintNoise(vec2 p) {
+          vec2 ip = floor(p);
+          vec2 u = fract(p);
+          u = u * u * (3.0 - 2.0 * u);
+          float res = mix(
+            mix(paintRand(ip), paintRand(ip + vec2(1.0, 0.0)), u.x),
+            mix(paintRand(ip + vec2(0.0, 1.0)), paintRand(ip + vec2(1.0, 1.0)), u.x),
+            u.y
+          );
+          return res * res;
+        }
+
         void main() {
           vec4 c = texture2D(uMap, vUv);
           float lum = dot(c.rgb, vec3(0.299, 0.587, 0.114));
           // 柔和暖象牙纸调低饱和基底（保持文字高对比清晰可读）
-          vec3 muted = mix(vec3(lum * 1.01, lum * 0.99, lum * 0.95), c.rgb, 0.42);
-          vec3 col = mix(muted, c.rgb, clamp(uReveal, 0.0, 1.0));
+          vec3 muted = mix(vec3(lum * 1.01, lum * 0.99, lum * 0.95), c.rgb, 0.44);
+
+          // 2.8 借鉴 ITom PaintReveal：暖纸笔触噪声掩码，让悬停唤醒呈现左下向右上柔和晕染全彩
+          float idleFloor = 0.62;
+          float hoverT = clamp((uReveal - idleFloor) / max(0.001, 1.0 - idleFloor), 0.0, 1.0);
+          float brushNoise = paintNoise(vUv * 12.0) * 0.22 + paintNoise(vUv * 26.0) * 0.08;
+          float wavePos = (vUv.x * 0.45 + vUv.y * 0.55) + brushNoise;
+          float sweep = smoothstep(wavePos - 0.24, wavePos + 0.10, hoverT * 1.38);
+          float revealMix = mix(clamp(uReveal, 0.0, 1.0), 1.0, sweep * step(0.01, hoverT));
+          vec3 col = mix(muted, c.rgb, clamp(revealMix, 0.0, 1.0));
+
           // 局部极克制的哑光古铜暖色边缘高光（非全屏 Bloom！）
           float edgeX = min(vUv.x, 1.0 - vUv.x);
           float edgeY = min(vUv.y, 1.0 - vUv.y);

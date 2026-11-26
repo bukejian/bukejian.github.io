@@ -40,6 +40,7 @@
 
   const PERIOD = 30;
   const ORIGIN = -0.35;
+  const ENTRANCE_VIEW_Z = 1.05; // 2.8 ITom 式长廊迎宾前庭起点（在第一扇门 Lab z=-4.0 之前，留足 3m 最佳迎宾构图与景深）
   const EYE = 1.56;
   const zones = STORE.getRooms();
 
@@ -181,7 +182,7 @@
   }
   scene.add(overviewStage);
 
-  /* ==================== 2.5 独立非循环入口 Editorial Brand Portrait 欢迎装置（绝不放入 30m 循环池！） ==================== */
+  /* ==================== 2.5 独立非循环入口 ITom 式无背板悬浮迎宾装置（绝不放入 30m 循环池！） ==================== */
   const entranceHostGroup = new T.Group();
   entranceHostGroup.name = 'EntranceWelcomeHost';
   entranceHostGroup.visible = false;
@@ -190,88 +191,42 @@
   let entranceHostMat = null;
   let entranceHostShadowMat = null;
 
-  // 左侧建筑编辑式个人品牌展示牌（与右侧全身欢迎人物共同构成 Editorial Brand Portrait）
+  // 2.8 借鉴 ITom HeroText：彻底去除实心白底立牌，改为三层独立透明空间悬浮立体字标（随访客靠近视差向左侧优雅散开！）
   const entranceBrandGroup = new T.Group();
-  entranceBrandGroup.name = 'EntranceBrandPlaque';
+  entranceBrandGroup.name = 'EntranceBrandSpatialTypography';
   entranceBrandGroup.visible = false;
-  let entranceBrandMat = null;
-  let entranceBrandBronzeMat = null;
-  let entranceBrandShadowMat = null;
-  let entranceBrandTex = null;
+  const brandLayers = []; // { mesh, mat, tex, baseX, baseY, baseZ, splitX, splitY, phase }
 
-  function buildEditorialBrandCanvas() {
-    const W = 1280;
-    const H = 840;
+  function createSpatialTextLayer({ width = 1280, height = 220, planeW = 1.65, planeH = 0.28, drawFn }) {
     const cv = document.createElement('canvas');
-    cv.width = W;
-    cv.height = H;
+    cv.width = width;
+    cv.height = height;
     const ctx = cv.getContext('2d');
-
-    // 暖石/象牙白厚磅建筑艺术纸底色（扎实温润、避免背后灭点透字干扰可读性）
-    const bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, 'rgba(247, 244, 238, 0.985)');
-    bg.addColorStop(0.6, 'rgba(242, 239, 231, 0.975)');
-    bg.addColorStop(1, 'rgba(233, 228, 217, 0.970)');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
-
-    // 极细腻哑光古铜建筑双线外框（留白呼吸感十足，绝不做网页弹窗感）
-    ctx.strokeStyle = 'rgba(148, 117, 74, 0.86)';
-    ctx.lineWidth = 4.5;
-    ctx.strokeRect(22, 22, W - 44, H - 44);
-    ctx.strokeStyle = 'rgba(142, 113, 95, 0.28)';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(38, 38, W - 76, H - 76);
-
-    // 顶部极克制建筑序列注脚
-    ctx.fillStyle = '#8E715F';
-    ctx.font = '500 22px "Instrument Sans", sans-serif';
-    ctx.textBaseline = 'top';
-    ctx.fillText('00  /  DIGITAL STUDIO  ·  SPATIAL EDITION', 88, 92);
-
-    // 顶部右侧极小品牌色点（暖陶 / 橄榄绿 / 哑光古铜）
-    const dots = ['#A04D3E', '#849176', '#AC8B5C'];
-    dots.forEach((col, i) => {
-      ctx.fillStyle = col;
-      ctx.beginPath();
-      ctx.arc(W - 144 + i * 24, 104, 5.5, 0, Math.PI * 2);
-      ctx.fill();
+    ctx.clearRect(0, 0, width, height);
+    drawFn(ctx, width, height);
+    const tex = new T.CanvasTexture(cv);
+    tex.encoding = T.sRGBEncoding;
+    tex.anisotropy = maxAniso;
+    tex.minFilter = T.LinearFilter;
+    const mat = new T.MeshBasicMaterial({
+      map: tex,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      side: T.DoubleSide,
     });
+    const mesh = new T.Mesh(new T.PlaneGeometry(planeW, planeH), mat);
+    mesh.renderOrder = 4;
+    return { cv, tex, mat, mesh, drawFn, width, height };
+  }
 
-    // 第一视觉主体：姓名（Instrument Serif 大尺幅建筑编辑字标）
-    ctx.fillStyle = '#292A25';
-    ctx.font = '400 156px "Instrument Serif", Georgia, serif';
-    ctx.fillText('Rizet Ngan', 82, 186);
-
-    // 职业定位（清晰稳重的大写衬托层）
-    ctx.fillStyle = '#A04D3E';
-    ctx.font = '600 32px "Instrument Sans", sans-serif';
-    const roleText = 'AI  PRODUCT  MANAGER';
-    ctx.fillText(roleText, 88, 386);
-
-    // 标志性细哑光古铜建筑水平分割线
-    const lineGrad = ctx.createLinearGradient(88, 0, W - 120, 0);
-    lineGrad.addColorStop(0, 'rgba(172, 139, 92, 0.92)');
-    lineGrad.addColorStop(0.65, 'rgba(172, 139, 92, 0.45)');
-    lineGrad.addColorStop(1, 'rgba(172, 139, 92, 0.08)');
-    ctx.fillStyle = lineGrad;
-    ctx.fillRect(88, 466, W - 208, 2.5);
-
-    // 三个实践关键词（核心业务与个人定位一目了然）
-    ctx.fillStyle = '#3A3630';
-    ctx.font = '500 40px "Noto Sans SC", sans-serif';
-    ctx.fillText('AI 产品实践   ·   产品判断   ·   原型实验', 88, 524);
-
-    // 底部克制编辑短句与导览提示
-    ctx.fillStyle = '#736B60';
-    ctx.font = '400 26px "Noto Sans SC", sans-serif';
-    ctx.fillText('建筑负责空间秩序，作品负责专业表达。', 88, 634);
-
-    ctx.fillStyle = '#849176';
-    ctx.font = '500 22px "Noto Sans SC", sans-serif';
-    ctx.fillText('沿长廊前行探索五个主题空间  →', 88, 718);
-
-    return cv;
+  function redrawSpatialBrandLayers() {
+    for (const layer of brandLayers) {
+      const ctx = layer.cv.getContext('2d');
+      ctx.clearRect(0, 0, layer.width, layer.height);
+      layer.drawFn(ctx, layer.width, layer.height);
+      layer.tex.needsUpdate = true;
+    }
   }
 
   {
@@ -283,10 +238,10 @@
       depthWrite: false,
       side: T.DoubleSide,
     });
-    // 512px 画布中鞋底统一精确锁死于 y=486（距底 26px = 5.08%），1.86m 面片中心放于 y=0.836 使鞋底 100% 精准接地 y=0.000
+    // 512px 画布中鞋底统一锁死 y=486（距底 26px = 5.08%），1.86m 面片中心放于 y=0.836 使鞋底 100% 精准接地 y=0.000
     const hostMesh = new T.Mesh(new T.PlaneGeometry(1.86, 1.86), hostMat);
     hostMesh.position.set(0, 0.836, 0);
-    hostMesh.renderOrder = 4;
+    hostMesh.renderOrder = 5;
     entranceHostGroup.add(hostMesh);
     entranceHostMesh = hostMesh;
     entranceHostMat = hostMat;
@@ -311,88 +266,119 @@
     entranceHostGroup.add(shMesh);
     entranceHostShadowMat = shMat;
 
-    // 右侧全身欢迎人物：置于入口前方偏右阳光石板面，绝不阻挡中央通道与左墙 Lab 门
-    entranceHostGroup.position.set(0.94, 0, -4.35);
+    // 右侧新造型全身欢迎人物：位于前庭段 z=-1.68（与 z=-4.0 的第一扇门 Lab 错开 2.32m 纵深，绝不抢戏！）
+    entranceHostGroup.position.set(0.76, 0, -1.68);
 
-    // 左侧建筑编辑式个人品牌展板（暖石/象牙白展示面 + 极细哑光古铜立架 + 柔和地面投影）
-    const brandCanvas = buildEditorialBrandCanvas();
-    entranceBrandTex = new T.CanvasTexture(brandCanvas);
-    entranceBrandTex.encoding = T.sRGBEncoding;
-    entranceBrandTex.anisotropy = maxAniso;
-    entranceBrandMat = new T.MeshBasicMaterial({
-      map: entranceBrandTex,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      side: T.DoubleSide,
+    // 左侧无背板三层空间悬浮字标（落于长廊中轴干净透视通道偏左，避开左墙 Lab 拱门画面）
+    const layerName = createSpatialTextLayer({
+      width: 1280,
+      height: 290,
+      planeW: 1.44,
+      planeH: 0.33,
+      drawFn: (ctx, W, H) => {
+        ctx.save();
+        ctx.textBaseline = 'middle';
+        ctx.lineJoin = 'round';
+        ctx.shadowColor = 'rgba(246, 243, 236, 0.95)';
+        ctx.shadowBlur = 24;
+        ctx.font = '400 184px "Instrument Serif", Georgia, serif';
+        ctx.strokeStyle = 'rgba(246, 243, 236, 0.80)';
+        ctx.lineWidth = 10;
+        ctx.strokeText(STORE.brand.name, 26, H * 0.54);
+        ctx.fillStyle = '#1E211F';
+        ctx.fillText(STORE.brand.name, 26, H * 0.54);
+        ctx.restore();
+      },
     });
-    entranceBrandBronzeMat = new T.MeshBasicMaterial({
-      color: 0x8a6d45,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-    });
-    const panelW = 1.24;
-    const panelH = 0.814;
-    const panelY = 1.26;
-    const brandPlane = new T.Mesh(new T.PlaneGeometry(panelW, panelH), entranceBrandMat);
-    brandPlane.position.set(0, panelY, 0);
-    brandPlane.renderOrder = 3;
-    entranceBrandGroup.add(brandPlane);
+    Object.assign(layerName, { baseX: -0.06, baseY: 1.80, baseZ: -1.52, splitX: -0.82, splitY: 0.14, phase: 0.0 });
 
-    // 极纤细哑光古铜建筑落地双支脚与底横杆（像美术馆独立轻金属导览立牌，无缝融入建筑）
-    const legH = panelY - panelH * 0.5 + 0.02;
-    for (const sx of [-panelW * 0.38, panelW * 0.38]) {
-      const leg = new T.Mesh(new T.BoxGeometry(0.016, legH, 0.016), entranceBrandBronzeMat);
-      leg.position.set(sx, legH * 0.5, -0.008);
-      leg.renderOrder = 2;
-      entranceBrandGroup.add(leg);
+    const layerRole = createSpatialTextLayer({
+      width: 1280,
+      height: 150,
+      planeW: 1.38,
+      planeH: 0.16,
+      drawFn: (ctx, W, H) => {
+        ctx.save();
+        ctx.textBaseline = 'middle';
+        ctx.lineJoin = 'round';
+        ctx.shadowColor = 'rgba(246, 243, 236, 0.98)';
+        ctx.shadowBlur = 18;
+        ctx.font = '600 48px "Instrument Sans", sans-serif';
+        ctx.strokeStyle = 'rgba(246, 243, 236, 0.88)';
+        ctx.lineWidth = 8;
+        ctx.strokeText('AI   PRODUCT   MANAGER', 28, H * 0.42);
+        ctx.fillStyle = '#9C4637';
+        ctx.fillText('AI   PRODUCT   MANAGER', 28, H * 0.42);
+        const lineGrad = ctx.createLinearGradient(28, 0, 820, 0);
+        lineGrad.addColorStop(0, 'rgba(172, 139, 92, 0.96)');
+        lineGrad.addColorStop(0.7, 'rgba(172, 139, 92, 0.46)');
+        lineGrad.addColorStop(1, 'rgba(172, 139, 92, 0)');
+        ctx.fillStyle = lineGrad;
+        ctx.fillRect(28, H * 0.80, 790, 4);
+        ctx.restore();
+      },
+    });
+    Object.assign(layerRole, { baseX: -0.08, baseY: 1.54, baseZ: -1.48, splitX: -0.68, splitY: 0.04, phase: 0.9 });
+
+    const layerTags = createSpatialTextLayer({
+      width: 1280,
+      height: 180,
+      planeW: 1.40,
+      planeH: 0.20,
+      drawFn: (ctx, W, H) => {
+        ctx.save();
+        ctx.textBaseline = 'middle';
+        ctx.lineJoin = 'round';
+        ctx.shadowColor = 'rgba(246, 243, 236, 0.98)';
+        ctx.shadowBlur = 20;
+        ctx.font = '600 50px "Noto Sans SC", "Microsoft YaHei", sans-serif';
+        ctx.strokeStyle = 'rgba(246, 243, 236, 0.90)';
+        ctx.lineWidth = 8;
+        ctx.strokeText(STORE.brand.subtitle, 28, H * 0.36);
+        ctx.fillStyle = '#22211E';
+        ctx.fillText(STORE.brand.subtitle, 28, H * 0.36);
+        ctx.font = '500 32px "Noto Sans SC", "Microsoft YaHei", sans-serif';
+        ctx.strokeStyle = 'rgba(246, 243, 236, 0.90)';
+        ctx.lineWidth = 6;
+        ctx.strokeText('向下滚动步入长廊，探索五个主题空间  →', 28, H * 0.80);
+        ctx.fillStyle = '#534F47';
+        ctx.fillText('向下滚动步入长廊，探索五个主题空间  →', 28, H * 0.80);
+        ctx.restore();
+      },
+    });
+    Object.assign(layerTags, { baseX: -0.06, baseY: 1.32, baseZ: -1.44, splitX: -0.54, splitY: -0.06, phase: 1.8 });
+
+    for (const lyr of [layerName, layerRole, layerTags]) {
+      lyr.mesh.position.set(lyr.baseX, lyr.baseY, lyr.baseZ);
+      lyr.mesh.rotation.y = 0.04;
+      entranceBrandGroup.add(lyr.mesh);
+      brandLayers.push(lyr);
     }
-    const footBar = new T.Mesh(new T.BoxGeometry(panelW * 0.82, 0.018, 0.14), entranceBrandBronzeMat);
-    footBar.position.set(0, 0.009, -0.008);
-    footBar.renderOrder = 2;
-    entranceBrandGroup.add(footBar);
 
-    entranceBrandShadowMat = new T.MeshBasicMaterial({ map: shTex, transparent: true, opacity: 0, depthWrite: false });
-    const brandSh = new T.Mesh(new T.PlaneGeometry(1.36, 0.42), entranceBrandShadowMat);
-    brandSh.rotation.x = -Math.PI * 0.5;
-    brandSh.position.set(0, 0.007, 0.02);
-    brandSh.renderOrder = 1;
-    entranceBrandGroup.add(brandSh);
-
-    // 精准位于人物左侧，共同构成“左品牌排版 · 右全身原创人物”的 Editorial Brand Portrait，不遮挡左墙 Lab 门
-    entranceBrandGroup.position.set(-0.36, 0, -4.55);
-    entranceBrandGroup.rotation.y = 0.09;
-
-    // 字体加载就绪后重绘一次品牌展板纹理，确保 100% 使用真实 Instrument Serif 与 Noto Sans SC 渲染
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => {
-        const freshCv = buildEditorialBrandCanvas();
-        if (entranceBrandTex) {
-          entranceBrandTex.image = freshCv;
-          entranceBrandTex.needsUpdate = true;
-        }
-      }).catch(() => {});
+      document.fonts.ready.then(redrawSpatialBrandLayers).catch(() => {});
     }
   }
   scene.add(entranceHostGroup);
   scene.add(entranceBrandGroup);
 
-  // 2.7 9 帧自然克制欢迎序列：站立(0) -> 注意(1) -> 抬手迎客(2) -> 温和挥手(3,4,5,4,3) -> 柔和收手(6) -> 自然待机(7)；靠近时切换侧身让路(8)
+  // 2.8 9 帧自然克制欢迎序列：站立(0) -> 注意(1) -> 抬手迎客(2) -> 温和挥手(3,4,5,4,3) -> 柔和收手(6) -> 自然待机(7)；靠近时切换优雅伸手引导让道(8)
   const HOST_WAVE_SEQ = [0, 0, 1, 2, 3, 4, 5, 4, 3, 4, 5, 4, 3, 6, 7];
   const entranceHost = {
     triggered: false,
     active: false,
     completed: false,
+    wavedOnce: false,
     phase: 'hidden', // hidden | waving | idle | yielding | fading | done
     elapsed: 0,
     waveElapsed: 0,
     frame: 0,
     opacity: 0,
     brandOpacity: 0,
-    baseX: 0.94,
-    curX: 0.94,
-    z: -4.35,
+    splitAmount: 0,
+    baseX: 0.76,
+    curX: 0.76,
+    z: -1.68,
     textureLoaded: false,
   };
 
@@ -408,60 +394,69 @@
   }
 
   function triggerEntranceHostOnce() {
-    // 严格遵守：仅在本次页面会话首次从 Overview 进入长廊时触发一次，绝不重复播放！
-    if (entranceHost.triggered) return;
-    entranceHost.triggered = true;
+    // 首次进入长廊播放一次完整友好挥手；后续在同一会话回到起点第 0 段仍可优雅呈现（可逆空间存在，不在 30m 后续循环段重复）
     entranceHost.active = true;
     entranceHost.completed = false;
-    entranceHost.phase = 'waving';
-    entranceHost.elapsed = 0;
-    entranceHost.waveElapsed = 0;
-    entranceHost.opacity = 0;
-    entranceHost.brandOpacity = 0;
-    entranceHost.curX = entranceHost.baseX;
-    entranceHostGroup.position.set(entranceHost.curX, 0, entranceHost.z);
-    setEntranceHostFrame(reduced ? 4 : 0);
+    if (!entranceHost.triggered) {
+      entranceHost.triggered = true;
+      entranceHost.wavedOnce = false;
+      entranceHost.phase = 'waving';
+      entranceHost.waveElapsed = 0;
+      setEntranceHostFrame(reduced ? 4 : 0);
+    } else if (entranceHost.phase === 'hidden' || entranceHost.phase === 'done') {
+      entranceHost.phase = 'idle';
+      setEntranceHostFrame(7);
+    }
   }
 
   function updateEntranceHost(dt) {
-    if (!entranceHost.active || !entranceHost.textureLoaded) {
+    if (!entranceHost.textureLoaded) {
       entranceHostGroup.visible = false;
       entranceBrandGroup.visible = false;
       return;
     }
 
-    // Overview 静止态、进入任意房间或离开第一段入口时收尾隐藏，不重复欢迎
+    // 仅在长廊浏览（Guided / Explore）且位于第 0 起始迎宾段（z ∈ [-4.4, +3.5]）时存在，30m 后续循环段与 Overview/房间内严格隐藏
+    const inOriginZone = pos.z >= -4.4 && pos.z <= 3.5;
     const inCorridorContext = (mode === 'guided' || mode === 'explore')
-      && (!transition || pos.y < 3.6);
+      && (!transition || pos.y < 3.6)
+      && inOriginZone;
+
     if (!inCorridorContext) {
-      if (mode === 'room' || (mode === 'overview' && !transition)) {
-        entranceHost.active = false;
-        entranceHost.completed = true;
-        entranceHost.phase = 'done';
-        entranceHost.opacity = 0;
-        entranceHost.brandOpacity = 0;
-        entranceHostGroup.visible = false;
-        entranceBrandGroup.visible = false;
-      } else {
+      entranceHost.opacity = lerp(entranceHost.opacity, 0, reduced ? 1 : 1 - Math.exp(-dt * 8.0));
+      entranceHost.brandOpacity = lerp(entranceHost.brandOpacity, 0, reduced ? 1 : 1 - Math.exp(-dt * 8.0));
+      entranceHostMat.opacity = entranceHost.opacity;
+      entranceHostShadowMat.opacity = entranceHost.opacity * 0.9;
+      entranceHostGroup.visible = entranceHost.opacity > 0.015;
+      for (const lyr of brandLayers) lyr.mat.opacity = entranceHost.brandOpacity;
+      entranceBrandGroup.visible = entranceHost.brandOpacity > 0.015;
+      if (mode === 'overview' && !transition) {
         entranceHostGroup.visible = false;
         entranceBrandGroup.visible = false;
       }
       return;
     }
 
+    if (!entranceHost.active) {
+      entranceHost.active = true;
+      entranceHost.phase = entranceHost.wavedOnce ? 'idle' : 'waving';
+    }
+
     entranceHost.elapsed += dt;
-    const distZ = pos.z - entranceHost.z; // >0 在人物前方，0 擦肩，<0 已经过人物
-    const passedHost = distZ < -1.10 || pos.z < -5.8 || pos.z > 4.0;
-    const approachingClose = distZ <= 2.45 && distZ >= -1.10;
+    const distZ = pos.z - entranceHost.z; // 起点 ENTRANCE_VIEW_Z(1.05) 时 distZ = +3.0m；0 擦肩；<0 已走过
+    const passedHost = distZ < -0.75;
+    const approachingClose = distZ <= 2.15 && distZ >= -0.75;
 
     if (passedHost) {
       entranceHost.phase = 'fading';
     } else if (entranceHost.phase === 'waving') {
-      // 待相机落稳进入长廊后再正式推进挥手帧，确保访客完整看到友好挥手动作
       if (!transition) entranceHost.waveElapsed += dt;
       if (reduced) {
         setEntranceHostFrame(entranceHost.waveElapsed < 1.8 ? 4 : 7);
-        if (entranceHost.waveElapsed >= 2.2) entranceHost.phase = 'idle';
+        if (entranceHost.waveElapsed >= 2.2) {
+          entranceHost.wavedOnce = true;
+          entranceHost.phase = 'idle';
+        }
       } else {
         const fps = 9.5;
         const idx = Math.floor(entranceHost.waveElapsed * fps);
@@ -469,44 +464,57 @@
           setEntranceHostFrame(HOST_WAVE_SEQ[idx]);
         } else {
           setEntranceHostFrame(7);
+          entranceHost.wavedOnce = true;
           entranceHost.phase = 'idle';
         }
       }
-    }
-
-    if (entranceHost.phase === 'idle' || entranceHost.phase === 'yielding') {
+    } else {
       entranceHost.phase = approachingClose ? 'yielding' : 'idle';
-      // 靠近时自然切换为第 8 帧（礼貌侧身让路姿态），静止远观时为第 7 帧（温和自然待机站姿）
       setEntranceHostFrame(approachingClose ? 8 : 7);
     }
 
-    // 用户接近时柔和向右侧移让开长廊通道（绝不阻挡通行、不参与碰撞）
-    const targetX = (approachingClose || passedHost) ? 1.42 : entranceHost.baseX;
-    const posDamp = reduced ? 1 : 1 - Math.exp(-dt * 4.2);
+    // 借鉴 ITom Avatar Dodge + HeroText Split：按真实距离连续计算双向视差开合进度（可逆！）
+    let rawSplit = 0;
+    if (distZ < 2.25 && distZ > -0.95) {
+      rawSplit = clamp((2.25 - distZ) / 2.25, 0, 1);
+      rawSplit = rawSplit * (2 - rawSplit); // easeOutQuad
+    } else if (distZ <= -0.95) {
+      rawSplit = 1;
+    }
+    const splitDamp = reduced ? 1 : 1 - Math.exp(-dt * 5.2);
+    entranceHost.splitAmount = lerp(entranceHost.splitAmount, rawSplit, splitDamp);
+
+    // 右侧人物平滑向右让出中央步道，不参与物理碰撞
+    const targetX = entranceHost.baseX + 0.56 * entranceHost.splitAmount;
+    const posDamp = reduced ? 1 : 1 - Math.exp(-dt * 4.8);
     entranceHost.curX = lerp(entranceHost.curX, targetX, posDamp);
     entranceHostGroup.position.set(entranceHost.curX, 0, entranceHost.z);
 
-    // 柔和淡入 / 经过后自然淡出；左侧品牌展板在用户靠近通道前提前轻柔淡出，绝不挡路或穿模
-    const targetOpacity = entranceHost.phase === 'fading' ? 0 : 1;
-    const targetBrandOpacity = (entranceHost.phase === 'fading' || approachingClose) ? 0 : 1;
-    const opDamp = reduced ? 1 : 1 - Math.exp(-dt * (entranceHost.phase === 'fading' ? 5.2 : 4.6));
-    const brandDamp = reduced ? 1 : 1 - Math.exp(-dt * (targetBrandOpacity === 0 ? 6.5 : 4.4));
+    // 左侧悬浮字标随接近向左优雅视差散开并提前淡出，走入第一扇门前彻底消隐，让出完整长廊视野
+    const targetOpacity = passedHost ? 0 : clamp(1 - Math.max(0, -distZ - 0.1) * 1.4, 0, 1);
+    const targetBrandOpacity = passedHost ? 0 : clamp(1 - entranceHost.splitAmount * 1.65, 0, 1);
+    const opDamp = reduced ? 1 : 1 - Math.exp(-dt * (passedHost ? 6.0 : 5.2));
     entranceHost.opacity = lerp(entranceHost.opacity, targetOpacity, opDamp);
-    entranceHost.brandOpacity = lerp(entranceHost.brandOpacity, targetBrandOpacity, brandDamp);
+    entranceHost.brandOpacity = lerp(entranceHost.brandOpacity, targetBrandOpacity, opDamp);
 
     entranceHostMat.opacity = entranceHost.opacity;
     entranceHostShadowMat.opacity = entranceHost.opacity * 0.9;
     entranceHostGroup.visible = entranceHost.opacity > 0.015;
 
-    if (entranceBrandMat) entranceBrandMat.opacity = entranceHost.brandOpacity;
-    if (entranceBrandBronzeMat) entranceBrandBronzeMat.opacity = entranceHost.brandOpacity * 0.92;
-    if (entranceBrandShadowMat) entranceBrandShadowMat.opacity = entranceHost.brandOpacity * 0.72;
+    for (const lyr of brandLayers) {
+      const floatY = reduced ? 0 : Math.sin(entranceHost.elapsed * 1.15 + lyr.phase) * 0.008;
+      lyr.mesh.position.set(
+        lyr.baseX + lyr.splitX * entranceHost.splitAmount,
+        lyr.baseY + lyr.splitY * entranceHost.splitAmount + floatY,
+        lyr.baseZ
+      );
+      lyr.mat.opacity = entranceHost.brandOpacity;
+    }
     entranceBrandGroup.visible = entranceHost.brandOpacity > 0.015;
 
-    // 仅在水平 Y 轴轻微面向访客 + 极克制呼吸感（像建筑模型中的精致人物，不突兀翻转）
+    // 柔和注视访客与微呼吸
     const lookAngle = Math.atan2(pos.x - entranceHost.curX, pos.z - entranceHost.z);
-    const yieldYawBias = approachingClose ? -0.22 : 0;
-    const desiredYaw = clamp(lookAngle, -0.52, 0.52) + yieldYawBias;
+    const desiredYaw = clamp(lookAngle, -0.46, 0.46) - entranceHost.splitAmount * 0.14;
     entranceHostGroup.rotation.y = lerp(entranceHostGroup.rotation.y, desiredYaw, reduced ? 1 : 1 - Math.exp(-dt * 5.0));
 
     if (!reduced && entranceHostMesh) {
@@ -514,12 +522,8 @@
       entranceHostMesh.scale.set(1, breath, 1);
     }
 
-    if (entranceHost.phase === 'fading' && entranceHost.opacity <= 0.015) {
-      entranceHost.active = false;
+    if (passedHost && entranceHost.opacity <= 0.015) {
       entranceHost.completed = true;
-      entranceHost.phase = 'done';
-      entranceHostGroup.visible = false;
-      entranceBrandGroup.visible = false;
     }
   }
 
@@ -606,6 +610,21 @@
           o.userData.exhibitId = 'workflow-sandbox';
           o.userData.registerKind = 'poster';
           centerMeshOrigin(o);
+        } else if (/WallProcessNotes/i.test(nm)) {
+          o.material = new T.MeshBasicMaterial({ map, side: T.DoubleSide });
+          o.userData.exhibitId = 'lab-research-notes';
+          o.userData.registerKind = 'poster';
+          centerMeshOrigin(o);
+        } else if (/WorkProcessSketch/i.test(nm)) {
+          o.material = new T.MeshBasicMaterial({ map, side: T.DoubleSide });
+          o.userData.exhibitId = 'work-process-desk';
+          o.userData.registerKind = 'book';
+          centerMeshOrigin(o);
+        } else if (/NotesTableSpread/i.test(nm)) {
+          o.material = new T.MeshBasicMaterial({ map, side: T.DoubleSide });
+          o.userData.exhibitId = 'notes-catalogue-desk';
+          o.userData.registerKind = 'book';
+          centerMeshOrigin(o);
         } else if (/Exhibit__actape/i.test(nm)) {
           o.material = new T.MeshBasicMaterial({ map, side: T.DoubleSide });
           o.userData.exhibitId = roomId === 'courtyard' ? 'garden-actape' : 'actape';
@@ -632,6 +651,24 @@
           o.material = new T.MeshBasicMaterial({ map, side: T.DoubleSide });
           o.userData.exhibitId = bid;
           o.userData.registerKind = 'book';
+          o.userData.isDynamicBookMesh = true;
+          // 2.8 nihao 兼容：若内容条目配置了自定义外链封面或主动清空 cover 触发编辑式文字封面，则动态刷新书架封面贴图
+          const cItem = STORE.getContent(bid);
+          if (cItem && (cItem.forceDynamicCover || (cItem.cover === '' && cItem.coverText))) {
+            const resolvedSrc = STORE.resolveCover(cItem);
+            if (resolvedSrc) {
+              const dynImg = new Image();
+              dynImg.crossOrigin = 'anonymous';
+              dynImg.onload = () => {
+                const dynTex = new T.Texture(dynImg);
+                dynTex.colorSpace = T.SRGBColorSpace;
+                dynTex.needsUpdate = true;
+                o.material.map = dynTex;
+                o.material.needsUpdate = true;
+              };
+              dynImg.src = resolvedSrc;
+            }
+          }
           centerMeshOrigin(o);
         } else if (/Exhibit__notes/i.test(nm)) {
           o.material = new T.MeshBasicMaterial({ map, side: T.DoubleSide });
@@ -670,6 +707,7 @@
           o.material = new T.MeshLambertMaterial({ color: old?.color || 0x7a6550 });
         }
       });
+      directG.scene.userData.roomDirectId = roomId;
       bodyGrp.add(directG.scene);
     }
 
@@ -775,6 +813,7 @@
   let activeExhibitPicks = [];
   let recycles = 0;
   let assetsReady = false;
+  let lastCullClosedRoomId = null;
   const roomManifests = {};
 
   function periodIndex(z) { return Math.floor((-1 - z) / PERIOD); }
@@ -819,12 +858,26 @@
       rebuildPicks();
     }
 
+    // 2.8 房间级动态可见性裁剪：Overview 保持 5 室全可见；进入单间封闭内室且转场结束后隐藏其他非当前内室的高面数 direct 装饰组以省 GPU 开销（零销毁零闪烁）
+    const cullClosedRoomId = (!showDioramaOnly && mode === 'room' && !transition && room && room.station.id !== 'courtyard')
+      ? room.station.id
+      : null;
+    lastCullClosedRoomId = cullClosedRoomId;
+
     for (const seg of pool) {
       seg.group.visible = !showDioramaOnly || seg.index === 0;
       seg.roof.visible = !showDioramaOnly;
       seg.body.traverse(o => {
         if (o.userData && o.userData.overviewHide) o.visible = !showDioramaOnly;
+        if (o.userData && o.userData.roomDirectId) {
+          o.visible = !cullClosedRoomId || o.userData.roomDirectId === cullClosedRoomId;
+        }
       });
+      // 2.8 前庭纯净保护：位于起始段前方（z > -2.5）时隐藏 seg.index === -1 上位于 z=+2.0 的上一周期 About 门，避免前庭穿帮
+      for (const d of seg.doors) {
+        const isBehindOriginAbout = !showDioramaOnly && seg.index === -1 && d.userData.doorId === 'about' && pos.z > -3.5;
+        d.visible = !isBehindOriginAbout;
+      }
       seg.group.updateMatrixWorld(true);
     }
 
@@ -851,8 +904,10 @@
     const [skyTex, corManifest, updatedAboutTex, hostSheetTex] = await Promise.all([
       loadTex('assets/sky/mediterranean-sky-dome.jpg', true),
       tryFetchJson('scenes/corridor/manifest.json'),
-      loadTex('assets/rooms/plate-about.jpg', false).catch(() => null),
-      loadTex('assets/avatar/host-welcome-sheet.png', true).catch(() => null),
+      loadTex('assets/rooms-v28/about-portrait-hero.png', false)
+        .catch(() => loadTex('assets/rooms/plate-about.jpg', false).catch(() => null)),
+      loadTex('assets/avatar/host-welcome-v28-sheet.png', true)
+        .catch(() => loadTex('assets/avatar/host-welcome-sheet.png', true).catch(() => null)),
     ]);
     if (hostSheetTex) {
       hostSheetTex.minFilter = T.LinearFilter;
@@ -1688,7 +1743,7 @@
     updateIslandState();
   }
 
-  function enterCorridorFromOverview({ enterExploreAfter = false, targetZ = ORIGIN, preservePointerLock = false } = {}) {
+  function enterCorridorFromOverview({ enterExploreAfter = false, targetZ = ENTRANCE_VIEW_Z, preservePointerLock = false } = {}) {
     if (transition) return;
     dismissOverviewGuide();
     hideOverviewPreview();
@@ -1702,7 +1757,7 @@
     }
     p = targetP = progressFor(targetZ);
     enteredDeepCorridor = p > 0.22;
-    hasCorridorScrolled = p > 0.015;
+    hasCorridorScrolled = p > 0.04;
     overviewExitAccum = 0;
     corridorLookYaw = corridorTargetYaw = 0;
     corridorLookPitch = corridorTargetPitch = 0;
@@ -1733,7 +1788,7 @@
         if (!switchedToCorridor && t > 0.56) {
           switchedToCorridor = true;
           syncSegments(targetPos.z, false);
-          if (Math.abs(targetPos.z - ORIGIN) < 2.0) triggerEntranceHostOnce();
+          if (Math.abs(targetPos.z - ENTRANCE_VIEW_Z) < 2.6 || Math.abs(targetPos.z - ORIGIN) < 2.6) triggerEntranceHostOnce();
         }
       },
       onDone: () => {
@@ -1837,10 +1892,11 @@
     });
   }
 
-  // 2.7 Garden Guided：纵向主展陈轴线四个策展观察点（展览优先，每个视点均支持完整 360° 拖动环视）
+  // 2.8 全站五房间统一多视点导览配置（保留 Garden 2.7 四视点零改动，补齐 Lab / Work / Notes / About 多视点空间聚焦！）
   const COURTYARD_GUIDED_STOPS = [
     {
       id: 'overview',
+      label: '庭院主览',
       position: [5.30, 1.56, -15.10],
       target: [5.55, 1.42, -18.45],
       fov: 58,
@@ -1848,6 +1904,7 @@
     },
     {
       id: 'exhibits',
+      label: 'Actape 主展墙',
       position: [3.28, 1.56, -15.35],
       target: [3.41, 1.52, -18.88],
       fov: 54,
@@ -1855,6 +1912,7 @@
     },
     {
       id: 'archive',
+      label: 'Archive 卫星桌',
       position: [5.72, 1.56, -18.75],
       target: [7.60, 1.04, -19.65],
       fov: 52,
@@ -1862,6 +1920,7 @@
     },
     {
       id: 'sculpture',
+      label: '东翼展碑与南翼',
       position: [5.42, 1.56, -15.45],
       target: [7.10, 1.36, -13.95],
       fov: 54,
@@ -1869,25 +1928,50 @@
     },
   ];
 
-  let courtyardGuideWheelTimer = 0;
-  let courtyardGuideWheelDelta = 0;
+  const ROOM_GUIDED_STOPS = {
+    lab: [
+      { id: 'overview', label: '工坊总览', position: [-2.62, 1.46, -3.72], target: [-6.35, 1.24, -4.18], fov: 60, mobileFov: 68 },
+      { id: 'guided-reading', label: '引导阅读屏', position: [-3.98, 1.36, -3.96], target: [-5.32, 0.98, -4.18], fov: 46, mobileFov: 56 },
+      { id: 'expression-mirror', label: '表达练习镜', position: [-4.05, 1.34, -4.58], target: [-5.42, 1.02, -4.74], fov: 44, mobileFov: 54 },
+      { id: 'workflow-sandbox', label: '边界沙盒与手稿', position: [-3.82, 1.52, -4.08], target: [-6.88, 1.62, -4.22], fov: 48, mobileFov: 58 },
+    ],
+    work: [
+      { id: 'overview', label: '案例室总览', position: [-2.68, 1.56, -10.00], target: [-6.90, 1.50, -10.00], fov: 56, mobileFov: 66 },
+      { id: 'actape', label: 'Actape 案例', position: [-4.32, 1.64, -8.52], target: [-6.95, 1.82, -8.46], fov: 46, mobileFov: 56 },
+      { id: 'snug', label: 'Snug 案例', position: [-4.32, 1.64, -10.00], target: [-6.95, 1.82, -10.00], fov: 46, mobileFov: 56 },
+      { id: 'ai-workflow-delivery', label: 'AI 工作流与架构台', position: [-4.12, 1.54, -11.35], target: [-6.85, 1.62, -11.45], fov: 50, mobileFov: 60 },
+    ],
+    courtyard: COURTYARD_GUIDED_STOPS,
+    notes: [
+      { id: 'overview', label: '阅览室总览', position: [-2.68, 1.54, -22.25], target: [-6.75, 1.46, -21.95], fov: 56, mobileFov: 66 },
+      { id: 'shelf', label: '出版物档案墙', position: [-4.22, 1.48, -22.02], target: [-6.78, 1.44, -22.00], fov: 50, mobileFov: 60 },
+      { id: 'desk', label: '中央阅览目录桌', position: [-3.65, 1.48, -20.85], target: [-4.72, 0.84, -21.45], fov: 48, mobileFov: 58 },
+    ],
+    about: [
+      { id: 'overview', label: '品牌展厅总览', position: [-2.65, 1.52, -28.00], target: [-6.85, 1.50, -28.00], fov: 56, mobileFov: 66 },
+      { id: 'portrait', label: '肖像与经历主墙', position: [-4.18, 1.66, -28.00], target: [-6.96, 1.82, -28.00], fov: 48, mobileFov: 58 },
+      { id: 'contact', label: '边柜联系信函', position: [-4.95, 1.30, -28.00], target: [-6.54, 0.88, -28.00], fov: 44, mobileFov: 54 },
+    ],
+  };
 
-  function courtyardGuidePose(station, worldZ, guideIndex = 0) {
-    const stop = COURTYARD_GUIDED_STOPS[clamp(guideIndex, 0, COURTYARD_GUIDED_STOPS.length - 1)];
-    const dz = worldZ - station.z;
-    const portrait = innerWidth < 780;
-    return {
-      position: V(stop.position[0], stop.position[1], stop.position[2] + dz),
-      target: V(stop.target[0], stop.target[1], stop.target[2] + dz),
-      fov: portrait ? stop.mobileFov : stop.fov,
-    };
+  let roomGuideWheelTimer = 0;
+  let roomGuideWheelDelta = 0;
+
+  function getStopsForRoom(roomId) {
+    return ROOM_GUIDED_STOPS[roomId] || null;
   }
 
-  function roomCameraPose(station, worldZ, guideIndex = 0) {
+  function roomStopPose(station, worldZ, guideIndex = 0) {
+    const stops = getStopsForRoom(station.id);
     const portrait = innerWidth < 780;
     const dz = worldZ - station.z;
-    if (station.id === 'courtyard') {
-      return courtyardGuidePose(station, worldZ, guideIndex);
+    if (stops && stops.length) {
+      const stop = stops[clamp(guideIndex, 0, stops.length - 1)];
+      return {
+        position: V(stop.position[0], stop.position[1], stop.position[2] + dz),
+        target: V(stop.target[0], stop.target[1], stop.target[2] + dz),
+        fov: portrait ? (stop.mobileFov || stop.fov + 8) : stop.fov,
+      };
     }
     const custom = roomManifests[station.id]?.camera;
     if (custom && !portrait) {
@@ -1897,39 +1981,63 @@
         fov: custom.fov || 56,
       };
     }
-    if (station.id === 'lab') {
-      return { position: V(portrait ? -2.25 : -2.62, 1.44, worldZ + 0.28), target: V(-6.35, 1.24, worldZ - 0.18), fov: portrait ? 68 : 60 };
-    }
     return { position: V(portrait ? -2.15 : -2.65, 1.54, worldZ + 0.15), target: V(-6.8, 1.48, worldZ), fov: portrait ? 66 : 56 };
   }
+
+  function roomCameraPose(station, worldZ, guideIndex = 0) {
+    return roomStopPose(station, worldZ, guideIndex);
+  }
+
+  let lastGuideNavRoomId = null;
 
   function syncCourtyardGuideNav() {
     const nav = $('#courtyardGuideNav');
     if (!nav) return;
+    const rid = room?.station?.id || null;
+    const stops = rid ? getStopsForRoom(rid) : null;
     const visible = mode === 'room'
       && navMode === 'guided'
-      && room?.station?.id === 'courtyard'
+      && Boolean(stops && stops.length > 1)
       && !transition
       && !isOverlayBlocking3D();
     nav.hidden = !visible;
     if (!visible) return;
+
+    if (lastGuideNavRoomId !== rid || nav.children.length !== stops.length) {
+      lastGuideNavRoomId = rid;
+      nav.replaceChildren();
+      stops.forEach((st, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'courtyard-guide-dot';
+        btn.type = 'button';
+        btn.dataset.courtyardStop = String(idx);
+        btn.dataset.roomStop = String(idx);
+        btn.dataset.label = `${String(idx + 1).padStart(2, '0')} · ${st.label}`;
+        btn.setAttribute('aria-label', `${room.station.label} 视点 ${idx + 1}：${st.label}`);
+        btn.addEventListener('click', () => setRoomGuideStop(idx));
+        nav.append(btn);
+      });
+    }
+
     const activeIndex = room.guideIndex ?? 0;
-    nav.querySelectorAll('[data-courtyard-stop]').forEach(button => {
-      const active = Number(button.dataset.courtyardStop) === activeIndex;
+    nav.querySelectorAll('.courtyard-guide-dot').forEach(button => {
+      const active = Number(button.dataset.roomStop ?? button.dataset.courtyardStop) === activeIndex;
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-pressed', String(active));
     });
   }
 
-  function setCourtyardGuideStop(index) {
-    if (mode !== 'room' || navMode !== 'guided' || !room || room.station.id !== 'courtyard' || transition) return false;
-    const nextIndex = clamp(Math.round(index), 0, COURTYARD_GUIDED_STOPS.length - 1);
+  function setRoomGuideStop(index) {
+    if (mode !== 'room' || navMode !== 'guided' || !room || transition) return false;
+    const stops = getStopsForRoom(room.station.id);
+    if (!stops || !stops.length) return false;
+    const nextIndex = clamp(Math.round(index), 0, stops.length - 1);
     if (nextIndex === (room.guideIndex ?? 0)) return true;
 
-    const dest = courtyardGuidePose(room.station, room.z, nextIndex);
+    const dest = roomStopPose(room.station, room.z, nextIndex);
     const fromPos = pos.clone();
     const fromLook = look.clone();
-    const midPos = fromPos.clone().lerp(dest.position, 0.5).add(V(0, 0.18, 0));
+    const midPos = fromPos.clone().lerp(dest.position, 0.5).add(V(0, room.station.id === 'courtyard' ? 0.18 : 0.06, 0));
     const midLook = fromLook.clone().lerp(dest.target, 0.5);
 
     room.guideIndex = nextIndex;
@@ -1943,7 +2051,7 @@
     roomDragPitch = roomTargetDragPitch = 0;
 
     startTransition({
-      duration: 0.92,
+      duration: 0.78,
       fromPos,
       midPos,
       toPos: dest.position,
@@ -1952,7 +2060,7 @@
       toLook: dest.target,
       fromFov: camera.fov,
       toFov: dest.fov,
-      stateDuring: 'CourtyardGuidedTransition',
+      stateDuring: room.station.id === 'courtyard' ? 'CourtyardGuidedTransition' : 'RoomGuidedTransition',
       onDone: () => {
         pos.copy(dest.position);
         look.copy(dest.target);
@@ -1963,22 +2071,43 @@
     return true;
   }
 
+  function focusRoomStopById(stopId) {
+    if (!room) return false;
+    const stops = getStopsForRoom(room.station.id);
+    if (!stops) return false;
+    const idx = stops.findIndex(s => s.id === stopId);
+    if (idx < 0) return false;
+    return setRoomGuideStop(idx);
+  }
+
+  // 向下兼容旧 QA 函数名
+  function setCourtyardGuideStop(index) {
+    return setRoomGuideStop(index);
+  }
+
   function queueCourtyardGuideScroll(deltaY) {
-    if (!room || room.station.id !== 'courtyard' || mode !== 'room' || navMode !== 'guided' || transition) return;
+    if (!room || mode !== 'room' || navMode !== 'guided' || transition) return;
+    const stops = getStopsForRoom(room.station.id);
+    if (!stops || stops.length <= 1) {
+      leaveRoom(clamp(deltaY, -1400, 1400) * 0.00024);
+      return;
+    }
     if (Math.abs(deltaY) < 8) return;
-    courtyardGuideWheelDelta = clamp(courtyardGuideWheelDelta + deltaY, -2800, 2800);
-    clearTimeout(courtyardGuideWheelTimer);
-    courtyardGuideWheelTimer = setTimeout(() => {
-      const accumulated = courtyardGuideWheelDelta;
-      courtyardGuideWheelDelta = 0;
-      if (!room || room.station.id !== 'courtyard' || mode !== 'room' || navMode !== 'guided' || transition) return;
+    roomGuideWheelDelta = clamp(roomGuideWheelDelta + deltaY, -2800, 2800);
+    clearTimeout(roomGuideWheelTimer);
+    roomGuideWheelTimer = setTimeout(() => {
+      const accumulated = roomGuideWheelDelta;
+      roomGuideWheelDelta = 0;
+      if (!room || mode !== 'room' || navMode !== 'guided' || transition) return;
+      const curStops = getStopsForRoom(room.station.id);
+      if (!curStops) return;
       const direction = accumulated > 0 ? 1 : -1;
       const nextIndex = (room.guideIndex ?? 0) + direction;
-      if (nextIndex < 0 || nextIndex >= COURTYARD_GUIDED_STOPS.length) {
+      if (nextIndex < 0 || nextIndex >= curStops.length) {
         leaveRoom(clamp(accumulated, -1400, 1400) * 0.00024);
         return;
       }
-      setCourtyardGuideStop(nextIndex);
+      setRoomGuideStop(nextIndex);
     }, 150);
   }
 
@@ -3499,6 +3628,11 @@
       }
     }
 
+    // 2.8 前庭迎宾保护区：访问者正处于前庭迎宾交互段（z > -0.65）时先专注本人挥手与视差礼让，避免提前向左偏转注视 Lab 门导致人物出画或字标与门牌重叠
+    if (pos.z > -0.65 && entranceHost.active && !entranceHost.completed) {
+      chosen = null;
+    }
+
     if (!chosen) {
       doorFocus.state = 'IDLE';
       doorFocus.roomId = null;
@@ -3847,10 +3981,14 @@
   }
 
   function formatObjectDirectAction(bind) {
+    if (bind?.openDrawerRoom) return bind.action || '浏览全部内容 →';
     const c = bind?.content;
     if (!c) return '打开详情 →';
-    if (c.type === 'experiment') return c.hasDemo ? '打开实验与 Demo →' : '查看实验记录 →';
-    if (c.type === 'project') return '查看产品案例 →';
+    if (c.type === 'experiment') {
+      if (bind.forceReader) return '查看实验手稿 →';
+      return (c.hasDemo || bind.detail?.demoUrl || c.link) ? '立即体验 Demo →' : '查看实验记录 →';
+    }
+    if (c.type === 'project') return bind.roomId === 'courtyard' ? '查看产品亮点 →' : '阅读深度案例 →';
     if (c.type === 'thought') return '阅读观点详情 →';
     if (c.type === 'essay' || c.type === 'product-note') return '阅读全文 →';
     if (c.type === 'about') return '了解个人档案 →';
@@ -3864,20 +4002,28 @@
     hoveredExhibitObj = exhibitObj || hoveredExhibitObj;
     const c = bind.content;
     $('#objectTagCategory').textContent = bind.category;
-    $('#objectTagStatus').textContent = c.status || '';
-    $('#objectTagTitle').textContent = c.title;
-    // 2.7 L2 轻量识别：仅展示简短副标/定位（1 行），不铺大段说明文字，点击一次直达 L3 阅读器
-    const subLine = (c.subtitle || c.summary || '').trim();
+    $('#objectTagStatus').textContent = bind.openDrawerRoom ? '全量目录' : (c.status || '');
+    $('#objectTagTitle').textContent = bind.openDrawerRoom ? (bind.category.split('·')[1]?.trim() || c.title) : c.title;
+    // 2.8 L2 轻量识别：保持 1 行精炼定位；Lab 实验设备额外显现「研究手稿」辅助按钮，主按钮一键体验可玩 Demo
+    const subLine = bind.openDrawerRoom
+      ? (bind.openDrawerRoom === 'notes' ? '按文章、产品拆解与体验测评分类分页浏览全部内容' : '浏览全部代表项目与产品工程档案')
+      : (c.subtitle || c.summary || '').trim();
     const descEl = $('#objectTagDesc');
     if (descEl) {
       descEl.textContent = subLine;
       descEl.hidden = !subLine;
     }
     $('#objectTagBtn').textContent = formatObjectDirectAction(bind);
+    const secBtn = $('#objectTagSecBtn');
+    if (secBtn) {
+      const showLabNotes = c.type === 'experiment' && !bind.forceReader && Boolean(bind.detail?.demoUrl || c.link);
+      secBtn.hidden = !showLabNotes;
+      secBtn.textContent = '研究手稿';
+    }
     objectTagEl.hidden = false;
 
-    const cardW = 264;
-    const cardH = 124;
+    const cardW = 282;
+    const cardH = 128;
     const px = clientX + 18 + cardW > innerWidth - 16
       ? Math.max(16, clientX - cardW - 18)
       : Math.max(16, clientX + 18);
@@ -3945,6 +4091,13 @@
     const obj = hoveredExhibitObj;
     hideObjectTag(true);
     if (id) openObjectDetail(obj || id);
+  });
+  $('#objectTagSecBtn')?.addEventListener('click', e => {
+    e.stopPropagation();
+    const id = hoveredExhibit;
+    const obj = hoveredExhibitObj;
+    hideObjectTag(true);
+    if (id) openObjectDetail(obj || id, { forceReader: true });
   });
 
   function makeDetailBtn(label, cls, onClick) {
@@ -4248,19 +4401,43 @@
       return;
     }
 
-    // 2.4 默认路径：点击展品一次即连贯完成物理微聚焦 + 共享封面过渡 → 统一阅读器（短内容 D1 侧边保留空间 / 长内容 D3 专注编辑）
+    // 2.8 空间全量目录桌/过程台热区直通对应全量目录台
+    if (bind.openDrawerRoom && !opts.forceReader) {
+      if (mode === 'explore') exploreCtrl.releaseLock();
+      hideObjectTag(true);
+      hideDoorPreview(true);
+      collapseIsland(true);
+      openRoomDrawer(bind.openDrawerRoom);
+      return;
+    }
+
+    // 2.8 Lab 实验设备屏幕一次点击直接进入可玩交互 Demo（传 forceReader 或点击研究手稿时进阅读器）
+    if (bind.roomId === 'lab' && bind.content.type === 'experiment' && !bind.forceReader && !opts.forceReader) {
+      const targetDemoUrl = bind.detail?.demoUrl || bind.content.link;
+      if (targetDemoUrl) {
+        if (mode === 'explore') exploreCtrl.releaseLock();
+        hideObjectTag(true);
+        hideDoorPreview(true);
+        collapseIsland(true);
+        openDemoExperience(bind.content.id, 'space');
+        return;
+      }
+    }
+
+    // 2.8 默认路径：点击展品一次即连贯完成物理微聚焦 + 共享封面过渡 → 统一阅读器（带 entryContext 区分 Garden/Work 详略）
     if (mode === 'explore') exploreCtrl.releaseLock();
     hideObjectTag(true);
     hideDoorPreview(true);
     collapseIsland(true);
 
-    const coverUrl = bind.coverOverride || bind.content.cover || '';
+    const coverUrl = STORE.resolveCover(bind.content, bind.coverOverride || '');
     const layoutPref = bind.readerLayout || (bind.content.type === 'thought' ? 'd1' : 'd3');
     const colId = bind.collectionId || STORE.getDefaultCollectionForContent(bind.content.id);
 
     openReader({
       contentId: bind.content.id,
       collectionId: colId,
+      entryContext: bind.roomId || colId,
       layout: layoutPref,
       sourceObj: exhibitObj,
       coverOverride: coverUrl,
@@ -4289,7 +4466,10 @@
 
   $('#objectDetailClose').onclick = () => closeObjectDetail(false);
 
-  /* ---------- 2.7 五房间差异化内容索引抽屉（彻底消除 Featured / Collection 重复项，强化房间专属识别） ---------- */
+  /* ---------- 2.8 无限扩容空间全量目录台（兼容 nihao 分类筛选、自动排序分页、3+N 扩展实验与镜头聚焦联动） ---------- */
+  const drawerFilterState = { notesFilter: '全部', notesPage: 1 };
+  const NOTES_PER_PAGE = 6;
+
   function openRoomDrawer(roomId) {
     const r = STORE.getRoom(roomId);
     if (!r) return;
@@ -4314,7 +4494,7 @@
       roomDrawerBody.append(h);
     };
 
-    const makeCollectionRow = (item, metaText) => {
+    const makeCollectionRow = (item, metaText, entryCtx = roomId) => {
       const row = document.createElement('button');
       row.type = 'button';
       row.className = 'rd-collection-row';
@@ -4328,54 +4508,98 @@
       `;
       row.onclick = () => {
         closeRoomDrawer();
-        openReader({ contentId: item.id, collectionId: roomId });
+        openReader({ contentId: item.id, collectionId: roomId, entryContext: entryCtx });
       };
       return row;
     };
 
     if (roomId === 'lab') {
-      addSectionLabel(`Experiments · 实验原型与在线 Demo（${allItems.length}）`);
+      addSectionLabel(`Experiments · 实验原型与可扩展实验台（${allItems.length}）`);
       const grid = document.createElement('div');
       grid.className = 'rd-featured-grid';
+      const labStops = getStopsForRoom('lab') || [];
       for (const item of allItems) {
         const d = STORE.getDetail(item.id) || {};
+        const demoHref = item.link || d.demoUrl || '';
+        const hasStop = labStops.some(st => st.id === item.id);
         const card = document.createElement('article');
         card.className = 'rd-card-box';
         card.dataset.contentId = item.id;
-        card.innerHTML = `
-          <div class="rd-card-meta">
-            <span class="rd-card-badge">${item.status}</span>
-            <span>${item.date}</span>
-            ${item.hasDemo ? '<span class="rd-card-pill">可交互 Demo</span>' : ''}
-          </div>
-          <strong>${item.title}</strong>
-          <p>${item.summary}</p>
+
+        if (item.cover && String(item.cover).trim()) {
+          const thumb = document.createElement('img');
+          thumb.className = 'rd-exp-thumb';
+          thumb.src = item.cover;
+          thumb.alt = item.title;
+          card.append(thumb);
+        } else {
+          const art = document.createElement('div');
+          art.className = 'rd-exp-art';
+          art.textContent = item.art === 'film' ? '◈  ·  ◈' : '·  ·  ·';
+          card.append(art);
+        }
+
+        const isWip = Boolean(item.wip || item.status === '进行中');
+        const metaDiv = document.createElement('div');
+        metaDiv.className = 'rd-card-meta';
+        metaDiv.innerHTML = `
+          <span class="rd-card-badge"><i class="rd-wip-dot${isWip ? ' is-wip' : ''}"></i>${item.status || (isWip ? '进行中' : '在线可玩')}</span>
+          ${item.tag ? `<span class="rd-card-pill">${item.tag}</span>` : ''}
+          <span>${item.date || ''}</span>
         `;
+        const hStrong = document.createElement('strong');
+        hStrong.textContent = item.title;
+        const pDesc = document.createElement('p');
+        pDesc.textContent = item.summary || item.desc || '';
+        card.append(metaDiv, hStrong, pDesc);
+
+        if (Array.isArray(item.points) && item.points.length) {
+          const dl = document.createElement('dl');
+          dl.className = 'rd-exp-points';
+          for (const pt of item.points.slice(0, 3)) {
+            const row = document.createElement('div');
+            row.className = 'rd-exp-point-row';
+            row.innerHTML = `<dt>${pt.k || '要点'}</dt><dd>${pt.v || ''}</dd>`;
+            dl.append(row);
+          }
+          card.append(dl);
+        }
+
         const actions = document.createElement('div');
         actions.className = 'rd-card-actions';
-        if (d.demoId) {
-          actions.append(makeDetailBtn('体验在线 Demo →', 'rd-action-primary', () => {
+        if (demoHref) {
+          actions.append(makeDetailBtn('立即体验 Demo →', 'rd-action-primary', () => {
             closeRoomDrawer();
-            openDemoExperience(d.demoId, 'space');
+            openDemoExperience(item.id, 'space');
           }));
         }
-        actions.append(makeDetailBtn('查看实验记录', d.demoId ? 'rd-action-sec' : 'rd-action-primary', () => {
+        if (hasStop && room?.station?.id === 'lab' && navMode === 'guided') {
+          actions.append(makeDetailBtn('移镜至实验台', 'rd-action-sec', () => {
+            closeRoomDrawer();
+            focusRoomStopById(item.id);
+          }));
+        }
+        actions.append(makeDetailBtn('查看研究手稿', demoHref ? 'rd-action-sec' : 'rd-action-primary', () => {
           closeRoomDrawer();
-          openReader({ contentId: item.id, collectionId: roomId });
+          openReader({ contentId: item.id, collectionId: roomId, entryContext: 'lab' });
         }));
+        if (item.repo) {
+          actions.append(makeDetailLink('GitHub ↗', item.repo, 'rd-action-sec'));
+        }
         card.append(actions);
         grid.append(card);
       }
       roomDrawerBody.append(grid);
     } else if (roomId === 'work') {
-      addSectionLabel(`Selected Work · 代表性产品档案（${allItems.length}）`);
+      addSectionLabel(`Selected Work · 代表项目深度案例档案（${allItems.length}）`);
       const grid = document.createElement('div');
       grid.className = 'rd-featured-grid';
+      const workStops = getStopsForRoom('work') || [];
       for (const item of allItems) {
         const d = STORE.getDetail(item.id) || {};
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.className = 'rd-featured-card';
+        const hasStop = workStops.some(st => st.id === item.id);
+        const card = document.createElement('article');
+        card.className = 'rd-card-box';
         card.dataset.contentId = item.id;
         card.innerHTML = `
           <div class="rd-card-meta">
@@ -4387,10 +4611,19 @@
           <p>${item.subtitle}</p>
           ${d.keyJudgment ? `<div class="rd-judgment">${d.keyJudgment}</div>` : ''}
         `;
-        card.onclick = () => {
+        const actions = document.createElement('div');
+        actions.className = 'rd-card-actions';
+        actions.append(makeDetailBtn('阅读完整项目案例 →', 'rd-action-primary', () => {
           closeRoomDrawer();
-          openReader({ contentId: item.id, collectionId: roomId });
-        };
+          openReader({ contentId: item.id, collectionId: 'work', entryContext: 'work' });
+        }));
+        if (hasStop && room?.station?.id === 'work' && navMode === 'guided') {
+          actions.append(makeDetailBtn('移镜至展面', 'rd-action-sec', () => {
+            closeRoomDrawer();
+            focusRoomStopById(item.id);
+          }));
+        }
+        card.append(actions);
         grid.append(card);
       }
       roomDrawerBody.append(grid);
@@ -4415,7 +4648,7 @@
         `;
         card.onclick = () => {
           closeRoomDrawer();
-          openReader({ contentId: item.id, collectionId: roomId });
+          openReader({ contentId: item.id, collectionId: roomId, entryContext: 'courtyard' });
         };
         fGrid.append(card);
       }
@@ -4425,45 +4658,101 @@
       const cList = document.createElement('div');
       cList.className = 'rd-collection-list';
       for (const item of thoughts) {
-        cList.append(makeCollectionRow(item, `${item.subtitle} · ${item.status} · ${item.date}`));
+        cList.append(makeCollectionRow(item, `${item.subtitle} · ${item.status} · ${item.date}`, 'courtyard'));
       }
       roomDrawerBody.append(cList);
     } else if (roomId === 'notes') {
-      const essays = allItems.filter(it => it.type === 'essay');
-      const notes = allItems.filter(it => it.type === 'product-note');
-      if (essays.length) {
-        addSectionLabel(`Essays & Research · 深度文章与研究（${essays.length}）`);
-        const eGrid = document.createElement('div');
-        eGrid.className = 'rd-featured-grid';
-        for (const item of essays) {
-          const card = document.createElement('button');
-          card.type = 'button';
-          card.className = 'rd-featured-card';
-          card.dataset.contentId = item.id;
-          card.innerHTML = `
-            <div class="rd-card-meta">
-              <span class="rd-card-badge">${item.status}</span>
-              <span>${item.date}</span>
-            </div>
-            <strong>${item.title}</strong>
-            <p>${item.summary}</p>
-          `;
-          card.onclick = () => {
-            closeRoomDrawer();
-            openReader({ contentId: item.id, collectionId: roomId });
-          };
-          eGrid.append(card);
-        }
-        roomDrawerBody.append(eGrid);
+      const allSorted = STORE.getNotesByFilter('全部');
+      const countMap = {
+        全部: allSorted.length,
+        文章: allSorted.filter(x => x.normKind === '文章').length,
+        拆解: allSorted.filter(x => x.normKind === '拆解').length,
+        测评: allSorted.filter(x => x.normKind === '测评').length,
+      };
+      const filterBar = document.createElement('div');
+      filterBar.className = 'rd-filter-bar';
+      for (const fk of ['全部', '文章', '拆解', '测评']) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `rd-filter-tab${drawerFilterState.notesFilter === fk ? ' is-active' : ''}`;
+        btn.dataset.notesFilter = fk;
+        btn.innerHTML = `${fk}<sup>${countMap[fk]}</sup>`;
+        btn.onclick = () => {
+          drawerFilterState.notesFilter = fk;
+          drawerFilterState.notesPage = 1;
+          openRoomDrawer('notes');
+        };
+        filterBar.append(btn);
       }
-      if (notes.length) {
-        addSectionLabel(`Product Notes · 产品拆解与测评（${notes.length}）`);
-        const nList = document.createElement('div');
-        nList.className = 'rd-collection-list';
-        for (const item of notes) {
-          nList.append(makeCollectionRow(item, `${item.subtitle} · ${item.date}`));
+      roomDrawerBody.append(filterBar);
+
+      const rows = STORE.getNotesByFilter(drawerFilterState.notesFilter);
+      const totalPages = Math.max(1, Math.ceil(rows.length / NOTES_PER_PAGE));
+      drawerFilterState.notesPage = clamp(drawerFilterState.notesPage, 1, totalPages);
+      const slice = rows.slice((drawerFilterState.notesPage - 1) * NOTES_PER_PAGE, drawerFilterState.notesPage * NOTES_PER_PAGE);
+
+      const grid = document.createElement('div');
+      grid.className = 'rd-featured-grid';
+      for (const { item, detail: d, normKind } of slice) {
+        const isNote = item.type === 'product-note';
+        const isDraft = isNote && !d.body && (normKind === '测评'
+          ? (STORE.isPendingText(d.verdict) && STORE.isPendingText(d.feeling))
+          : (STORE.isPendingText(d.problem) && STORE.isPendingText(d.highlight) && STORE.isPendingText(d.improve)))
+          && !(d.sections && d.sections.length);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'rd-featured-card';
+        card.dataset.contentId = item.id;
+        const periodTxt = !STORE.isPendingText(d.period) ? d.period : item.date;
+        const qHtml = !STORE.isPendingText(d.question)
+          ? `<div class="rd-note-question"><small>我想回答</small>${d.question}</div>`
+          : '';
+        card.innerHTML = `
+          <div class="rd-card-meta">
+            <span class="rd-card-badge">${normKind}</span>
+            <span>${periodTxt || ''}</span>
+            ${isDraft ? '<span class="rd-draft-pill">撰写中</span>' : ''}
+            ${(!item.cover || !String(item.cover).trim()) ? '<span class="rd-card-pill">文字封面</span>' : ''}
+          </div>
+          <strong>${item.title}</strong>
+          <p>${item.summary || d.tag || ''}</p>
+          ${qHtml}
+        `;
+        card.onclick = () => {
+          closeRoomDrawer();
+          openReader({ contentId: item.id, collectionId: 'notes', entryContext: 'notes' });
+        };
+        grid.append(card);
+      }
+      roomDrawerBody.append(grid);
+
+      if (totalPages > 1) {
+        const pager = document.createElement('div');
+        pager.className = 'rd-pager';
+        const prevBtn = makeDetailBtn('← 上一页', 'rd-pager-btn', () => {
+          drawerFilterState.notesPage = Math.max(1, drawerFilterState.notesPage - 1);
+          openRoomDrawer('notes');
+        });
+        prevBtn.disabled = drawerFilterState.notesPage <= 1;
+        const nums = document.createElement('div');
+        nums.className = 'rd-pager-nums';
+        for (let pg = 1; pg <= totalPages; pg++) {
+          const nb = makeDetailBtn(String(pg).padStart(2, '0'), `rd-pager-btn${pg === drawerFilterState.notesPage ? ' is-active' : ''}`, () => {
+            drawerFilterState.notesPage = pg;
+            openRoomDrawer('notes');
+          });
+          nums.append(nb);
         }
-        roomDrawerBody.append(nList);
+        const nextBtn = makeDetailBtn('下一页 →', 'rd-pager-btn', () => {
+          drawerFilterState.notesPage = Math.min(totalPages, drawerFilterState.notesPage + 1);
+          openRoomDrawer('notes');
+        });
+        nextBtn.disabled = drawerFilterState.notesPage >= totalPages;
+        const info = document.createElement('span');
+        info.className = 'rd-pager-info';
+        info.textContent = `共 ${rows.length} 篇`;
+        pager.append(prevBtn, nums, nextBtn, info);
+        roomDrawerBody.append(pager);
       }
     } else if (roomId === 'about') {
       const aboutItem = allItems[0];
@@ -4482,7 +4771,7 @@
       if (aboutItem) {
         actions.append(makeDetailBtn('阅读完整个人档案 →', 'rd-action-primary', () => {
           closeRoomDrawer();
-          openReader({ contentId: aboutItem.id, collectionId: 'about' });
+          openReader({ contentId: aboutItem.id, collectionId: 'about', entryContext: 'about' });
         }));
       }
       const copyBtn = makeDetailBtn(`复制邮箱 · ${STORE.brand.email}`, 'rd-action-sec', () => {
@@ -4508,7 +4797,7 @@
           card.innerHTML = `<strong>${String(idx + 1).padStart(2, '0')} · ${sec.heading}</strong><p>${sec.body}</p>`;
           card.onclick = () => {
             closeRoomDrawer();
-            if (aboutItem) openReader({ contentId: aboutItem.id, collectionId: 'about', focusDim: idx });
+            if (aboutItem) openReader({ contentId: aboutItem.id, collectionId: 'about', entryContext: 'about', focusDim: idx });
           };
           grid.append(card);
         });
@@ -4538,11 +4827,19 @@
   $('#roomDrawerClose').onclick = () => closeRoomDrawer();
   $('#roomDrawerBackdrop').onclick = () => closeRoomDrawer();
 
-  /* ---------- 页内大尺寸独立 iframe Demo 体验层 ---------- */
+  /* ---------- 2.8 页内大尺寸独立 iframe Demo 体验层（兼容站内与外部 https:// 链接 + 加载指示） ---------- */
+  const demoFrameLoader = $('#demoFrameLoader');
+  if (demoFrame) {
+    demoFrame.addEventListener('load', () => {
+      if (demoFrameLoader) demoFrameLoader.hidden = true;
+    });
+  }
+
   function openDemoExperience(demoId, returnTo = null) {
     const content = STORE.getContent(demoId);
-    const detail = STORE.getDetail(demoId);
-    if (!content || !detail?.demoUrl) return;
+    const detail = STORE.getDetail(demoId) || {};
+    const rawUrl = detail.demoUrl || content?.link || '';
+    if (!content || !rawUrl) return;
     if (mode === 'explore') exploreCtrl.releaseLock();
     hideObjectTag(true);
     hideDoorPreview(true);
@@ -4559,9 +4856,12 @@
     }
 
     activeDemoId = detail.demoId || content.id;
-    $('#demoOverlayTitle').textContent = `${content.title} — ${content.subtitle}`;
-    $('#demoOpenNew').href = detail.demoUrl;
-    demoFrame.src = `${detail.demoUrl}?embed=1`;
+    $('#demoOverlayTitle').textContent = `${content.title}${content.subtitle ? ` — ${content.subtitle}` : ''}`;
+    $('#demoOpenNew').href = rawUrl;
+    const isExternal = /^https?:\/\//i.test(rawUrl);
+    const embedSrc = isExternal ? rawUrl : `${rawUrl}${rawUrl.includes('?') ? '&' : '?'}embed=1`;
+    if (demoFrameLoader) demoFrameLoader.hidden = false;
+    demoFrame.src = embedSrc;
     demoOverlay.hidden = false;
     document.body.classList.add('demo-open');
     camState = 'DemoExperience';
@@ -4573,6 +4873,7 @@
   function closeDemoExperience(instant = false) {
     if (demoOverlay.hidden) return;
     demoOverlay.hidden = true;
+    if (demoFrameLoader) demoFrameLoader.hidden = true;
     demoFrame.src = 'about:blank';
     activeDemoId = null;
     document.body.classList.remove('demo-open');
@@ -4602,22 +4903,112 @@
     if (e.data && e.data.type === 'rizet-demo-close') closeDemoExperience(false);
   });
 
-  /* ==================== 11. 统一宽适内容阅读器（五大专属结构 + History 返回栈） ==================== */
+  /* ---------- 2.8 文内配图高清放大灯箱 ---------- */
+  const lightboxEl = $('#imageLightbox');
+  const lightboxImg = $('#imageLightboxImg');
+  const lightboxCap = $('#imageLightboxCaption');
+
+  function openImageLightbox(src, alt = '') {
+    if (!lightboxEl || !lightboxImg || !src) return;
+    lightboxImg.src = src;
+    lightboxImg.alt = alt || '';
+    if (lightboxCap) {
+      lightboxCap.textContent = alt || '';
+      lightboxCap.hidden = !alt;
+    }
+    lightboxEl.hidden = false;
+  }
+
+  function closeImageLightbox() {
+    if (!lightboxEl || lightboxEl.hidden) return;
+    lightboxEl.hidden = true;
+    if (lightboxImg) lightboxImg.src = '';
+  }
+
+  $('#imageLightboxClose')?.addEventListener('click', closeImageLightbox);
+  $('#imageLightboxBackdrop')?.addEventListener('click', closeImageLightbox);
+
+  /* ==================== 11. 统一宽适内容阅读器（五大专属结构 + 双格式兼容 nihao HTML 多图长文与拆解/测评） ==================== */
   const articleLoadPromises = {};
   function loadArticleBlocks(contentId, articleFile) {
+    // 双格式兼容：同时支持原生块数组 window.RIZET_ARTICLES[id] 与 nihao 富文本 HTML 字符串 window.ARTICLES[id]
+    if (typeof window.ARTICLES?.[contentId] === 'string') {
+      return Promise.resolve({ format: 'html', data: window.ARTICLES[contentId] });
+    }
     const cached = window.RIZET_ARTICLES?.[contentId];
-    if (Array.isArray(cached)) return Promise.resolve(cached);
-    if (!articleFile) return Promise.resolve([]);
+    if (Array.isArray(cached)) return Promise.resolve({ format: 'blocks', data: cached });
+    if (typeof cached === 'string') return Promise.resolve({ format: 'html', data: cached });
+    const srcFile = articleFile || `assets/articles/${contentId}.js`;
     if (!articleLoadPromises[contentId]) {
       articleLoadPromises[contentId] = new Promise((resolve, reject) => {
         const s = document.createElement('script');
-        s.src = articleFile;
-        s.onload = () => resolve(window.RIZET_ARTICLES?.[contentId] || []);
-        s.onerror = () => reject(new Error(`文章加载失败: ${articleFile}`));
+        s.src = srcFile;
+        s.onload = () => {
+          if (typeof window.ARTICLES?.[contentId] === 'string') {
+            resolve({ format: 'html', data: window.ARTICLES[contentId] });
+          } else if (Array.isArray(window.RIZET_ARTICLES?.[contentId])) {
+            resolve({ format: 'blocks', data: window.RIZET_ARTICLES[contentId] });
+          } else if (typeof window.RIZET_ARTICLES?.[contentId] === 'string') {
+            resolve({ format: 'html', data: window.RIZET_ARTICLES[contentId] });
+          } else {
+            resolve({ format: 'blocks', data: [] });
+          }
+        };
+        s.onerror = () => reject(new Error(`文章加载失败: ${srcFile}`));
         document.head.append(s);
       });
     }
     return articleLoadPromises[contentId];
+  }
+
+  function sanitizeRichHtmlInto(container, rawHtml) {
+    const allowedTags = new Set(['H2', 'H3', 'H4', 'P', 'STRONG', 'B', 'EM', 'I', 'BLOCKQUOTE', 'HR', 'UL', 'OL', 'LI', 'BR', 'A', 'IMG', 'CODE', 'PRE', 'FIGURE', 'FIGCAPTION', 'SPAN']);
+    const doc = new DOMParser().parseFromString(String(rawHtml || ''), 'text/html');
+    const cleanNode = node => {
+      if (node.nodeType === Node.TEXT_NODE) return document.createTextNode(node.textContent || '');
+      if (node.nodeType !== Node.ELEMENT_NODE) return null;
+      const tag = node.tagName.toUpperCase();
+      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'IFRAME') return null;
+      if (!allowedTags.has(tag)) {
+        const frag = document.createDocumentFragment();
+        for (const ch of Array.from(node.childNodes)) {
+          const c = cleanNode(ch);
+          if (c) frag.append(c);
+        }
+        return frag;
+      }
+      const el = document.createElement(tag.toLowerCase());
+      if (tag === 'A') {
+        const href = node.getAttribute('href') || '';
+        if (/^(https?:|mailto:|#)/i.test(href)) {
+          el.setAttribute('href', href);
+          if (/^https?:/i.test(href)) {
+            el.setAttribute('target', '_blank');
+            el.setAttribute('rel', 'noopener noreferrer');
+          }
+        }
+      } else if (tag === 'IMG') {
+        const src = node.getAttribute('src') || '';
+        if (src && !/^javascript:/i.test(src)) {
+          el.setAttribute('src', src);
+          el.setAttribute('alt', node.getAttribute('alt') || '');
+          el.setAttribute('loading', 'lazy');
+          el.addEventListener('click', () => openImageLightbox(src, el.getAttribute('alt') || ''));
+        }
+      }
+      for (const ch of Array.from(node.childNodes)) {
+        const c = cleanNode(ch);
+        if (c) el.append(c);
+      }
+      return el;
+    };
+    const host = document.createElement('div');
+    host.className = 'article-rich-html';
+    for (const ch of Array.from(doc.body.childNodes)) {
+      const c = cleanNode(ch);
+      if (c) host.append(c);
+    }
+    container.append(host);
   }
 
   let managedHashActive = false;
@@ -4655,8 +5046,9 @@
     readerProgress.style.width = `${(ratio * 100).toFixed(1)}%`;
   });
 
-  // 2.4 统一阅读状态：严格区分 Collection / Entry Context / 首进空间快照 / 直链访问
+  // 2.8 统一阅读状态：严格区分 Collection / Entry Context（Garden 精炼 vs Work 深度） / 首进空间快照 / 直链访问
   let activeCollectionId = 'courtyard';
+  let activeEntryContext = 'courtyard';
   let activeReaderContentId = null;
   let readerLayoutMode = 'd3'; // 'd1' 侧边 | 'd3' 专注编辑
   let readerTocCollapsed = false;
@@ -4732,6 +5124,7 @@
   function openReader({
     contentId = null,
     collectionId = null,
+    entryContext = null,
     scope = null,
     itemId = null,
     layout = null,
@@ -4773,6 +5166,7 @@
     collapseIsland(true);
 
     activeCollectionId = entry.collection?.id || resolvedColId;
+    activeEntryContext = entryContext || activeCollectionId;
     const autoLayout = layout || (entry.content.type === 'thought' ? 'd1' : 'd3');
 
     const mountReaderNow = () => {
@@ -4785,14 +5179,17 @@
       readerOverlay.hidden = false;
 
       buildCollectionSidebar(activeCollectionId, targetId);
-      renderReaderItem(targetId, pushHistory, { collectionId: activeCollectionId, coverOverride, focusDim });
+      renderReaderItem(targetId, pushHistory, { collectionId: activeCollectionId, entryContext: activeEntryContext, coverOverride, focusDim });
       syncExploreUI();
       readerArticle.focus({ preventScroll: true });
     };
 
     // 若从 3D 展品触发进入，则记录原始 3D 物件用于关闭时反向 FLIP，并启动正向 3D 屏幕投影 → DOM 封面过渡
     const resolvedSourceObj = sourceObj || findVisibleExhibitForContent(targetId);
-    const resolvedCoverSrc = coverOverride || (entry.content.type === 'thought' ? `assets/posters-v24/poster-${entry.content.id}.png` : entry.content.cover) || '';
+    const resolvedCoverSrc = STORE.resolveCover(
+      entry.content,
+      coverOverride || (entry.content.type === 'thought' ? `assets/posters-v24/poster-${entry.content.id}.png` : '')
+    );
     if (!wasAlreadyReading) {
       lastReaderSourceObj = resolvedSourceObj;
       lastReaderCoverSrc = resolvedCoverSrc;
@@ -4831,7 +5228,8 @@
       btn.className = 'sidebar-item';
       btn.dataset.itemId = it.id;
       const numStr = String(idx + 1).padStart(2, '0');
-      btn.innerHTML = `<span class="sidebar-item-title">${numStr} · ${it.title}</span><span class="sidebar-item-meta">${it.status} · ${it.date}</span>`;
+      const safeStatus = it.status || (it.type === 'product-note' ? '产品笔记' : (it.type === 'experiment' ? '实验原型' : '已发布'));
+      btn.innerHTML = `<span class="sidebar-item-title">${numStr} · ${it.title}</span><span class="sidebar-item-meta">${safeStatus}${it.date ? ' · ' + it.date : ''}</span>`;
       btn.onclick = () => switchReaderContent(it.id, true);
       list.append(btn);
     });
@@ -4896,40 +5294,69 @@
     }
     syncUrlHash('content', c.id, pushHistory);
 
-    const coverSrc = opts.coverOverride || c.cover || '';
+    const coverSrc = STORE.resolveCover(c, opts.coverOverride || '');
+    const entryCtx = opts.entryContext || activeEntryContext || activeCollectionId;
     const inner = document.createElement('div');
     inner.className = 'article-inner';
 
     if (c.type === 'project') {
       const isEnTitle = /^[A-Za-z0-9\s.-]+$/.test(c.title);
       const isLandscape = c.id === 'actape';
+      const isGardenBrief = entryCtx === 'courtyard' && Boolean(d.gardenHighlights) && !opts.expandFullCase;
       inner.innerHTML = `
         <div class="article-d2-hero">
           ${coverSrc ? `<div class="article-d2-cover-wrap"><img class="article-d2-cover${isLandscape ? ' is-landscape' : ''}" src="${coverSrc}" alt="${c.title}"></div>` : ''}
           <div>
             <div class="article-meta-row">
-              <span class="article-pill is-warm">${c.status}</span>
+              <span class="article-pill is-warm">${isGardenBrief ? 'Garden · 精选作品快览' : 'Work · 完整项目案例'}</span>
               <span>${d.platform || ''}</span>
               <span>·</span>
               <span>${c.date}</span>
             </div>
             <h2 id="readerTitle" class="article-title${isEnTitle ? '' : ' is-zh-heavy'}">${c.title}</h2>
-            <p class="article-lead" style="margin-bottom:0;">${c.subtitle}</p>
+            <p class="article-lead" style="margin-bottom:0;">${isGardenBrief ? d.gardenHighlights.lead : c.subtitle}</p>
           </div>
         </div>
         <blockquote class="article-quote"><strong>核心产品判断：</strong>${d.keyJudgment || c.summary}</blockquote>
       `;
-      const grid = document.createElement('div');
-      grid.className = 'struct-grid';
-      for (const sec of d.sections || []) {
-        const card = document.createElement('section');
-        card.className = 'struct-card';
-        card.innerHTML = `<h4>${sec.heading}</h4><p>${sec.body}</p>`;
-        grid.append(card);
+
+      if (isGardenBrief) {
+        const hlGrid = document.createElement('div');
+        hlGrid.className = 'garden-highlight-grid';
+        for (const p of d.gardenHighlights.pillars || []) {
+          const pc = document.createElement('section');
+          pc.className = 'garden-pillar-card';
+          pc.innerHTML = `<h4>${p.label}</h4><p>${p.text}</p>`;
+          hlGrid.append(pc);
+        }
+        inner.append(hlGrid);
+        if (d.gardenHighlights.metricNote) {
+          const mn = document.createElement('div');
+          mn.className = 'garden-metric-note';
+          mn.textContent = `真实进展与验证：${d.gardenHighlights.metricNote}`;
+          inner.append(mn);
+        }
+        const expandRow = document.createElement('div');
+        expandRow.className = 'article-actions';
+        expandRow.style.marginTop = '4px';
+        expandRow.append(makeDetailBtn('展开完整 10 维 Work 工程与业务案例 →', 'article-link-btn', () => {
+          renderReaderItem(c.id, false, { collectionId: activeCollectionId, entryContext: 'work', expandFullCase: true });
+        }));
+        inner.append(expandRow);
+      } else {
+        const grid = document.createElement('div');
+        grid.className = 'struct-grid';
+        for (const sec of d.sections || []) {
+          const card = document.createElement('section');
+          card.className = 'struct-card';
+          card.innerHTML = `<h4>${sec.heading}</h4><p>${sec.body}</p>`;
+          grid.append(card);
+        }
+        inner.append(grid);
       }
-      inner.append(grid);
       appendItemLinks(inner, d.links);
     } else if (c.type === 'experiment') {
+      const demoUrl = d.demoUrl || c.link || '';
       inner.innerHTML = `
         <div class="article-meta-row">
           <span class="article-pill ${c.status === '进行中' ? 'is-warm' : ''}">${c.status}</span>
@@ -4945,11 +5372,12 @@
       launchRow.className = 'article-actions';
       launchRow.style.marginTop = '0';
       launchRow.style.marginBottom = '22px';
-      if (d.demoId) {
-        launchRow.append(makeDetailBtn('打开大尺寸独立 Demo 体验', 'article-link-btn', () => openDemoExperience(d.demoId, 'reader')));
+      if (demoUrl) {
+        launchRow.append(makeDetailBtn('打开大尺寸独立 Demo 体验', 'article-link-btn', () => openDemoExperience(c.id, 'reader')));
+        launchRow.append(makeDetailLink('新窗口打开独立页 ↗', demoUrl, 'article-link-btn is-secondary'));
       }
-      if (d.demoUrl) {
-        launchRow.append(makeDetailLink('新窗口打开独立页 ↗', d.demoUrl, 'article-link-btn is-secondary'));
+      if (c.repo) {
+        launchRow.append(makeDetailLink('GitHub 仓库 ↗', c.repo, 'article-link-btn is-secondary'));
       }
       inner.append(launchRow);
 
@@ -4975,13 +5403,12 @@
           ${coverSrc ? `<div class="article-d2-cover-wrap"><img class="article-d2-cover" src="${coverSrc}" alt="${c.title}"></div>` : ''}
           <div>
             <div class="article-meta-row">
-              <span class="article-pill">${d.category || c.subtitle}</span>
+              <span class="article-pill">${d.category || c.subtitle || '深度文章'}</span>
               <span>${c.date}</span>
-              <span>·</span>
-              <span>${d.readTime || '深度文章'}</span>
+              ${d.readTime ? `<span>·</span><span>${d.readTime}</span>` : ''}
             </div>
             <h2 id="readerTitle" class="article-title is-zh-heavy">${c.title}</h2>
-            <p class="article-lead" style="margin-bottom:0;">${c.summary}</p>
+            <p class="article-lead" style="margin-bottom:0;">${c.summary || ''}</p>
           </div>
         </div>
       `;
@@ -4989,41 +5416,112 @@
       bodyHost.className = 'article-body-host';
       bodyHost.innerHTML = '<p class="article-p" style="color:var(--ink-muted);">正在加载独立文章正文…</p>';
       inner.append(bodyHost);
-      loadArticleBlocks(c.id, d.articleFile).then(blocks => {
+      loadArticleBlocks(c.id, d.articleFile).then(res => {
         if (token !== readerRenderSeq) return;
         bodyHost.replaceChildren();
-        appendArticleBlocks(bodyHost, blocks);
+        if (res && res.format === 'html') {
+          sanitizeRichHtmlInto(bodyHost, res.data);
+        } else {
+          appendArticleBlocks(bodyHost, res?.data || []);
+        }
       }).catch(() => {
         if (token !== readerRenderSeq) return;
-        bodyHost.innerHTML = '<p class="article-p">正文加载失败，请刷新重试。</p>';
+        bodyHost.innerHTML = '<p class="article-p">正文加载失败，请确认 assets/articles/ 下对应正文文件存在。</p>';
       });
       appendItemLinks(inner, d.links);
     } else if (c.type === 'product-note') {
+      const isRev = /测评/.test(d.noteKind || c.subtitle || '');
+      const kindBadge = isRev ? '测评' : '拆解';
+      const periodText = !STORE.isPendingText(d.period) ? d.period : c.date;
       inner.innerHTML = `
         <div class="article-d2-hero">
           ${coverSrc ? `<div class="article-d2-cover-wrap"><img class="article-d2-cover" src="${coverSrc}" alt="${c.title}"></div>` : ''}
           <div>
             <div class="article-meta-row">
-              <span class="article-pill is-warm">Product Note · ${d.noteKind || '产品笔记'}</span>
-              <span>${c.date}</span>
-              <span>·</span>
-              <span>分析对象：${d.targetProduct || ''}</span>
+              <span class="article-pill is-warm">Product Note · ${kindBadge}</span>
+              ${periodText ? `<span>${periodText}</span>` : ''}
+              ${!STORE.isPendingText(d.targetProduct) ? `<span>·</span><span>${d.targetProduct}</span>` : ''}
+              ${!STORE.isPendingText(d.rating) ? `<span>·</span><span>${d.rating}</span>` : ''}
             </div>
             <h2 id="readerTitle" class="article-title is-zh-heavy">${c.title}</h2>
-            <p class="article-lead" style="margin-bottom:0;">${c.summary}</p>
+            <p class="article-lead" style="margin-bottom:0;">${c.summary || d.tag || ''}</p>
           </div>
         </div>
       `;
-      const grid = document.createElement('div');
-      grid.className = 'struct-grid';
-      for (const sec of d.sections || []) {
-        const card = document.createElement('section');
-        card.className = 'struct-card';
-        card.innerHTML = `<h4>${sec.heading}</h4><p>${sec.body}</p>`;
-        grid.append(card);
+
+      // 2.8 原生支持 nihao 拆解 / 测评双模板 + 「我想回答」+ 底部全文分段 + 官网外链 + 待写自动隐藏
+      if (!STORE.isPendingText(d.question)) {
+        const qBox = document.createElement('div');
+        qBox.className = 'note-question-box';
+        qBox.innerHTML = `<small>我想回答</small><p>${d.question}</p>`;
+        inner.append(qBox);
       }
-      inner.append(grid);
-      appendItemLinks(inner, d.links);
+
+      const pairs = isRev
+        ? [['一句话评价', d.verdict, true], ['使用感受', d.feeling, false]]
+        : [['解决什么问题', d.problem, false], ['体验亮点', d.highlight, false], ['我会怎么改', d.improve, false]];
+      const validPairs = pairs.filter(([, val]) => !STORE.isPendingText(val));
+
+      if (validPairs.length) {
+        const dl = document.createElement('dl');
+        dl.className = 'note-dl-grid';
+        for (const [label, val, isVerd] of validPairs) {
+          const box = document.createElement('div');
+          box.className = `note-dl-item${isVerd ? ' is-verdict' : ''}`;
+          const dt = document.createElement('dt');
+          dt.textContent = label;
+          const dd = document.createElement('dd');
+          dd.textContent = val;
+          box.append(dt, dd);
+          dl.append(box);
+        }
+        inner.append(dl);
+      }
+
+      if (d.image && String(d.image).trim()) {
+        const noteImg = document.createElement('img');
+        noteImg.className = 'article-cover';
+        noteImg.src = d.image;
+        noteImg.alt = c.title;
+        noteImg.style.cursor = 'zoom-in';
+        noteImg.onclick = () => openImageLightbox(d.image, c.title);
+        inner.append(noteImg);
+      }
+
+      if (!STORE.isPendingText(d.body)) {
+        const div = document.createElement('div');
+        div.className = 'note-fulltext-div';
+        div.textContent = '全文';
+        inner.append(div);
+        const paras = String(d.body).split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+        for (const para of paras) {
+          const pEl = document.createElement('p');
+          pEl.className = 'article-p';
+          pEl.textContent = para;
+          inner.append(pEl);
+        }
+      } else if (!validPairs.length && d.sections?.length) {
+        const grid = document.createElement('div');
+        grid.className = 'struct-grid';
+        for (const sec of d.sections) {
+          const card = document.createElement('section');
+          card.className = 'struct-card';
+          card.innerHTML = `<h4>${sec.heading}</h4><p>${sec.body}</p>`;
+          grid.append(card);
+        }
+        inner.append(grid);
+      } else if (!validPairs.length) {
+        const ph = document.createElement('p');
+        ph.className = 'article-p note-draft-placeholder';
+        ph.textContent = '这篇产品笔记正在整理撰写中，完成后将同步更新完整拆解与产品判断。';
+        inner.append(ph);
+      }
+
+      const noteLinks = [...(d.links || [])];
+      if (d.link && /^https?:/i.test(d.link)) {
+        noteLinks.unshift({ label: `访问 ${d.targetProduct || '产品'}官网 ↗`, url: d.link, external: true });
+      }
+      appendItemLinks(inner, noteLinks);
     } else if (c.type === 'thought') {
       // 2.4：单篇聚焦阅读 + 底部直接用统一上下篇连续浏览 Garden 全部 9 项！
       const posterCover = `assets/posters-v24/poster-${c.id}.png`;
@@ -5049,10 +5547,50 @@
       `;
     } else if (c.type === 'about') {
       inner.innerHTML = `
-        <div class="article-meta-row"><span class="article-pill">${d.role}</span></div>
-        <h2 id="readerTitle" class="article-title">${c.title}</h2>
-        <p class="article-lead">${c.summary}</p>
+        <div class="article-d2-hero">
+          <div class="article-d2-cover-wrap"><img class="article-d2-cover" src="assets/rooms-v28/about-portrait-hero.png" alt="${c.title}" onerror="this.src='assets/rooms-v24/about-brand-plate.png'"></div>
+          <div>
+            <div class="article-meta-row"><span class="article-pill">${d.role}</span></div>
+            <h2 id="readerTitle" class="article-title">${c.title}</h2>
+            <p class="article-lead" style="margin-bottom:0;">${STORE.brand.subtitle}</p>
+          </div>
+        </div>
       `;
+      if (Array.isArray(d.paragraphs) && d.paragraphs.length) {
+        for (const para of d.paragraphs) {
+          const pEl = document.createElement('p');
+          pEl.className = 'article-p';
+          pEl.textContent = para;
+          inner.append(pEl);
+        }
+      }
+      if (Array.isArray(d.tags) && d.tags.length) {
+        const tagRow = document.createElement('div');
+        tagRow.className = 'about-tag-row';
+        for (const tg of d.tags) {
+          const sp = document.createElement('span');
+          sp.className = 'about-tag-chip';
+          sp.textContent = tg;
+          tagRow.append(sp);
+        }
+        inner.append(tagRow);
+      }
+      if (Array.isArray(d.timeline) && d.timeline.length) {
+        const tlH = document.createElement('h3');
+        tlH.className = 'article-h3';
+        tlH.textContent = '一路走来 · 职业与成长记录';
+        inner.append(tlH);
+        const tl = document.createElement('div');
+        tl.className = 'about-timeline';
+        for (const item of d.timeline) {
+          const row = document.createElement('div');
+          row.className = `about-tl-item${item.placeholder ? ' is-placeholder' : ''}`;
+          row.innerHTML = `<span class="about-tl-date">${item.date || ''}</span><h4>${item.title || ''}</h4><p>${item.desc || ''}</p>`;
+          tl.append(row);
+        }
+        inner.append(tl);
+      }
+
       const dimGrid = document.createElement('div');
       dimGrid.className = 'struct-grid';
       for (const sec of d.sections || []) {
@@ -5070,7 +5608,6 @@
 
       const actions = document.createElement('div');
       actions.className = 'article-actions';
-      // 2.4 一键复制邮箱交互按钮（真实剪贴板 + 即时反馈）
       const copyBtn = makeDetailBtn(`复制邮箱 · ${STORE.brand.email}`, 'article-link-btn copy-email-btn', () => {
         navigator.clipboard?.writeText(STORE.brand.email).catch(() => {});
         copyBtn.textContent = `已复制 · ${STORE.brand.email}`;
@@ -5338,7 +5875,7 @@
 
     const step = clamp(deltaY, -1400, 1400) * 0.00024;
     if (mode === 'room') {
-      if (room?.station?.id === 'courtyard' && navMode === 'guided') {
+      if (navMode === 'guided' && getStopsForRoom(room?.station?.id)) {
         queueCourtyardGuideScroll(deltaY);
         return;
       }
@@ -5549,10 +6086,16 @@
           exploreCtrl.onMouseMove(dx * 1.35, dy * 1.15);
           return;
         }
-        if (mode === 'room' && room?.station?.id === 'courtyard') {
+        if (mode === 'room' && room) {
           canvas.style.cursor = 'grabbing';
-          roomTargetDragYaw -= dx * 0.0044;
-          roomTargetDragPitch = clamp(roomTargetDragPitch - dy * 0.0028, -0.78, 0.85);
+          if (room.station.id === 'courtyard') {
+            roomTargetDragYaw -= dx * 0.0044;
+            roomTargetDragPitch = clamp(roomTargetDragPitch - dy * 0.0028, -0.78, 0.85);
+          } else {
+            // 2.8 四间封闭内室同样支持左键按住舒适环视观察（幅宽 ±1.25 rad，切视点柔和回正）
+            roomTargetDragYaw = clamp(roomTargetDragYaw - dx * 0.0038, -1.25, 1.25);
+            roomTargetDragPitch = clamp(roomTargetDragPitch - dy * 0.0024, -0.52, 0.56);
+          }
           return;
         }
       }
@@ -5686,7 +6229,9 @@
   // 键盘事件：严谨输入隔离 + Esc 优先级 + 任意空间态 WASD 立即接管 Explore（保留首键！）+ 阅读器左右翻篇
   window.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-      if (!demoOverlay.hidden) {
+      if (lightboxEl && !lightboxEl.hidden) {
+        closeImageLightbox();
+      } else if (!demoOverlay.hidden) {
         closeDemoExperience(false);
       } else if (!readerOverlay.hidden) {
         closeReader(false);
@@ -6031,23 +6576,21 @@
       camera.lookAt(look);
     } else if (mode === 'room' && room) {
       syncSegments(room.z, false);
-      // 2.7 Guided Room：Garden 支持当前视点完整 360° 拖动环视（无回弹、独立叠加微视差）；其余四室保持原有有限观察
+      // 2.8 全站五房间 Guided 统一支持当前视点拖动环视 + 柔和悬停视差 + 阻尼融合
       const rd = reduced ? 1 : 1 - Math.exp(-dt * 7.2);
-      const dragDamp = reduced ? 1 : 1 - Math.exp(-dt * 16.0);
+      const dragDamp = reduced ? 1 : 1 - Math.exp(-dt * 14.0);
       roomLookYawOffset = lerp(roomLookYawOffset, roomTargetYawOffset, rd);
       roomLookPitchOffset = lerp(roomLookPitchOffset, roomTargetPitchOffset, rd);
+      roomDragYaw = lerp(roomDragYaw, roomTargetDragYaw, dragDamp);
+      roomDragPitch = lerp(roomDragPitch, roomTargetDragPitch, dragDamp);
       const isGardenRoom = room.station.id === 'courtyard';
-      if (isGardenRoom) {
-        roomDragYaw = lerp(roomDragYaw, roomTargetDragYaw, dragDamp);
-        roomDragPitch = lerp(roomDragPitch, roomTargetDragPitch, dragDamp);
-      }
       const baseTgt = room.baseTarget || room.target;
       const baseDir = baseTgt.clone().sub(pos);
       const baseLen = Math.max(1.0, baseDir.length());
       baseDir.normalize();
-      const totalYaw = Math.atan2(-baseDir.x, -baseDir.z) + (isGardenRoom ? roomDragYaw : 0) + roomLookYawOffset;
+      const totalYaw = Math.atan2(-baseDir.x, -baseDir.z) + roomDragYaw + roomLookYawOffset;
       const totalPitch = clamp(
-        Math.asin(clamp(baseDir.y, -0.92, 0.92)) + (isGardenRoom ? roomDragPitch : 0) + roomLookPitchOffset,
+        Math.asin(clamp(baseDir.y, -0.92, 0.92)) + roomDragPitch + roomLookPitchOffset,
         isGardenRoom ? -0.95 : -0.68,
         isGardenRoom ? 0.95 : 0.68
       );
@@ -6105,6 +6648,16 @@
       islandNode: currentIslandNodeId(),
       islandOrder: ISLAND_NODES.map(n => n.id),
       room: room?.station?.id || null,
+      roomGuide: room && getStopsForRoom(room.station.id) ? {
+        roomId: room.station.id,
+        index: room.guideIndex ?? 0,
+        count: getStopsForRoom(room.station.id).length,
+        stopId: getStopsForRoom(room.station.id)[room.guideIndex ?? 0]?.id || 'overview',
+        stopLabel: getStopsForRoom(room.station.id)[room.guideIndex ?? 0]?.label || '',
+        navVisible: !$('#courtyardGuideNav').hidden,
+        dragYaw: Number(roomDragYaw.toFixed(4)),
+        dragPitch: Number(roomDragPitch.toFixed(4)),
+      } : null,
       courtyardGuide: room?.station?.id === 'courtyard' ? {
         index: room.guideIndex ?? 0,
         count: COURTYARD_GUIDED_STOPS.length,
@@ -6166,12 +6719,16 @@
         completed: entranceHost.completed,
         phase: entranceHost.phase,
         frame: entranceHost.frame,
+        splitAmount: Number((entranceHost.splitAmount || 0).toFixed(3)),
         opacity: Number(entranceHost.opacity.toFixed(3)),
         visible: entranceHostGroup.visible,
         brandPanelVisible: entranceBrandGroup.visible,
         position: entranceHostGroup.position.toArray().map(n => Number(n.toFixed(3))),
         textureLoaded: entranceHost.textureLoaded,
       },
+      cullClosedRoomId: lastCullClosedRoomId,
+      activeEntryContext,
+      lightboxOpen: Boolean(lightboxEl && !lightboxEl.hidden),
       exploreGateHidden: exploreGate.hidden,
       explore: exploreCtrl.getDebugState(),
       spacesOpen: spacesMap.isOpen,
@@ -6225,6 +6782,10 @@
     handleDoorClick,
     closeDoorPreviewAndRestore,
     setCourtyardGuideStop,
+    setRoomGuideStop,
+    focusRoomStopById,
+    openImageLightbox,
+    closeImageLightbox,
     resetDoorFocus,
     enterFocusedDoorRoom,
     showRoomWelcome,

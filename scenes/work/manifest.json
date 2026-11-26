@@ -1,20 +1,21 @@
 {
   "room": "work",
+  "version": "2.8",
   "groups": {
     "architecture": {
       "file": "architecture.glb",
       "texture": "architecture.jpg",
-      "bytes": 169948
+      "bytes": 203628
     },
     "furniture": {
       "file": "furniture.glb",
       "texture": "furniture.jpg",
-      "bytes": 97232
+      "bytes": 135760
     },
     "roof": {
       "file": "roof.glb",
       "texture": "roof.jpg",
-      "bytes": 12200
+      "bytes": 61052
     }
   },
   "direct": "direct.glb",
