@@ -4,26 +4,26 @@
     "architecture": {
       "file": "architecture.glb",
       "texture": "architecture.jpg",
-      "bytes": 164268
+      "bytes": 185256
     },
     "furniture": {
       "file": "furniture.glb",
       "texture": "furniture.jpg",
-      "bytes": 431264
+      "bytes": 520780
     }
   },
   "direct": "direct.glb",
   "camera": {
     "position": [
-      2.88,
+      5.3,
       1.56,
-      -14.5
+      -15.1
     ],
     "target": [
-      3.35,
-      1.48,
-      -18.8
+      5.55,
+      1.42,
+      -18.45
     ],
-    "fov": 56
+    "fov": 58
   }
 }

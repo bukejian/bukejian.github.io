@@ -66,13 +66,15 @@
     { id: 'lab-shelf', minX: -6.96, maxX: -6.12, minZ: -6.78, maxZ: -5.55, kind: 'furniture' },
     // Work：中央石灰岩档案展台
     { id: 'work-plinth', minX: -6.48, maxX: -5.56, minZ: -10.65, maxZ: -9.35, kind: 'furniture' },
-    // Garden 2.5：北端暖石主展墙 & 精算位移后双轻型展架（精确物理外边缘）& 南端观景石凳 & Archive 卫星桌 & 东南角雕塑主石
-    { id: 'garden-north-wall', minX: 2.44, maxX: 4.38, minZ: -19.12, maxZ: -18.80, kind: 'furniture' },
+    // Garden 2.7：北端暖石主展墙 & 精算位移双展架（1.350m 净空）& 东侧双翼独立展碑 & Archive 卫星桌 & 东南角边缘雕塑石
+    { id: 'garden-north-wall', minX: 2.38, maxX: 4.44, minZ: -19.12, maxZ: -18.80, kind: 'furniture' },
     { id: 'garden-frame-north', minX: 4.029, maxX: 4.371, minZ: -18.037, maxZ: -16.495, kind: 'furniture' },
     { id: 'garden-frame-south', minX: 4.029, maxX: 4.371, minZ: -15.145, maxZ: -13.563, kind: 'furniture' },
     { id: 'garden-south-bench', minX: 2.66, maxX: 3.74, minZ: -13.42, maxZ: -12.96, kind: 'furniture' },
-    { id: 'garden-archive-table', minX: 7.225, maxX: 7.875, minZ: -19.10, maxZ: -17.30, kind: 'furniture' },
-    { id: 'garden-boulder-south', minX: 7.35, maxX: 9.20, minZ: -11.45, maxZ: -9.65, kind: 'furniture' },
+    { id: 'garden-stele-snug', minX: 6.72, maxX: 7.72, minZ: -17.85, maxZ: -16.85, kind: 'furniture' },
+    { id: 'garden-stele-workflow', minX: 6.84, maxX: 7.86, minZ: -14.43, maxZ: -13.47, kind: 'furniture' },
+    { id: 'garden-archive-table', minX: 7.325, maxX: 7.975, minZ: -20.75, maxZ: -18.95, kind: 'furniture' },
+    { id: 'garden-boulder-south', minX: 7.65, maxX: 9.15, minZ: -11.05, maxZ: -9.65, kind: 'furniture' },
     // Notes：中央阅读圆桌
     { id: 'notes-table', minX: -5.45, maxX: -4.45, minZ: -22.98, maxZ: -21.02, kind: 'furniture' },
     // About：深胡桃木架构边柜 & 石膏雕塑展台
@@ -94,7 +96,8 @@
     corridor: { x: 0.0, dz: 0.0, yaw: 0.0, pitch: -0.02 },
     lab: { x: -3.15, dz: 0.22, yaw: Math.PI * 0.52, pitch: -0.04 },
     work: { x: -3.25, dz: 0.0, yaw: Math.PI * 0.50, pitch: 0.0 },
-    courtyard: { x: 2.88, dz: 1.50, yaw: -0.11, pitch: -0.02 },
+    // 2.7：庭院第一人称出生在干景横向主步道交汇处，面向庭院主体，不再落在西侧狭长展品平台
+    courtyard: { x: 5.25, dz: 0.20, yaw: -Math.PI / 2, pitch: -0.02 },
     notes: { x: -3.20, dz: 0.35, yaw: Math.PI * 0.50, pitch: -0.02 },
     about: { x: -3.25, dz: 0.0, yaw: Math.PI * 0.50, pitch: 0.0 },
   };
@@ -137,6 +140,7 @@
       this.pointerLockFailed = false;
       this.userExitedLock = false;
       this.hasStarted = false; // 是否已经由用户主动激活探索或锁定视角
+      this.isDraggingLook = false; // Pointer Lock 不可用或 Esc 释放后的按住左键拖动环视态
 
       // 物理位置（脚底中心）与速度
       this.feetPos = V(0, FLOOR_Y, -0.35);
@@ -280,7 +284,9 @@
       this.wasGrounded = true;
       this.landDip = 0;
 
-      if (posVec && lookVec) {
+      if (opts.preserveAngles && this.hasAdjustedView) {
+        // 保留用户已经调整过的视角，不重置回正前方
+      } else if (posVec && lookVec) {
         const dir = lookVec.clone().sub(posVec);
         if (dir.lengthSq() > 1e-4) {
           dir.normalize();
@@ -328,6 +334,9 @@
       const sens = 0.0022;
       this.targetYaw -= dx * sens;
       this.targetPitch = clamp(this.targetPitch - dy * sens, -1.22, 1.22);
+      if (Math.abs(dx) > 0.01 || Math.abs(dy) > 0.01) {
+        this.hasAdjustedView = true;
+      }
     }
 
     queueJump() {
@@ -537,6 +546,7 @@
         pointerLockFailed: this.pointerLockFailed,
         userExitedLock: this.userExitedLock,
         hasStarted: this.hasStarted,
+        isDraggingLook: this.isDraggingLook,
         feetPos: this.feetPos.toArray(),
         vel: this.vel.toArray(),
         grounded: this.grounded,

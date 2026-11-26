@@ -984,29 +984,29 @@ def build_corridor():
 
     rosemary_mat = make_alpha_foliage_mat("RosemarySageMat", FOLIAGE / "olive-branch.png", "849176")
 
-    # 天然雕塑感石灰岩巨石与 2.5 干式庭院克制石组（GardenBoulder_1 稳固嵌入砾石床消除悬空；GardenBoulder_2 在 footprint 之外保持不动！）
-    add_sculptural_rock("GardenBoulder_1", (8.35, 10.55, 0.14), (1.18, 1.02, 0.72), 401, rock_mat, props_objs, base_clip=-0.32)
-    add_sculptural_rock("GardenBoulder_2", (5.2, 23.8, 0.36), (0.95, 0.85, 0.65), 402, rock_mat, props_objs)
+    # 天然雕塑感石灰岩巨石与 2.7 边缘景观退让（GardenBoulder_1 缩体退至东南角；GardenBoulder_2 稳固接地消除悬空；中央东翼完全留给核心展碑！）
+    add_sculptural_rock("GardenBoulder_1", (8.42, 10.35, 0.08), (0.88, 0.78, 0.54), 401, rock_mat, props_objs, base_clip=-0.26)
+    add_sculptural_rock("GardenBoulder_2", (5.25, 23.80, 0.08), (0.90, 0.80, 0.56), 402, rock_mat, props_objs, base_clip=-0.26)
 
-    # 2.5 干式雕塑庭院南北过渡带与中段留白低矮石组（全部落在东侧砾石床 X>=6.70，严守 1.35m T 型步道与 Archive 桌零侵入）
+    # 2.7 边缘低矮雕塑石组（严格退居南北过渡带 Y<=12.1 / Y>=20.9 与最东缘 X>=8.55，中央展区 100% 留给作品与建筑留白！）
     dry_rocks = [
-        # 南端 Work 过渡带（Y=8.70–12.70）：GardenBoulder_1 伴生低矮石组
-        ("DryRock_SouthA", (7.18, 11.48, 0.04), (0.56, 0.44, 0.30), 411),
-        ("DryRock_SouthB", (7.58, 9.52, 0.03),  (0.42, 0.36, 0.22), 412),
-        # 中央南侧砾石角（横向连接带 Y=15.145–16.495 以南留白呼吸点）
-        ("DryRock_MidS",   (7.62, 13.78, 0.04), (0.54, 0.42, 0.28), 413),
-        # 北端 Notes 过渡带（Y=19.20–22.30，Archive 卫星桌以北留白）
-        ("DryRock_NorthA", (8.12, 20.85, 0.08), (0.74, 0.60, 0.42), 414),
-        ("DryRock_NorthB", (7.12, 21.38, 0.03), (0.42, 0.35, 0.22), 415),
+        # 南端 Work 过渡带（Y=8.70–12.20）：GardenBoulder_1 伴生低矮石组
+        ("DryRock_SouthA", (7.35, 11.42, 0.03), (0.48, 0.38, 0.24), 411),
+        ("DryRock_SouthB", (7.65, 9.48, 0.03),  (0.40, 0.34, 0.20), 412),
+        # 东缘中南低矮石（退至最东缘 X=8.68 绝不干扰 AI Workflow 展碑）
+        ("DryRock_MidS",   (8.68, 12.45, 0.03), (0.42, 0.34, 0.22), 413),
+        # 北端 Notes 过渡带（Y=21.55–22.15，与 Archive 卫星桌保持 >0.55m 干净留白）
+        ("DryRock_NorthA", (8.46, 21.74, 0.04), (0.46, 0.38, 0.24), 414),
+        ("DryRock_NorthB", (7.20, 21.82, 0.02), (0.36, 0.30, 0.18), 415),
     ]
     for rname, rloc, rscale, rseed in dry_rocks:
         add_sculptural_rock(rname, rloc, rscale, rseed, rock_mat, props_objs, base_clip=-0.22)
 
-    # 干式庭院克制低矮植栽：少量薰衣草 + 贴地灰绿迷迭香/雕塑性观赏草（绝不做成植物园，零遮挡 H03 与展品！）
+    # 干式庭院边缘低矮植栽：退居南北角与最东缘，高度 <= 0.44m，零遮挡任何展品与主通道
     dry_lav_spots = [
-        (7.10, 9.95, 0.56, 0.48),
-        (8.62, 11.95, 0.54, 0.46),
-        (7.72, 21.65, 0.58, 0.50),
+        (7.15, 9.88, 0.52, 0.44),
+        (8.68, 11.68, 0.50, 0.42),
+        (8.55, 21.78, 0.54, 0.46),
     ]
     for idx_dl, (dlx, dly, dlw, dlh) in enumerate(dry_lav_spots):
         for k in range(2):
@@ -1021,13 +1021,13 @@ def build_corridor():
                 col=foliage_objs,
             )
 
-    # 低矮灰绿迷迭香与雕塑性丛植（点缀石组边缘与东缘收口，高度 <= 0.46m）
+    # 低矮灰绿迷迭香与雕塑性丛植（严格置于最东缘与南北角落，不占中央展陈带）
     dry_rosemary_spots = [
-        (6.88, 10.90, 0.52, 0.40),
-        (8.30, 13.65, 0.48, 0.38),
-        (8.72, 17.05, 0.46, 0.36),
-        (8.52, 20.05, 0.54, 0.42),
-        (6.95, 20.65, 0.46, 0.36),
+        (6.92, 10.82, 0.48, 0.36),
+        (8.78, 13.05, 0.44, 0.34),
+        (8.80, 16.95, 0.42, 0.32),
+        (8.72, 20.65, 0.48, 0.36),
+        (7.02, 21.45, 0.44, 0.34),
     ]
     for idx_dr, (drx, dry, drw, drh) in enumerate(dry_rosemary_spots):
         for k in range(3):

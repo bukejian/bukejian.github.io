@@ -408,77 +408,198 @@ def build_v24_garden():
             ty = 12.82 + (iy + 0.5) * tile_l
             box(f"GardenTile_{ix}_{iy}", (tx, ty, 0.025), (tile_w - 0.008, tile_l - 0.008, 0.055), stone_paver, 0.005, col=arch)
 
-    # === 2. A 区：北端独立暖石建筑主展墙（对应 H03 正中主视觉！by=18.96, 宽 1.90m × 高 2.54m） ===
-    box("NorthExWall_Base", (3.41, 18.96, 0.09), (1.92, 0.28, 0.14), stone_paver, 0.010, col=arch)
-    box("NorthExWall_Body", (3.41, 18.96, 1.32), (1.88, 0.22, 2.36), stone_wall, 0.014, col=arch)
-    box("NorthExWall_BronzeCap", (3.41, 18.96, 2.525), (1.91, 0.25, 0.042), bronze, 0.006, col=furn)
+    # === 2. A 区：北端独立暖石建筑主展墙（Actape 核心主作品独享主墙视觉焦点！by=18.96, 宽 2.04m × 高 2.58m） ===
+    ivory_mat_board = make_pbr("GardenMatBoard", "F2F0EB", rough=0.92, noise_var=0.03)
 
-    # E01: Actape 大横幅主海报（1.12m × 0.79m，中心 bx=3.20, by=18.828, bz=1.54，朝南 -Y，左侧与拱柱 Snug 留出充裕呼吸留白！）
-    box("Actape_BackPad", (3.20, 18.842, 1.54), (1.125, 0.014, 0.795), walnut, 0.003, col=furn)
-    add_poster_mesh("Exhibit__actape", (3.20, 18.830, 1.54), 1.12, 0.79, 0.0, m_actape, curve=0.0, col=direct)
-    add_bronze_clip("Clip_actape_L", (2.88, 18.834, 1.942), 0.0, bronze, furn)
-    add_bronze_clip("Clip_actape_R", (3.52, 18.834, 1.942), 0.0, bronze, furn)
+    def add_museum_framed_exhibit(prefix, exhibit_name, center, art_w, art_h, yaw_z, art_mat):
+        """原生 Blender 建筑装裱系统（吸收 garden-sample-a 美术馆画框语言并原生烘焙阴影与循环池兼容）：
+        深胡桃木实体外框 + 暖象牙卡纸内衬 + 细哑光古铜内线 + 独立 Exhibit__ 展品网格。
+        """
+        cx, cy, cz = center
+        rot = (0.0, 0.0, yaw_z)
+        # 朝向法线方向：yaw_z=0 时正面朝 -Y -> local normal = (sin(yaw), -cos(yaw), 0)
+        nx_v = math.sin(yaw_z)
+        ny_v = -math.cos(yaw_z)
+        rx_v = math.cos(yaw_z)
+        ry_v = math.sin(yaw_z)
 
-    # E04: thought-01 竖版思考卡（0.36m × 0.50m，北墙右侧伴挂，中心 bx=4.04, by=18.832, bz=1.54）
-    box("Thought01_BackPad", (4.04, 18.842, 1.54), (0.366, 0.012, 0.506), walnut, 0.002, col=furn)
-    add_poster_mesh("Exhibit__thought-01", (4.04, 18.831, 1.54), 0.36, 0.50, 0.0, m_thoughts[1], curve=0.0, col=direct)
-    add_bronze_clip("Clip_thought01", (4.04, 18.834, 1.798), 0.0, bronze, furn)
+        mat_w = art_w + 0.052
+        mat_h = art_h + 0.052
+        frame_bar = 0.028
+        frame_depth = 0.034
 
-    # === 3. B 区：西侧拱廊南北双翼柱身（数学核验零遮挡北展墙 Actape，与 H03 构图高度一致！） ===
-    # E02: Snug for Windows（贴挂北拱柱南向柱面，bx=2.24, by=17.80, 宽 0.52m × 高 0.72m，右缘 bx=2.50，投影到北墙远在 Actape 左缘之外！）
-    snug_yaw = 0.10
-    box("Snug_BackPad", (2.24, 17.815, 1.50), (0.528, 0.018, 0.728), walnut, 0.004, (0, 0, snug_yaw), furn)
-    add_poster_mesh("Exhibit__snug", (2.242, 17.802, 1.50), 0.52, 0.72, snug_yaw, m_snug, curve=0.0, col=direct)
-    add_bronze_clip("Clip_snug_Top", (2.242, 17.806, 1.868), snug_yaw, bronze, furn)
-    add_bronze_clip("Clip_snug_Bot", (2.242, 17.806, 1.132), snug_yaw, bronze, furn)
+        # 1) 暖象牙白卡纸内衬背板（紧贴墙面/展碑表面，稍微退后于画芯 5mm）
+        pad_c = (cx - nx_v * 0.008, cy - ny_v * 0.008, cz)
+        box(f"{prefix}_MatBoard", pad_c, (mat_w, 0.012, mat_h), ivory_mat_board, 0.002, rot, furn)
 
-    # E03: AI 工作流方法论（对称贴挂南拱柱北向柱面，bx=2.24, by=14.20，迎向从北回望的视线！）
-    wf_yaw = math.pi - 0.10
-    box("Workflow_BackPad", (2.24, 14.185, 1.50), (0.528, 0.018, 0.728), walnut, 0.004, (0, 0, wf_yaw), furn)
-    add_poster_mesh("Exhibit__ai-workflow-delivery", (2.242, 14.198, 1.50), 0.52, 0.72, wf_yaw, m_workflow, curve=0.0, col=direct)
-    add_bronze_clip("Clip_wf_Top", (2.242, 14.194, 1.868), wf_yaw, bronze, furn)
-    add_bronze_clip("Clip_wf_Bot", (2.242, 14.194, 1.132), wf_yaw, bronze, furn)
+        # 2) 四边实体深胡桃木画框（真实立体凹凸层次，在 Cycles 中烘出细腻内框影！）
+        fr_off = 0.004
+        top_z = cz + mat_h * 0.5 + frame_bar * 0.5
+        bot_z = cz - mat_h * 0.5 - frame_bar * 0.5
+        box(f"{prefix}_FrameTop", (cx + nx_v * fr_off, cy + ny_v * fr_off, top_z), (mat_w + frame_bar * 2.0, frame_depth, frame_bar), walnut, 0.004, rot, furn)
+        box(f"{prefix}_FrameBot", (cx + nx_v * fr_off, cy + ny_v * fr_off, bot_z), (mat_w + frame_bar * 2.0, frame_depth, frame_bar), walnut, 0.004, rot, furn)
+        side_off = mat_w * 0.5 + frame_bar * 0.5
+        box(f"{prefix}_FrameL", (cx + nx_v * fr_off - rx_v * side_off, cy + ny_v * fr_off - ry_v * side_off, cz), (frame_bar, frame_depth, mat_h), walnut, 0.004, rot, furn)
+        box(f"{prefix}_FrameR", (cx + nx_v * fr_off + rx_v * side_off, cy + ny_v * fr_off + ry_v * side_off, cz), (frame_bar, frame_depth, mat_h), walnut, 0.004, rot, furn)
 
-    # === 4. C 区：干式庭院西沿两座通透烟熏胡桃木×古铜建筑轻型展架 + 细铜丝微曲悬挂艺术纸（E05–E09） ===
-    # 2.5 真实 42mm 构件厚度精算位移：北组 +0.096m，南组 -0.096m，保证物理外边缘真实净空 1.350m（Y=15.145–16.495）！
+        # 3) 精致细哑光古铜内嵌装饰线（呼应建筑古铜收口，克制不浮夸）
+        br_t = 0.007
+        br_off = 0.012
+        box(f"{prefix}_BrassTop", (cx + nx_v * br_off, cy + ny_v * br_off, cz + mat_h * 0.5 - br_t * 0.5), (mat_w, 0.006, br_t), bronze, 0.001, rot, furn)
+        box(f"{prefix}_BrassBot", (cx + nx_v * br_off, cy + ny_v * br_off, cz - mat_h * 0.5 + br_t * 0.5), (mat_w, 0.006, br_t), bronze, 0.001, rot, furn)
+        box(f"{prefix}_BrassL", (cx + nx_v * br_off - rx_v * (mat_w * 0.5 - br_t * 0.5), cy + ny_v * br_off - ry_v * (mat_w * 0.5 - br_t * 0.5), cz), (br_t, 0.006, mat_h), bronze, 0.001, rot, furn)
+        box(f"{prefix}_BrassR", (cx + nx_v * br_off + rx_v * (mat_w * 0.5 - br_t * 0.5), cy + ny_v * br_off + ry_v * (mat_w * 0.5 - br_t * 0.5), cz), (br_t, 0.006, mat_h), bronze, 0.001, rot, furn)
+
+        # 4) 真实独立可点击 Exhibit__ 画芯网格（严格保留原对象名与正面法线）
+        art_c = (cx + nx_v * 0.003, cy + ny_v * 0.003, cz)
+        return add_poster_mesh(exhibit_name, art_c, art_w, art_h, yaw_z, art_mat, curve=0.0, col=direct)
+
+    box("NorthExWall_Base", (3.41, 18.96, 0.09), (2.06, 0.28, 0.14), stone_paver, 0.010, col=arch)
+    box("NorthExWall_Body", (3.41, 18.96, 1.34), (2.02, 0.22, 2.40), stone_wall, 0.014, col=arch)
+    box("NorthExWall_BronzeCap", (3.41, 18.96, 2.565), (2.05, 0.25, 0.044), bronze, 0.006, col=furn)
+
+    # E01: Actape 大横幅核心主作品（1.34m × 0.94m，独享北端主展墙 C 位 + 美术馆胡桃木装裱画框！）
+    add_museum_framed_exhibit("Actape", "Exhibit__actape", (3.41, 18.832, 1.54), 1.34, 0.94, 0.0, m_actape)
+
+    # === 3. B 区（2.7 展览优先升级）：干景东侧双翼独立暖石展碑（Snug & AI Workflow）+ 西拱柱思考导读（thought-01） ===
+    # 将 Snug 与 AI Workflow 从狭窄拱柱解放至干式庭院东翼主展陈轴线，形成“步入即见三核心作品”的美术馆空间秩序！
+    def add_exhibition_stele(prefix, cx, cy, yaw_z, exhibit_name, art_mat, art_w=0.68, art_h=0.94):
+        """干景东翼独立建筑暖石展碑：低矮洞石基座 + 暖石展碑墙体 + 哑光古铜压顶 + 正面胡桃木装裱核心作品 + 背面建筑饰条。"""
+        rot = (0.0, 0.0, yaw_z)
+        nx_v = math.sin(yaw_z)
+        ny_v = -math.cos(yaw_z)
+        stele_w, stele_d, stele_h = 1.06, 0.24, 2.24
+        # 稳固落于 -0.010m 砾石床的暖石基座（零悬空）
+        box(f"{prefix}_StelePlinth", (cx, cy, 0.055), (stele_w + 0.14, stele_d + 0.14, 0.13), stone_paver, 0.010, rot, arch)
+        box(f"{prefix}_SteleBody", (cx, cy, 0.12 + stele_h * 0.5), (stele_w, stele_d, stele_h), stone_wall, 0.012, rot, arch)
+        box(f"{prefix}_SteleCap", (cx, cy, 0.12 + stele_h + 0.018), (stele_w + 0.04, stele_d + 0.04, 0.036), bronze, 0.005, rot, furn)
+        # 展碑正面美术馆装裱核心作品（沿法线外偏 stele_d*0.5 + 0.016）
+        front_off = stele_d * 0.5 + 0.016
+        add_museum_framed_exhibit(
+            prefix, exhibit_name,
+            (cx + nx_v * front_off, cy + ny_v * front_off, 1.44),
+            art_w, art_h, yaw_z, art_mat
+        )
+
+    # E02: Snug for Windows（干景东侧中北翼展碑，中心 (7.22, 17.35)，微斜迎向入口主步道，与 Actape 主墙构成入园黄金双焦点！）
+    add_exhibition_stele("Snug", 7.22, 17.35, -0.78, "Exhibit__snug", m_snug, 0.68, 0.94)
+
+    # E03: AI 工作流方法论（干景东侧中南翼展碑，中心 (7.35, 13.95)，对称迎向入口主步道，与 Snug 形成双翼策展门户！）
+    add_exhibition_stele("Workflow", 7.35, 13.95, -(math.pi - 0.62), "Exhibit__ai-workflow-delivery", m_workflow, 0.68, 0.94)
+
+    # E04: thought-01 思考导读装裱卡（贴挂西侧北拱柱南向柱面，作为走向北展墙 Actape 的序言注脚，尺度克制绝不遮挡北墙）
+    t01_yaw = 0.08
+    add_museum_framed_exhibit("Thought01", "Exhibit__thought-01", (2.245, 17.806, 1.50), 0.42, 0.58, t01_yaw, m_thoughts[1])
+
+    # === 4. C 区：高低错落的差异化思考展陈体系（北段低矮开放阅读台 + 南段竖向悬挂画廊架，严守 1.350m 物理净空！） ===
+    # 北段改为低矮胡桃木×古铜双位斜向阅读台（顶高 1.18m），从根源彻底消除入口视线对北主展墙 Actape 的任何遮挡！
     SHIFT_N = +0.096
     SHIFT_S = -0.096
     north_group_objs = []
     south_group_objs = []
 
-    add_light_wood_frame("PoolFrameNorth", 4.20, 16.42 + SHIFT_N, 17.92 + SHIFT_N, 2.26, 0.30, walnut, bronze, north_group_objs)
-    furn.extend(north_group_objs)
-    north_hangs = [
-        ("Exhibit__thought-02", 17.52 + SHIFT_N, 1.56, m_thoughts[2], -0.44),
-        ("Exhibit__thought-03", 16.92 + SHIFT_N, 1.30, m_thoughts[3], -0.42),
-    ]
-    for nm, hy, hz, mat_t, yaw_t in north_hangs:
-        for dy_w in (-0.10, 0.10):
-            o_w = add_cyl(f"Wire_{nm}_{dy_w:.2f}", (4.20, hy + dy_w, (2.24 + hz + 0.24) * 0.5), 0.0032, 2.24 - (hz + 0.24), bronze, verts=8, col=furn)
-            north_group_objs.append(o_w)
-        c_before = len(furn)
-        add_bronze_clip(f"Clip_{nm}", (4.20, hy, hz + 0.255), yaw_t, bronze, furn)
-        north_group_objs.extend(furn[c_before:])
-        o_p = add_poster_mesh(nm, (4.20, hy, hz), 0.36, 0.50, yaw_t, mat_t, curve=0.036, col=direct)
-        north_group_objs.append(o_p)
+    ny_min = 16.42 + SHIFT_N
+    ny_max = 17.92 + SHIFT_N
+    ny_c = (ny_min + ny_max) * 0.5
+    ny_len = ny_max - ny_min
+    nx_c = 4.20
+    nt = 0.036
+    # 低矮通透胡桃木×古铜阅读展台基架（高 0.78m，4 根细木腿 + 下层横撑 + 台面细框 + 古铜前挡条）
+    for sx in (-0.13, 0.13):
+        for sy in (-ny_len * 0.5 + 0.02, ny_len * 0.5 - 0.02):
+            o = box(f"NorthLectern_Leg_{sx:+.2f}_{sy:+.2f}", (nx_c + sx, ny_c + sy, 0.415), (nt, nt, 0.73), walnut, 0.004, col=furn)
+            north_group_objs.append(o)
+    for zz, tag in [(0.14, "Low"), (0.76, "Top")]:
+        for sx in (-0.13, 0.13):
+            o = box(f"NorthLectern_{tag}Long_{sx:+.2f}", (nx_c + sx, ny_c, zz), (nt, ny_len, nt), walnut, 0.004, col=furn)
+            north_group_objs.append(o)
+        for sy in (-ny_len * 0.5 + 0.02, ny_len * 0.5 - 0.02):
+            o = box(f"NorthLectern_{tag}Short_{sy:+.2f}", (nx_c, ny_c + sy, zz), (0.30, nt, nt), walnut, 0.004, col=furn)
+            north_group_objs.append(o)
+    o_top_plank = box("NorthLectern_Deck", (nx_c, ny_c, 0.785), (0.30, ny_len - 0.02, 0.024), walnut, 0.004, col=furn)
+    o_br_lip = box("NorthLectern_BronzeLip", (nx_c + 0.135, ny_c, 0.806), (0.016, ny_len - 0.04, 0.018), bronze, 0.002, col=furn)
+    north_group_objs.extend([o_top_plank, o_br_lip])
 
-    # 南段展架（与北段真实物理外边缘之间精确保持 1.350m 通透干景入口净空！）
-    add_light_wood_frame("PoolFrameSouth", 4.20, 13.68 + SHIFT_S, 15.22 + SHIFT_S, 2.16, 0.30, walnut, bronze, south_group_objs)
+    # 北阅读台上的两件仰角出版物思考卡片（Exhibit__thought-02 / thought-03，面向 +X 东侧主步道，24° 优雅后仰，顶高仅 1.18m 绝不挡 Actape！）
+    def add_angled_reading_card(prefix, exhibit_name, cx, cy, z_base, card_w, card_h, mat_card, group_list):
+        tilt = 0.42  # ~24° 后仰角，兼顾站立俯读与远景清晰识别
+        cz_mid = z_base + math.cos(tilt) * card_h * 0.5 + 0.018
+        pad = box(f"{prefix}_BackPad", (cx - 0.02, cy, cz_mid), (0.016, card_w + 0.024, card_h + 0.024), walnut, 0.003, (0.0, -tilt, 0.0), furn)
+        pin_bar = box(f"{prefix}_BronzeBar", (cx + math.sin(tilt) * (card_h * 0.48), cy, z_base + 0.014), (0.016, card_w + 0.016, 0.014), bronze, 0.002, col=furn)
+        group_list.extend([pad, pin_bar])
+        bm_c = bmesh.new()
+        uv_c = bm_c.loops.layers.uv.new("UVMap")
+        up_v = Vector((-math.sin(tilt), 0.0, math.cos(tilt)))
+        right_v = Vector((0.0, 1.0, 0.0))
+        norm_v = Vector((math.cos(tilt), 0.0, math.sin(tilt)))
+        c_pos = Vector((cx - 0.02, cy, cz_mid)) + norm_v * 0.013
+        hw, hh = card_w * 0.5, card_h * 0.5
+        vs_c = [
+            c_pos - right_v * hw - up_v * hh,
+            c_pos + right_v * hw - up_v * hh,
+            c_pos + right_v * hw + up_v * hh,
+            c_pos - right_v * hw + up_v * hh,
+        ]
+        fc = bm_c.faces.new([bm_c.verts.new(v) for v in vs_c])
+        for loop, uv in zip(fc.loops, [(0, 0), (1, 0), (1, 1), (0, 1)]):
+            loop[uv_c].uv = uv
+        me_c = bpy.data.meshes.new(exhibit_name)
+        bm_c.to_mesh(me_c)
+        bm_c.free()
+        o_c = bpy.data.objects.new(exhibit_name, me_c)
+        sc.collection.objects.link(o_c)
+        o_c.data.materials.append(mat_card)
+        direct.append(o_c)
+        group_list.append(o_c)
+        return o_c
+
+    add_angled_reading_card("Thought02", "Exhibit__thought-02", nx_c + 0.01, 17.56 + SHIFT_N, 0.80, 0.38, 0.50, m_thoughts[2], north_group_objs)
+    add_angled_reading_card("Thought03", "Exhibit__thought-03", nx_c + 0.01, 16.86 + SHIFT_N, 0.80, 0.38, 0.50, m_thoughts[3], north_group_objs)
+
+    # 南段展架（与北段真实物理外边缘之间精确保持 1.350m 通透干景入口净空！其中 thought-05 改为建筑仰角出版物阅读托台，打破单调感）
+    add_light_wood_frame("PoolFrameSouth", 4.20, 13.68 + SHIFT_S, 15.22 + SHIFT_S, 2.14, 0.30, walnut, bronze, south_group_objs)
     furn.extend(south_group_objs)
     south_hangs = [
-        ("Exhibit__thought-04", 14.96 + SHIFT_S, 1.52, m_thoughts[4], -(math.pi - 0.48)),
-        ("Exhibit__thought-05", 14.44 + SHIFT_S, 1.32, m_thoughts[5], -(math.pi - 0.52)),
+        ("Exhibit__thought-04", 14.94 + SHIFT_S, 1.52, m_thoughts[4], -(math.pi - 0.48)),
         ("Exhibit__thought-06", 13.94 + SHIFT_S, 1.50, m_thoughts[6], -(math.pi - 0.48)),
     ]
     for nm, hy, hz, mat_t, yaw_t in south_hangs:
         for dy_w in (-0.095, 0.095):
-            o_w = add_cyl(f"Wire_{nm}_{dy_w:.2f}", (4.20, hy + dy_w, (2.14 + hz + 0.23) * 0.5), 0.0032, 2.14 - (hz + 0.23), bronze, verts=8, col=furn)
+            o_w = add_cyl(f"Wire_{nm}_{dy_w:.2f}", (4.20, hy + dy_w, (2.12 + hz + 0.23) * 0.5), 0.0032, 2.12 - (hz + 0.23), bronze, verts=8, col=furn)
             south_group_objs.append(o_w)
         c_before = len(furn)
         add_bronze_clip(f"Clip_{nm}", (4.20, hy, hz + 0.245), yaw_t, bronze, furn)
         south_group_objs.extend(furn[c_before:])
         o_p = add_poster_mesh(nm, (4.20, hy, hz), 0.35, 0.48, yaw_t, mat_t, curve=0.035, col=direct)
         south_group_objs.append(o_p)
+
+    # E08: thought-05 差异化展示形式——内嵌在南展架中段的烟熏胡桃木×古铜 22° 仰角出版物阅读台（严格限制在木框 X/Y 边界内，零侵入 1.35m 净空）
+    t05_y = 14.44 + SHIFT_S
+    t05_z = 1.06
+    o_shelf = box("Thought05_LecternBar", (4.20, t05_y, 0.88), (0.28, 0.46, 0.026), walnut, 0.004, col=furn)
+    o_lip = box("Thought05_BronzeLip", (4.30, t05_y, 0.90), (0.018, 0.44, 0.020), bronze, 0.002, col=furn)
+    o_pad = box("Thought05_BackPad", (4.18, t05_y, t05_z + 0.05), (0.016, 0.38, 0.48), walnut, 0.003, (0.0, -0.34, 0.0), furn)
+    south_group_objs.extend([o_shelf, o_lip, o_pad])
+    # 面向 +X（东侧主步道）微微后仰的独立阅读板
+    bm_t5 = bmesh.new()
+    uv_t5 = bm_t5.loops.layers.uv.new("UVMap")
+    tilt5 = 0.34
+    up5 = Vector((-math.sin(tilt5), 0.0, math.cos(tilt5)))
+    right5 = Vector((0.0, 1.0, 0.0))
+    c5 = Vector((4.18 + math.cos(tilt5) * 0.014, t05_y, t05_z + 0.05 + math.sin(tilt5) * 0.014))
+    hw5, hh5 = 0.36 * 0.5, 0.46 * 0.5
+    vs5 = [c5 - right5 * hw5 - up5 * hh5, c5 + right5 * hw5 - up5 * hh5, c5 + right5 * hw5 + up5 * hh5, c5 - right5 * hw5 + up5 * hh5]
+    f5 = bm_t5.faces.new([bm_t5.verts.new(v) for v in vs5])
+    for loop, uv in zip(f5.loops, [(0, 0), (1, 0), (1, 1), (0, 1)]):
+        loop[uv_t5].uv = uv
+    me_t5 = bpy.data.meshes.new("Exhibit__thought-05")
+    bm_t5.to_mesh(me_t5)
+    bm_t5.free()
+    o_t5 = bpy.data.objects.new("Exhibit__thought-05", me_t5)
+    sc.collection.objects.link(o_t5)
+    o_t5.data.materials.append(m_thoughts[5])
+    direct.append(o_t5)
+    south_group_objs.append(o_t5)
 
     # 实测校验完整物理包围盒净空（包含木框、古铜杆、铜丝、夹具与微曲海报纸张！）
     bpy.context.view_layer.update()
@@ -504,10 +625,10 @@ def build_v24_garden():
     for k in range(2):
         add_foliage_cluster(f"GardenCornerLav_{k}", (4.24, 13.42 + k * 0.24, 0.05), 0.52, 0.46, (0.06, 0, k * 1.4), lav_m, direct)
 
-    # === 5.5 E 区（2.5 新增）：Garden Work Archive 卫星展陈桌 ===
-    # 严格按冻结规范 v0.3：中心 Blender (7.55, 18.20)，长 1.80m (沿 Y: 17.30–19.10) × 宽 0.65m (沿 X: 7.225–7.875) × 高 0.72m
-    # 只读复用 v2.4 已有真实过程素材，绝不放大型显示屏，绝不新增 Exhibit__ 前缀或重复 Content ID！
-    sat_x, sat_y = 7.55, 18.20
+    # === 5.5 E 区（2.7 策展轴线校准）：Garden Work Archive 卫星展陈桌 ===
+    # 沿南北主展陈轴线北端排布：中心 Blender (7.65, 19.85)，长 1.80m (沿 Y: 18.95–20.75) × 宽 0.65m (沿 X: 7.325–7.975) × 高 0.72m
+    # 紧邻 Snug 展碑以北，与 1.35m 主步道 X=4.85–6.20 保持 1.125m 充裕距离，绝不侵入任何通道！
+    sat_x, sat_y = 7.65, 19.85
     sat_w, sat_l, sat_h = 0.65, 1.80, 0.72
     sat_top_t = 0.048
     sat_top_zc = sat_h - sat_top_t * 0.5  # 0.696 -> 顶面精确 0.720m
@@ -597,10 +718,10 @@ def build_v24_garden():
     ao.rotation_euler = (Vector((3.35, 18.96, 1.45)) - ao.location).to_track_quat("-Z", "Y").to_euler()
     sc.collection.objects.link(ao)
 
-    # 保存 Garden 2.5 母版 .blend（不含临时语境）
-    bpy.ops.wm.save_as_mainfile(filepath=str(OUT / "courtyard-v25-master.blend"))
+    # 保存 Garden 2.7 母版 .blend（保留 2.4 / 2.5 历史母版零覆盖！）
+    bpy.ops.wm.save_as_mainfile(filepath=str(OUT / "courtyard-v27-master.blend"))
 
-    # === 7. 借入 2.5 长廊与干式庭院真实语境，按固定验收机位渲染双机位 Cycles 对照图 ===
+    # === 7. 借入 2.7 长廊与干式庭院真实语境，按固定验收机位渲染 4 组 Cycles 对照图 ===
     ctx_objs = append_corridor_context()
 
     def render_qa_cam(cam_name, cfg, out_filename):
@@ -621,14 +742,14 @@ def build_v24_garden():
         bpy.ops.render.render(write_still=True)
         print(f"GARDEN_OFFLINE_{cam_name}_OK: {round(time.monotonic() - t0, 1)}s -> {out_filename}", flush=True)
 
-    cam_cfg = {"position": [2.88, 1.56, -14.50], "target": [3.35, 1.48, -18.80], "fov": 56}
-    cam_south = {"position": [3.10, 1.56, -17.60], "target": [3.15, 1.44, -13.20], "fov": 56}
-    cam_oblique = {"position": [10.10, 5.45, -10.10], "target": [5.75, 0.55, -16.65], "fov": 50}
-    cam_archive = {"position": [5.92, 1.46, -17.35], "target": [7.55, 0.84, -18.20], "fov": 48}
-    render_qa_cam("H03_MAIN", cam_cfg, "courtyard-v25-offline-H03-main.png")
-    render_qa_cam("H03_SOUTH", cam_south, "courtyard-v25-offline-H03-south.png")
-    render_qa_cam("OBLIQUE", cam_oblique, "courtyard-v25-offline-oblique.png")
-    render_qa_cam("ARCHIVE_CLOSEUP", cam_archive, "courtyard-v25-offline-archive.png")
+    cam_cfg = {"position": [5.30, 1.56, -15.10], "target": [5.55, 1.42, -18.45], "fov": 58}
+    cam_south = {"position": [5.38, 1.56, -17.30], "target": [6.15, 1.40, -13.65], "fov": 56}
+    cam_oblique = {"position": [10.45, 5.85, -9.95], "target": [5.55, 0.72, -16.85], "fov": 52}
+    cam_archive = {"position": [5.88, 1.48, -18.95], "target": [7.65, 0.88, -19.85], "fov": 48}
+    render_qa_cam("H03_MAIN", cam_cfg, "courtyard-v27-offline-H03-main.png")
+    render_qa_cam("H03_SOUTH", cam_south, "courtyard-v27-offline-H03-south.png")
+    render_qa_cam("OBLIQUE", cam_oblique, "courtyard-v27-offline-oblique.png")
+    render_qa_cam("ARCHIVE_CLOSEUP", cam_archive, "courtyard-v27-offline-archive.png")
 
     # === 8. 烘焙 Garden architecture & furniture（保留语境物体投射真实树影与拱廊间接光！） ===
     def prep(objs, gname):

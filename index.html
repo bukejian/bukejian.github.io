@@ -93,17 +93,24 @@
     <span id="corridorGuideText">滚动前进 · 移动鼠标观察</span>
   </div>
 
-  <!-- 2.6 门前房间预览卡（非模态、贴近目标门体投影、不遮挡门扇，支持点击或停顿后再次向下滚动进入） -->
-  <aside id="doorPreview" class="door-preview" role="region" aria-label="房间简介预览" hidden>
+  <!-- 2.7 复用式贴门建筑门牌（APPROACHING 渐进紧凑提示 → ALIGNING 正面镜头对齐 → PREVIEW 同块门牌原地扩展为完整正面预览） -->
+  <aside id="doorPreview" class="door-preview" data-stage="compact" role="region" aria-label="房门房间信息" hidden>
     <div class="dp-head">
       <span id="dpCode" class="dp-code">01 / LAB</span>
       <span id="dpSubEn" class="dp-suben">AI Experiments</span>
+      <button id="dpCloseBtn" class="dp-close-btn" type="button" aria-label="关闭门前预览">×</button>
     </div>
-    <h3 id="dpTitle" class="dp-title">Lab · 实验工坊</h3>
+    <div class="dp-name-row">
+      <span id="dpEn" class="dp-en">Lab</span>
+      <span id="dpZh" class="dp-zh">实验工坊</span>
+    </div>
+    <h3 id="dpTitle" class="dp-title" hidden>Lab · 实验工坊</h3>
+    <p id="dpCompactHint" class="dp-compact-hint"></p>
     <p id="dpDesc" class="dp-desc"></p>
+    <p id="dpHighlights" class="dp-highlights"></p>
     <div class="dp-footer">
       <button id="dpEnterBtn" class="dp-enter-btn" type="button">进入空间 →</button>
-      <span id="dpHint" class="dp-hint">停顿后再下滑进入</span>
+      <span id="dpHint" class="dp-hint">再次向下滚动进入</span>
     </div>
   </aside>
 
@@ -114,20 +121,28 @@
     <span id="rwSub" class="rw-sub">AI Experiments</span>
   </div>
 
+  <!-- 2.7 Garden Guided：四个策展视点，滚轮切换；Explore 时隐藏 -->
+  <nav id="courtyardGuideNav" class="courtyard-guide-nav" aria-label="庭院展览视点" hidden>
+    <button class="courtyard-guide-dot" type="button" data-courtyard-stop="0" aria-label="庭院视点 1" aria-pressed="true"></button>
+    <button class="courtyard-guide-dot" type="button" data-courtyard-stop="1" aria-label="庭院视点 2" aria-pressed="false"></button>
+    <button class="courtyard-guide-dot" type="button" data-courtyard-stop="2" aria-label="庭院视点 3" aria-pressed="false"></button>
+    <button class="courtyard-guide-dot" type="button" data-courtyard-stop="3" aria-label="庭院视点 4" aria-pressed="false"></button>
+  </nav>
+
   <!-- 第一人称 Explore 极克制中心准星（仅 Pointer Lock 激活时显现） -->
   <div id="exploreCrosshair" class="explore-crosshair" aria-hidden="true" hidden>
     <span class="crosshair-dot"></span>
     <span id="crosshairLabel" class="crosshair-label" hidden></span>
   </div>
 
-  <!-- 第一人称 Explore 轻量鼠标锁定接管条（仅 Pointer Lock 不可用或主动 Esc 释放时轻柔显现，绝不阻断 WASD 行走） -->
+  <!-- 第一人称 Explore 轻量鼠标接管降级条（仅 Pointer Lock 不可用或主动 Esc 释放时显现，不阻断 WASD 与左键拖动环视） -->
   <div id="exploreGate" class="explore-gate" role="region" aria-label="第一人称视角控制" hidden>
     <div class="explore-gate-meta">
-      <span class="explore-gate-badge">Explore · 第一人称</span>
-      <span id="exploreGateKeys" class="explore-gate-keys">WASD 移动 · Shift 跑步 · Space 跳跃 · 滚轮切回导览</span>
+      <span class="explore-gate-badge">Explore · 第一人称自由探索</span>
+      <span id="exploreGateKeys" class="explore-gate-keys">按住左键拖动环视 · WASD 移动 · Shift 跑步 · Space 跳跃 · 滚轮切回导览</span>
     </div>
     <div class="explore-gate-actions">
-      <button id="exploreStartBtn" class="explore-start-btn" type="button">锁定鼠标 360°</button>
+      <button id="exploreStartBtn" class="explore-start-btn" type="button">接管鼠标控制</button>
       <button id="exploreBackGuided" class="explore-back-btn" type="button">切回导览</button>
     </div>
   </div>
@@ -145,15 +160,15 @@
     <button id="mobileJumpBtn" class="pad-jump" type="button" aria-label="跳跃">跳</button>
   </div>
 
-  <!-- 房间内悬停/准星对准可交互展品时的稳定微预览（200ms 防抖延迟、可移入点击） -->
-  <div id="objectTag" class="object-preview" role="region" aria-label="物件预览" hidden>
+  <!-- 房间内悬停/准星对准可交互展品时的轻量 L2 识别卡（200ms 防抖延迟、一次点击直达阅读器） -->
+  <div id="objectTag" class="object-preview" role="region" aria-label="物件识别" hidden>
     <div class="object-preview-top">
       <span id="objectTagCategory" class="object-preview-cat">Project</span>
       <span id="objectTagStatus" class="object-preview-status"></span>
     </div>
     <strong id="objectTagTitle" class="object-preview-title"></strong>
     <p id="objectTagDesc" class="object-preview-desc"></p>
-    <button id="objectTagBtn" class="object-preview-btn" type="button">近赏预览</button>
+    <button id="objectTagBtn" class="object-preview-btn" type="button">打开详情 →</button>
   </div>
 
   <!-- 点击物件进入 INSPECT 态后的差异化展陈卡（配合 3D 画框飞入 / 海报翻转动画） -->
