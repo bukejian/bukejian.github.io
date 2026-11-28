@@ -33,7 +33,7 @@
       z: -10,
       side: -1,
       cover: 'assets/doors/lab.jpg',
-      doorImg: 'assets/doors/lab.jpg',
+      doorImg: 'assets/doors/v29-lab.jpg',
       cutaway: 'assets/spaces/cutaway-lab.png',
       contentType: 'lab-works',
       contentIds: [
@@ -55,7 +55,7 @@
       z: -16,
       side: 1,
       cover: 'assets/doors/courtyard.jpg',
-      doorImg: 'assets/doors/courtyard.jpg',
+      doorImg: 'assets/doors/v29-courtyard.jpg',
       cutaway: 'assets/spaces/cutaway-courtyard.png',
       contentType: 'writing',
       contentIds: [
@@ -77,7 +77,7 @@
       z: -22,
       side: -1,
       cover: 'assets/doors/notes.jpg',
-      doorImg: 'assets/doors/notes.jpg',
+      doorImg: 'assets/doors/v29-notes.jpg',
       cutaway: 'assets/spaces/cutaway-notes.png',
       contentType: 'note',
       contentIds: [
@@ -103,7 +103,7 @@
       z: -28,
       side: -1,
       cover: 'assets/doors/about.jpg',
-      doorImg: 'assets/doors/about.jpg',
+      doorImg: 'assets/doors/v29-about.jpg',
       cutaway: 'assets/spaces/cutaway-about.png',
       contentType: 'about',
       contentIds: ['about-me'],
@@ -117,7 +117,7 @@
       label: 'Entrance',
       zh: '迎宾玄关',
       shortDesc: '推开正门双扇拱门步入的 6 米纯净石灰岩玄关',
-      z: -2.2,
+      z: -1.55,
       inBottomIsland: false,
     },
     corridor: {
@@ -125,7 +125,7 @@
       label: 'Corridor',
       zh: '无限长廊',
       shortDesc: '地中海暖石拱廊，串联四个零重叠主题空间',
-      doorImg: 'assets/doors/lab.jpg',
+      doorImg: 'assets/doors/v29-lab.jpg',
       z: -10.5,
       inBottomIsland: true,
     },

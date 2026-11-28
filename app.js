@@ -40,7 +40,10 @@
 
   const PERIOD = 30;
   const ORIGIN = -1.55;
-  const ENTRANCE_VIEW_Z = -1.55; // 2.9 推开南端双扇胡桃木大门(z=-0.72)后步入 6m 纯净石灰岩迎宾玄关最佳视点（16:9 与 16:10 均 100% 完整收纳左墙古铜铭牌 + 右侧 3D 主理人）
+  const ENTRANCE_VIEW_Z = -1.55;
+  const FOYER_EYE = 1.62;
+  const FOYER_CLEAR_DISTANCE = 2.8;
+  const ENTRANCE_OPEN_ANGLE = 78 * Math.PI / 180;
   const EYE = 1.56;
   const zones = STORE.getRooms();
 
@@ -196,182 +199,48 @@
   entranceSignageGroup.visible = false;
   let entranceSignageLoaded = false;
 
-  const entranceHostGroup = new T.Group();
-  entranceHostGroup.name = 'EntranceWelcomeHost3D';
-  entranceHostGroup.visible = false;
-  let entranceHostModel = null;
-  let entranceHostShadowMat = null;
-  const hostBones = { torso: null, head: null, armRSh: null, armRElb: null, armLSh: null };
-
-  // 柔和地面投影贴片（垫于 3D 主理人鞋底 y=0.008）
-  {
-    const shCv = document.createElement('canvas');
-    shCv.width = 128;
-    shCv.height = 128;
-    const sg = shCv.getContext('2d');
-    const sgr = sg.createRadialGradient(64, 64, 6, 64, 64, 60);
-    sgr.addColorStop(0, 'rgba(54, 42, 31, 0.34)');
-    sgr.addColorStop(0.55, 'rgba(54, 42, 31, 0.14)');
-    sgr.addColorStop(1, 'rgba(54, 42, 31, 0)');
-    sg.fillStyle = sgr;
-    sg.fillRect(0, 0, 128, 128);
-    const shTex = new T.CanvasTexture(shCv);
-    const shMat = new T.MeshBasicMaterial({ map: shTex, transparent: true, opacity: 0.9, depthWrite: false });
-    const shMesh = new T.Mesh(new T.PlaneGeometry(0.86, 0.56), shMat);
-    shMesh.rotation.x = -Math.PI * 0.5;
-    shMesh.position.set(0.0, 0.008, 0.0);
-    shMesh.renderOrder = 2;
-    entranceHostGroup.add(shMesh);
-    entranceHostShadowMat = shMat;
-    // 2.9 3D 迎宾主理人稳立于玄关右侧 z = -4.45（与左墙古铜铭牌 z=-3.75..-5.65 分列左右，中央走廊灭点通透，距首扇门 z=-10 尚有 5.5m！）
-    entranceHostGroup.position.set(0.76, 0, -4.45);
-  }
-  scene.add(entranceDoorsGroup);
-  scene.add(entranceSignageGroup);
-  scene.add(entranceHostGroup);
-
+  const entranceApron = new T.Mesh(
+    new T.PlaneGeometry(26, 16),
+    new T.MeshLambertMaterial({ color: new T.Color(0xb7a993).convertSRGBToLinear() })
+  );
+  entranceApron.rotation.x = -Math.PI / 2;
+  entranceApron.position.set(0, -0.08, 5);
+  entranceApron.visible = false;
+  scene.add(entranceDoorsGroup, entranceSignageGroup, entranceApron);
+  const entranceDoorPicks = [];
+  let overviewDoorHovered = false;
   let hasEnteredCorridor = false;
   let foyerPassedOnce = false;
 
-  const entranceHost = {
-    triggered: false,
-    active: false,
-    completed: false,
-    wavedOnce: false,
-    phase: 'hidden', // hidden | waving | idle | yielding | done
-    elapsed: 0,
-    waveElapsed: 0,
-    opacity: 1,
-    splitAmount: 0,
-    baseX: 0.76,
-    curX: 0.76,
-    z: -4.45,
-    modelLoaded: false,
-  };
+  const heroCollage = new window.RizetHeroCollage($('#heroCollageStage'), reduced);
+  const paperTransitionEl = $('#paperTransition');
+  let paperTransitionActive = false;
 
-  function triggerEntranceHostOnce(resetFoyer = false) {
-    if (resetFoyer) foyerPassedOnce = false;
-    entranceHost.active = true;
-    entranceHost.completed = false;
-    if (!entranceHost.triggered || resetFoyer) {
-      entranceHost.triggered = true;
-      entranceHost.wavedOnce = false;
-      entranceHost.phase = 'waving';
-      entranceHost.waveElapsed = 0;
-    } else if (entranceHost.phase === 'hidden' || entranceHost.phase === 'done') {
-      entranceHost.phase = 'idle';
+  function updateEntrance(dt) {
+    const flyIn = transition?.stateDuring === 'EntranceFlyIn';
+    if (!flyIn) entranceDoorAngle = lerp(entranceDoorAngle, entranceDoorTargetAngle, reduced ? 1 : 1 - Math.exp(-dt * 10.5));
+    // The free edges move toward negative Z, into the building.
+    if (entranceDoorPivotL) entranceDoorPivotL.rotation.y = entranceDoorAngle;
+    if (entranceDoorPivotR) entranceDoorPivotR.rotation.y = -entranceDoorAngle;
+
+    if ((mode === 'guided' || mode === 'explore') && !transition && pos.z <= -10) foyerPassedOnce = true;
+    const split = clamp((ENTRANCE_VIEW_Z - curvePoint(p).z) / FOYER_CLEAR_DISTANCE, 0, 1);
+    const inFoyer = mode === 'guided' && navMode === 'guided' && !foyerPassedOnce
+      && !transition && !isOverlayBlocking3D() && !doorCameraOverride.active;
+    heroCollage.update(dt, inFoyer, split);
+
+    entranceApron.visible = !overviewStage.visible && !foyerPassedOnce && (flyIn || pos.z > -10);
+    entranceDoorsGroup.visible = mode === 'overview' || flyIn
+      || (!foyerPassedOnce && pos.z > -10 && pos.z < 5.5);
+    entranceSignageGroup.visible = entranceSignageLoaded && mode === 'explore'
+      && !foyerPassedOnce && !heroCollage.visible && pos.z >= -10 && pos.z <= 5.5;
+
+    const glow = mode === 'overview' && overviewDoorHovered && !isOverlayBlocking3D() ? 0.12 : 0;
+    for (const mesh of entranceDoorPicks) {
+      const mat = mesh.material;
+      if (mat.emissive) mat.emissiveIntensity = lerp(mat.emissiveIntensity, glow, 1 - Math.exp(-dt * 10));
     }
-  }
-
-  function updateEntranceHost(dt) {
-    // 1. 南端双开胡桃木拱门实时平顺开合动画（0° ~ 78° 向玄关内侧推开）
-    const doorDamp = reduced ? 1 : 1 - Math.exp(-dt * 10.5);
-    entranceDoorAngle = lerp(entranceDoorAngle, entranceDoorTargetAngle, doorDamp);
-    if (entranceDoorPivotL) entranceDoorPivotL.rotation.y = -entranceDoorAngle;
-    if (entranceDoorPivotR) entranceDoorPivotR.rotation.y = entranceDoorAngle;
-
-    const isOverviewMode = mode === 'overview' && !transition;
-    const inFoyerSpan = pos.z >= -9.5 && pos.z <= 4.5 && !foyerPassedOnce;
-    // 一旦访客走过玄关深入长廊（z < -9.5 或走过完整循环），隐藏入口大门与迎宾角色，确保 30m 无限循环长廊纯净无缝！
-    if ((mode === 'guided' || mode === 'explore') && !transition && pos.z < -9.5) {
-      foyerPassedOnce = true;
-    }
-
-    const showEntrancePortal = !isOverviewMode && (transition ? (pos.z > -10.5 && pos.y < 5.5) : (!foyerPassedOnce && pos.z > -9.5 && pos.z < 5.5));
-    entranceDoorsGroup.visible = showEntrancePortal;
-    entranceSignageGroup.visible = entranceSignageLoaded && !isOverviewMode && !foyerPassedOnce && pos.z >= -10.5 && pos.z <= 5.5;
-
-    if (!entranceHost.modelLoaded) {
-      entranceHostGroup.visible = false;
-      return;
-    }
-
-    const inCorridorContext = (mode === 'guided' || mode === 'explore')
-      && (!transition || pos.y < 3.6)
-      && inFoyerSpan;
-
-    if (!inCorridorContext) {
-      entranceHostGroup.visible = false;
-      return;
-    }
-
-    entranceHostGroup.visible = true;
-    if (!entranceHost.active) {
-      entranceHost.active = true;
-      entranceHost.phase = entranceHost.wavedOnce ? 'idle' : 'waving';
-    }
-
-    entranceHost.elapsed += dt;
-    const distZ = pos.z - entranceHost.z; // 落点 z=-1.95 时 distZ = +2.50m；0 擦肩；<0 已走过
-    const approachingClose = distZ <= 2.10 && distZ >= -1.80;
-
-    if (entranceHost.phase === 'waving') {
-      if (!transition) entranceHost.waveElapsed += dt;
-      if (entranceHost.waveElapsed >= (reduced ? 1.6 : 2.8)) {
-        entranceHost.wavedOnce = true;
-        entranceHost.phase = approachingClose ? 'yielding' : 'idle';
-      }
-    } else {
-      entranceHost.phase = approachingClose ? 'yielding' : 'idle';
-    }
-
-    // 随访客走近平滑向右侧让出中央步道，绝不挡路
-    let rawSplit = 0;
-    if (distZ < 2.05 && distZ > -1.2) {
-      rawSplit = clamp((2.05 - distZ) / 2.05, 0, 1);
-      rawSplit = rawSplit * (2 - rawSplit);
-    } else if (distZ <= -1.2) {
-      rawSplit = 1;
-    }
-    const splitDamp = reduced ? 1 : 1 - Math.exp(-dt * 4.8);
-    entranceHost.splitAmount = lerp(entranceHost.splitAmount, rawSplit, splitDamp);
-
-    const targetX = entranceHost.baseX + 0.44 * entranceHost.splitAmount;
-    entranceHost.curX = lerp(entranceHost.curX, targetX, splitDamp);
-    entranceHostGroup.position.set(entranceHost.curX, 0, entranceHost.z);
-
-    // 柔和注视访客（站在右侧，面向迎面走来的访客，让道时略微转向长廊纵深做“请进”姿态）
-    const lookAngle = Math.atan2(pos.x - entranceHost.curX, pos.z - entranceHost.z);
-    const desiredYaw = clamp(lookAngle, -0.52, 0.42) - entranceHost.splitAmount * 0.24;
-    entranceHostGroup.rotation.y = lerp(entranceHostGroup.rotation.y, desiredYaw, splitDamp);
-
-    // 3D 关节实时动画：呼吸、微微点头、右臂挥手迎客 / 伸手礼让
-    const t = entranceHost.elapsed;
-    if (hostBones.torso && !reduced) {
-      hostBones.torso.position.y = 0.88 + Math.sin(t * 2.1) * 0.004;
-      hostBones.torso.rotation.y = Math.sin(t * 0.9) * 0.025;
-    }
-    if (hostBones.head) {
-      const headYaw = clamp(lookAngle * 0.35, -0.25, 0.25);
-      const headNod = reduced ? 0 : Math.sin(t * 1.45) * 0.022;
-      hostBones.head.rotation.y = lerp(hostBones.head.rotation.y, headYaw, splitDamp);
-      hostBones.head.rotation.x = lerp(hostBones.head.rotation.x, headNod, splitDamp);
-    }
-    if (hostBones.armRSh && hostBones.armRElb) {
-      let shX = -0.05;
-      let shZ = -0.06;
-      let elbX = -0.04;
-      let elbZ = -0.04;
-      if (entranceHost.phase === 'waving') {
-        const wEnv = reduced ? 1 : Math.sin(clamp(entranceHost.waveElapsed / 2.8, 0, 1) * Math.PI);
-        const waveOsc = reduced ? 0 : Math.sin(entranceHost.waveElapsed * 7.8) * 0.22;
-        shX = -0.38 * wEnv;
-        shZ = -0.92 * wEnv;
-        elbX = -0.18 * wEnv;
-        elbZ = (-0.72 + waveOsc) * wEnv;
-      } else if (entranceHost.phase === 'yielding' || entranceHost.splitAmount > 0.15) {
-        const yAmt = Math.max(entranceHost.splitAmount, approachingClose ? 0.65 : 0);
-        shX = -0.28 * yAmt;
-        shZ = -0.56 * yAmt;
-        elbX = -0.16 * yAmt;
-        elbZ = -0.24 * yAmt;
-      }
-      const armDamp = reduced ? 1 : 1 - Math.exp(-dt * 7.5);
-      hostBones.armRSh.rotation.x = lerp(hostBones.armRSh.rotation.x, shX, armDamp);
-      hostBones.armRSh.rotation.z = lerp(hostBones.armRSh.rotation.z, shZ, armDamp);
-      hostBones.armRElb.rotation.x = lerp(hostBones.armRElb.rotation.x, elbX, armDamp);
-      hostBones.armRElb.rotation.z = lerp(hostBones.armRElb.rotation.z, elbZ, armDamp);
-    }
+    if (spacesMap.isOpen) spacesMap.setLocation(...spacesPosition());
   }
 
   const roomHighlights = {};
@@ -401,7 +270,7 @@
     meshObj.position.add(c.clone().multiply(meshObj.scale).applyQuaternion(meshObj.quaternion));
   }
 
-  async function loadBakedRoom(roomId, updatedAboutTex) {
+  async function loadBakedRoom(roomId) {
     const manifest = await tryFetchJson(`scenes/${roomId}/manifest.json`);
     if (!manifest) return null;
     const bodyGrp = new T.Group();
@@ -420,8 +289,9 @@
       else bodyGrp.add(g.scene);
     }
 
-    if (manifest.direct) {
-      const directG = await loadGLB(`scenes/${roomId}/${manifest.direct}`);
+    const directFile = roomId === 'about' ? 'about-v30.glb' : manifest.direct;
+    if (directFile) {
+      const directG = await loadGLB(`scenes/${roomId}/${directFile}`);
       directG.scene.traverse(o => {
         if (!o.isMesh) return;
         const nm = o.name || '';
@@ -551,8 +421,7 @@
           o.userData.registerKind = 'plaque';
           centerMeshOrigin(o);
         } else if (/Exhibit__about/i.test(nm)) {
-          const aboutMap = map || updatedAboutTex;
-          o.material = new T.MeshBasicMaterial({ map: aboutMap, side: T.DoubleSide });
+          o.material = new T.MeshBasicMaterial({ map, side: T.DoubleSide });
           o.userData.exhibitId = 'about-archive';
           o.userData.registerKind = 'poster';
           centerMeshOrigin(o);
@@ -692,9 +561,19 @@
     }
   }
 
+  let lastSegmentVisibility = null;
+
   function syncSegments(z, showDioramaOnly = false) {
     if (!pool.length) return;
     const idx = showDioramaOnly ? 0 : periodIndex(z);
+    const cullClosedRoomId = !showDioramaOnly && mode === 'room' && !transition && room?.station.id !== 'courtyard'
+      ? room?.station.id ?? null
+      : null;
+    const visibility = [idx, showDioramaOnly, cullClosedRoomId, foyerPassedOnce];
+    if (lastSegmentVisibility?.every((value, i) => value === visibility[i])) return;
+    lastSegmentVisibility = visibility;
+    lastCullClosedRoomId = cullClosedRoomId;
+
     if (idx !== activeIndex) {
       const need = [idx - 1, idx, idx + 1];
       for (const i of need) {
@@ -713,14 +592,9 @@
       rebuildPicks();
     }
 
-    // 2.8 房间级动态可见性裁剪：Overview 保持 5 室全可见；进入单间封闭内室且转场结束后隐藏其他非当前内室的高面数 direct 装饰组以省 GPU 开销（零销毁零闪烁）
-    const cullClosedRoomId = (!showDioramaOnly && mode === 'room' && !transition && room && room.station.id !== 'courtyard')
-      ? room.station.id
-      : null;
-    lastCullClosedRoomId = cullClosedRoomId;
 
     for (const seg of pool) {
-      seg.group.visible = !showDioramaOnly || seg.index === 0;
+      seg.group.visible = showDioramaOnly ? seg.index === 0 : foyerPassedOnce || seg.index >= 0;
       seg.roof.visible = !showDioramaOnly;
       seg.body.traverse(o => {
         if (o.userData && o.userData.overviewHide) o.visible = !showDioramaOnly;
@@ -728,11 +602,6 @@
           o.visible = !cullClosedRoomId || o.userData.roomDirectId === cullClosedRoomId;
         }
       });
-      // 2.9 玄关纯净保护：处于首次入廊玄关阶段时隐藏 seg.index === -1 上位于 z=+2.0 的上一周期 About 门，避免正门穿帮；进入无限循环后全量放行！
-      for (const d of seg.doors) {
-        const isBehindOriginAbout = !showDioramaOnly && !foyerPassedOnce && seg.index === -1 && d.userData.doorId === 'about' && pos.z > -6.0;
-        d.visible = !isBehindOriginAbout;
-      }
       seg.group.updateMatrixWorld(true);
     }
 
@@ -750,39 +619,18 @@
       const farZs = [minZ - PERIOD, minZ - PERIOD * 2, maxZ + PERIOD, maxZ + PERIOD * 2];
       for (let i = 0; i < distantSegments.length; i++) {
         distantSegments[i].position.z = farZs[i];
-        distantSegments[i].visible = true;
+        distantSegments[i].visible = foyerPassedOnce || farZs[i] <= 0;
       }
     }
   }
 
   async function bootAssets() {
-    const [skyTex, corManifest, updatedAboutTex, hostGltf, doorsGltf, signageGltf] = await Promise.all([
+    const [skyTex, corManifest, doorsGltf, signageGltf] = await Promise.all([
       loadTex('assets/sky/mediterranean-sky-dome.jpg', true),
       tryFetchJson('scenes/corridor/manifest.json'),
-      loadTex('assets/rooms-v29/about-3d-portrait-hero.png', false)
-        .catch(() => loadTex('assets/rooms-v28/about-portrait-hero.png', false).catch(() => null)),
-      loadGLB('scenes/entrance/host-3d.glb').catch(() => null),
-      loadGLB('scenes/entrance/entrance_doors.glb').catch(() => null),
+      loadGLB('scenes/entrance/entrance_doors.glb'),
       loadGLB('scenes/entrance/wall_signage.glb').catch(() => null),
     ]);
-
-    // 2.9 挂载温润哑光 3D 主理人模型（Léo Parpeix 同源 3D 雕塑质感，实时受长廊太阳光与天光照射）
-    if (hostGltf && hostGltf.scene) {
-      entranceHostModel = hostGltf.scene;
-      entranceHostModel.traverse(o => {
-        if (o.name === 'HostTorso') hostBones.torso = o;
-        if (o.name === 'HostHead') hostBones.head = o;
-        if (o.name === 'HostArmR_Shoulder') hostBones.armRSh = o;
-        if (o.name === 'HostArmR_Elbow') hostBones.armRElb = o;
-        if (o.name === 'HostArmL_Shoulder') hostBones.armLSh = o;
-        if (o.isMesh && o.material) {
-          o.material.roughness = Math.max(o.material.roughness ?? 0.78, 0.55);
-          o.material.envMapIntensity = 0.7;
-        }
-      });
-      entranceHostGroup.add(entranceHostModel);
-      entranceHost.modelLoaded = true;
-    }
 
     // 2.9 挂载南端可独立开合的双扇胡桃木拱门（z = -0.72，保留 DoorPivot_L / DoorPivot_R）
     if (doorsGltf && doorsGltf.scene) {
@@ -794,6 +642,17 @@
         }
       });
       entranceDoorsGroup.add(doorsGltf.scene);
+      for (const pivot of [entranceDoorPivotL, entranceDoorPivotR]) {
+        pivot?.traverse(mesh => {
+          if (!mesh.isMesh) return;
+          mesh.material = mesh.material.clone();
+          if (mesh.material.emissive) {
+            mesh.material.emissive.setHex(0xd5a55d);
+            mesh.material.emissiveIntensity = 0;
+          }
+          entranceDoorPicks.push(mesh);
+        });
+      }
     }
 
     // 2.9 挂载 Kunsthaus Zürich 风格左墙三维立体古铜铭牌（彻底告别半空发光 2D Canvas 贴片！）
@@ -864,7 +723,7 @@
 
     // 2.9 精简加载 4 个独立互不重复主题空间（lab 已升级为 12m 双开间旗舰工坊，不再加载旧 work）
     const roomIds = ['lab', 'courtyard', 'notes', 'about'];
-    const loadedRooms = await Promise.all(roomIds.map(id => loadBakedRoom(id, updatedAboutTex)));
+    const loadedRooms = await Promise.all(roomIds.map(id => loadBakedRoom(id)));
     for (let i = 0; i < roomIds.length; i++) {
       const res = loadedRooms[i];
       if (!res) continue;
@@ -997,17 +856,17 @@
       distantSegments.push(farSeg);
     }
 
-    // 房间材质与着色器 GPU 预热
+    // Warm the visible scene through the normal render loop before removing the loader.
     const warmStart = performance.now();
-    syncSegments(ORIGIN, false);
-    camera.position.set(0, EYE, -14);
-    camera.lookAt(-5, 1.4, -14);
-    try { renderer.compile(scene, camera); } catch {}
-    warmupMs = Math.round(performance.now() - warmStart);
-
-    assetsReady = true;
+    if (renderer.getContext().isContextLost()) {
+      await new Promise(resolve => canvas.addEventListener('webglcontextrestored', resolve, { once: true }));
+    }
     syncSegments(ORIGIN, true);
     applyOverviewCameraInstant();
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    warmupMs = Math.round(performance.now() - warmStart);
+    await heroCollage.load();
+    assetsReady = true;
     bootMs = Math.round(performance.now() - bootStartMs);
     $('#loader').classList.add('done');
     handleHashRoute(true);
@@ -1084,8 +943,8 @@
   let corridorTargetPitch = 0;
   let corridorManualHold = false;
   let recenteringLook = false;
-  let queuedCorridorWheel = 0;
-  let hasCorridorScrolled = false;
+  let corridorParallaxX = 0;
+  let corridorParallaxY = 0;
 
   // 2.6 独立的门口自动注视偏移（不覆盖手动观察变量，手动观察优先级更高）
   let doorAutoYaw = 0;
@@ -1093,7 +952,7 @@
   let doorAutoTargetYaw = 0;
   let doorAutoTargetPitch = 0;
   let doorAutoBlend = 0;
-  let manualLookLastMoveAt = 0;
+  let manualLookLastMoveAt = -Infinity;
   let lastPointerMoveXY = null;
   let pointerOnDoorPreview = false;
 
@@ -1208,7 +1067,11 @@
   let activeRoomDrawerId = null;
   let readerRenderSeq = 0;
 
-  function curvePoint(t) { return V(0, EYE, ORIGIN - PERIOD * t); }
+  function curvePoint(t) {
+    const z = ORIGIN - PERIOD * t;
+    const y = EYE + (FOYER_EYE - EYE) * (1 - smoothstep(0, FOYER_CLEAR_DISTANCE, ENTRANCE_VIEW_Z - z));
+    return V(0, y, z);
+  }
   function progressFor(z) { return (ORIGIN - z) / PERIOD; }
 
   function getOrbitPos(az, el, rad) {
@@ -1255,7 +1118,7 @@
     );
   }
 
-  function startTransition({ duration, fromPos, midPos, cubicPos = null, toPos, fromLook, midLook = null, toLook, fromFov, toFov, fromOffset, toOffset, stateDuring = 'RoomTransition', onProgress, onDone }) {
+  function startTransition({ duration, fromPos, midPos, cubicPos = null, samplePose = null, toPos, fromLook, midLook = null, toLook, fromFov, toFov, fromOffset, toOffset, stateDuring = 'RoomTransition', onProgress, onDone }) {
     transitionSeq++;
     const id = transitionSeq;
     const dur = reduced ? 0.01 : duration;
@@ -1268,6 +1131,8 @@
       fromPos: fromPos.clone(),
       midPos: (midPos || fromPos.clone().lerp(toPos, 0.5)).clone(),
       cubicPos: cubicPos ? cubicPos.map(pt => pt.clone()) : null,
+      samplePose,
+      stateDuring,
       toPos: toPos.clone(),
       fromLook: fromLook.clone(),
       midLook: midLook ? midLook.clone() : null,
@@ -1289,7 +1154,7 @@
   function isOverlayBlocking3D() {
     // 2.6：新门前预览 #doorPreview 为非模态交互层，绝不阻断滚轮、鼠标与 WASD
     return !demoOverlay.hidden || !readerOverlay.hidden || !objectDetailEl.hidden
-      || !roomDrawerEl.hidden || spacesMap.isOpen;
+      || !roomDrawerEl.hidden || spacesMap.isOpen || paperTransitionActive;
   }
 
   function syncExploreUI() {
@@ -1348,7 +1213,7 @@
       eBtn.setAttribute('aria-pressed', String(navMode === 'explore'));
     }
     const primaryBtn = $('#heroPrimaryAction');
-    if (primaryBtn) primaryBtn.textContent = navMode === 'explore' ? '进入自由探索' : '进入长廊';
+    if (primaryBtn) primaryBtn.textContent = navMode === 'explore' ? '推门自由探索' : '推门步入工坊';
     const hintText = $('#overviewHintText');
     if (hintText) {
       hintText.textContent = navMode === 'explore'
@@ -1541,13 +1406,11 @@
       // 严格按当前精确世界坐标与所属 30m 长廊循环段就近衔接，绝不跳首页/起点、绝不跨错循环段！
       p = targetP = progressFor(curZ);
       if (p > 0.22) enteredDeepCorridor = true;
-      hasCorridorScrolled = true;
       corridorLookYaw = corridorTargetYaw = 0;
       corridorLookPitch = corridorTargetPitch = 0;
       doorAutoYaw = doorAutoPitch = doorAutoTargetYaw = doorAutoTargetPitch = doorAutoBlend = 0;
       corridorManualHold = false;
       recenteringLook = false;
-      queuedCorridorWheel = 0;
       resetDoorFocus();
       const destPos = curvePoint(p);
       const destLook = destPos.clone().add(V(0, 0, -14));
@@ -1647,66 +1510,71 @@
     hasEnteredCorridor = true;
     foyerPassedOnce = !isFoyerEntry;
     enteredDeepCorridor = true; // 2.9：一旦步入长廊，锁入双向无限循环，取消倒退滚轮出屋！
-    hasCorridorScrolled = !isFoyerEntry;
     overviewExitAccum = 0;
-    // 玄关落点略微左偏注视左墙 Kunsthaus Zürich 立体古铜铭牌与右侧 3D 迎宾主理人
-    corridorLookYaw = corridorTargetYaw = isFoyerEntry ? 0.14 : 0;
+    corridorLookYaw = corridorTargetYaw = 0;
     corridorLookPitch = corridorTargetPitch = 0;
+    corridorParallaxX = corridorParallaxY = 0;
     doorAutoYaw = doorAutoPitch = doorAutoTargetYaw = doorAutoTargetPitch = doorAutoBlend = 0;
     corridorManualHold = false;
     recenteringLook = false;
-    queuedCorridorWheel = 0;
     activeDoorTarget = null;
     resetDoorFocus();
 
     const targetPos = curvePoint(p);
-    if (isFoyerEntry) targetPos.x = 0.36;
-    const targetLook = isFoyerEntry
-      ? V(-0.56, 1.54, -5.85)
-      : targetPos.clone().add(V(0, 0, -14));
-    // 2.9 推门入室动线：先飞抵南端正门外侧 (0.0, 2.05, +3.75) -> 双扇胡桃木大门提前向内推开 78° -> 零穿模穿门滑入 6m 石灰岩迎宾玄关！
-    const midPos = isFoyerEntry ? V(0.0, 2.05, 3.75) : V(0.5, 4.2, targetPos.z + 5.2);
-    const targetFov = innerWidth < 780 ? 58 : 48;
+    const targetLook = targetPos.clone().add(V(0, 0, -14));
+    const fromPos = pos.clone();
+    const fromLook = look.clone();
+    const courtyard = V(0, 1.72, 3.95);
+    const entryLook = V(0, 1.60, -5);
+    const outsideHigh = V(fromPos.x * 0.68, Math.max(5.5, fromPos.y * 0.82), Math.max(11, fromPos.z + 2));
+    const outsideLow = V(0, 1.72, 7.5);
+    const samplePose = isFoyerEntry ? (progress, cameraPos, cameraLook) => {
+      if (progress <= 0.52) {
+        const t = smoothstep(0, 0.52, progress);
+        cameraPos.copy(evalCubic(fromPos, outsideHigh, outsideLow, courtyard, t));
+        cameraLook.lerpVectors(fromLook, entryLook, t);
+      } else {
+        const t = smoothstep(0.52, 1, progress);
+        cameraPos.lerpVectors(courtyard, targetPos, t);
+        cameraLook.lerpVectors(entryLook, targetLook, t);
+      }
+    } : null;
 
     if (isFoyerEntry) {
-      entranceDoorAngle = 0;
-      entranceDoorTargetAngle = 0;
+      heroCollage.reset();
+      entranceDoorAngle = entranceDoorTargetAngle = 0;
     }
-
+    overviewDoorHovered = false;
+    canvas.style.cursor = 'default';
     setModeUI('guided');
     let switchedToCorridor = false;
-    let openedDoubleDoors = false;
     startTransition({
-      duration: isFoyerEntry ? 1.52 : 1.06,
-      fromPos: pos,
-      midPos,
+      duration: isFoyerEntry ? 2.35 : 1.06,
+      fromPos,
+      midPos: V(0.5, 4.2, targetPos.z + 5.2),
       toPos: targetPos,
-      fromLook: look,
+      fromLook,
       toLook: targetLook,
+      samplePose,
       fromFov: camera.fov,
-      toFov: targetFov,
+      toFov: innerWidth < 780 ? 58 : 48,
+      stateDuring: isFoyerEntry ? 'EntranceFlyIn' : 'RoomTransition',
       onProgress: t => {
-        if (!switchedToCorridor && t > 0.22) {
+        if (!switchedToCorridor && t >= (isFoyerEntry ? 0.40 : 0.22)) {
           switchedToCorridor = true;
           syncSegments(targetPos.z, false);
-          if (isFoyerEntry) triggerEntranceHostOnce(true);
         }
-        if (isFoyerEntry && !openedDoubleDoors && t > 0.28) {
-          openedDoubleDoors = true;
-          entranceDoorTargetAngle = (78 * Math.PI) / 180;
+        if (isFoyerEntry) {
+          entranceDoorTargetAngle = t >= 0.36 ? ENTRANCE_OPEN_ANGLE : 0;
+          entranceDoorAngle = ENTRANCE_OPEN_ANGLE * smoothstep(0.36, 0.64, t);
         }
       },
       onDone: () => {
-        if (isFoyerEntry) {
-          entranceDoorTargetAngle = (78 * Math.PI) / 180;
-          entranceDoorAngle = entranceDoorTargetAngle;
-        }
         syncSegments(targetPos.z, false);
-        if (enterExploreAfter || navMode === 'explore') {
-          activateFirstPersonExplore({ preserveLockFailure: true });
-        } else {
+        if (enterExploreAfter || navMode === 'explore') activateFirstPersonExplore({ preserveLockFailure: true });
+        else {
           camState = 'GuidedCorridor';
-          showCorridorGuideOnce();
+          if (innerWidth < 780) showCorridorGuideOnce();
         }
       },
     });
@@ -1730,17 +1598,16 @@
     const toEntrance = waypointId === 'entrance';
     foyerPassedOnce = !toEntrance;
     if (toEntrance) {
-      entranceDoorTargetAngle = (78 * Math.PI) / 180;
-      triggerEntranceHostOnce(true);
+      entranceDoorTargetAngle = ENTRANCE_OPEN_ANGLE;
+      heroCollage.reset();
     }
-    corridorLookYaw = corridorTargetYaw = toEntrance ? 0.14 : 0;
+    corridorLookYaw = corridorTargetYaw = 0;
+    corridorParallaxX = corridorParallaxY = 0;
     corridorLookPitch = corridorTargetPitch = 0;
     corridorManualHold = false;
     recenteringLook = false;
-    queuedCorridorWheel = 0;
     const destPos = curvePoint(p);
-    if (toEntrance) destPos.x = 0.28;
-    const destLook = toEntrance ? V(-0.42, 1.54, -5.65) : destPos.clone().add(V(0, 0, -14));
+    const destLook = destPos.clone().add(V(0, 0, -14));
     setModeUI('guided');
     syncSegments(destPos.z, false);
     startTransition({
@@ -1751,7 +1618,7 @@
       fromLook: look,
       toLook: destLook,
       fromFov: camera.fov,
-      toFov: innerWidth < 780 ? 58 : 44,
+      toFov: innerWidth < 780 ? 58 : toEntrance ? 48 : 44,
       onDone: () => {
         syncSegments(destPos.z, false);
         if (wasExplore || navMode === 'explore') activateFirstPersonExplore();
@@ -1774,7 +1641,6 @@
     doorAutoYaw = doorAutoPitch = doorAutoTargetYaw = doorAutoTargetPitch = doorAutoBlend = 0;
     corridorManualHold = false;
     recenteringLook = false;
-    queuedCorridorWheel = 0;
     resetDoorFocus();
     hideRoomWelcome(true);
     const compact = isCompactOverview();
@@ -2024,7 +1890,7 @@
     }, 150);
   }
 
-  function enterRoom(roomId, { enterExploreAfter = null, pushHistory = true, doorWorldZ = null, fromDoorPreview = false, showWelcome = true } = {}) {
+  function enterRoom(roomId, { enterExploreAfter = null, pushHistory = true, doorWorldZ = null, fromDoorPreview = false, showWelcome = true, paperArrival = false } = {}) {
     if (transition) return;
     if (doorCameraOverride.active) {
       cancelDoorCameraOverride({ restoreOffset: false, keepCurrentPose: true });
@@ -2045,6 +1911,7 @@
     const wasOverview = mode === 'overview';
     const wasExplore = mode === 'explore';
     const wasGuided = mode === 'guided';
+    foyerPassedOnce = true;
     const shouldExplore = enterExploreAfter !== null ? enterExploreAfter : (navMode === 'explore' || wasExplore);
     if (wasExplore) exploreCtrl.leave();
 
@@ -2068,7 +1935,6 @@
     doorAutoYaw = doorAutoPitch = doorAutoTargetYaw = doorAutoTargetPitch = doorAutoBlend = 0;
     corridorManualHold = false;
     recenteringLook = false;
-    queuedCorridorWheel = 0;
 
     // 2.6 状态机：ENTERING 态 + 仅当前目标门执行进入开启动画
     doorFocus.state = 'ENTERING';
@@ -2102,7 +1968,7 @@
 
     let revealedInterior = !wasOverview;
     startTransition({
-      duration: wasOverview ? 1.05 : (fromDoorPreview ? 1.08 : 0.96),
+      duration: paperArrival ? 0.01 : wasOverview ? 1.05 : (fromDoorPreview ? 1.08 : 0.96),
       fromPos: pos,
       midPos: doorwayMid,
       cubicPos,
@@ -2166,13 +2032,11 @@
 
     room = null;
     p = targetP = restoreP;
-    hasCorridorScrolled = true;
     corridorLookYaw = corridorTargetYaw = 0;
     corridorLookPitch = corridorTargetPitch = 0;
     doorAutoYaw = doorAutoPitch = doorAutoTargetYaw = doorAutoTargetPitch = doorAutoBlend = 0;
     corridorManualHold = false;
     recenteringLook = false;
-    queuedCorridorWheel = 0;
     resetDoorFocus();
     setModeUI('guided');
     clearUrlHashIfManaged();
@@ -2437,7 +2301,7 @@
     }
   }
 
-  /* ==================== 8. 底部六段式灵动岛（严格顺序：Lab / Work / Garden / Notes / About / Corridor） ==================== */
+  /* ==================== 8. 底部空间导航 ==================== */
   const ISLAND_NODES = [
     ...zones.map(z => ({ ...z, shortLabel: z.label })),
     {
@@ -3482,7 +3346,7 @@
     }
 
     // 刚落位长廊入口且尚未滚动浏览时，保持面向正前与欢迎装置，不抢先偏转也不提前显示远处门牌
-    if (!hasCorridorScrolled && p < 0.015) {
+    if (!foyerPassedOnce && ENTRANCE_VIEW_Z - curvePoint(p).z < FOYER_CLEAR_DISTANCE) {
       doorFocus.state = 'IDLE';
       doorFocus.roomId = null;
       doorFocus.worldZ = null;
@@ -3541,11 +3405,6 @@
       }
     }
 
-    // 2.8 前庭迎宾保护区：访问者正处于前庭迎宾交互段（z > -0.65）时先专注本人挥手与视差礼让，避免提前向左偏转注视 Lab 门导致人物出画或字标与门牌重叠
-    if (pos.z > -0.65 && entranceHost.active && !entranceHost.completed) {
-      chosen = null;
-    }
-
     if (!chosen) {
       doorFocus.state = 'IDLE';
       doorFocus.roomId = null;
@@ -3556,7 +3415,7 @@
       doorFocus.turnProgress = 0;
       doorAutoTargetYaw = 0;
       doorAutoTargetPitch = 0;
-      const damp = reduced ? 1 : 1 - Math.exp(-dt * 5.2);
+      const damp = reduced ? 1 : 1 - Math.exp(-dt * 6.0);
       doorAutoYaw = lerp(doorAutoYaw, 0, damp);
       doorAutoPitch = lerp(doorAutoPitch, 0, damp);
       doorAutoBlend = lerp(doorAutoBlend, 0, damp);
@@ -3576,7 +3435,7 @@
     const toDoor = doorCenter.clone().sub(pos);
     const horizDist = Math.max(0.4, Math.hypot(toDoor.x, toDoor.z));
     const rawYaw = Math.atan2(-toDoor.x, -toDoor.z);
-    const idealYaw = clamp(rawYaw, -0.48, 0.48);
+    const idealYaw = clamp(rawYaw, -0.175, 0.175);
     const idealPitch = clamp(Math.atan2(toDoor.y, horizDist) * 0.42, -0.09, 0.05);
 
     let distWeight = 0;
@@ -3588,13 +3447,8 @@
       distWeight = smoothstep(-1.6, 1.25, chosen.ahead);
     }
 
-    const now = performance.now();
-    const recentManualMove = (now - manualLookLastMoveAt) < 2200;
-    const manualDivergence = Math.abs(corridorTargetYaw - idealYaw * distWeight);
-    const manualAwayFromDoor = recentManualMove && !pointerOnDoorPreview && (
-      Math.abs(corridorTargetYaw) > 0.24 && (Math.sign(corridorTargetYaw) !== Math.sign(idealYaw) || manualDivergence > 0.42)
-    );
-    doorFocus.manualOverride = manualAwayFromDoor || corridorManualHold;
+    const recentManualMove = performance.now() - manualLookLastMoveAt < 2200;
+    doorFocus.manualOverride = recentManualMove || corridorManualHold;
 
     const targetBlend = doorFocus.manualOverride ? 0.0 : distWeight;
     doorAutoTargetYaw = idealYaw * distWeight;
@@ -3602,9 +3456,9 @@
 
     // 靠近渐柔转向、离开加速回正防拖尾
     const isReleasing = targetBlend < doorAutoBlend;
-    const yawRate = isReleasing ? 7.4 : 4.5;
+    const yawRate = isReleasing ? 6.0 : 2.2;
     const yawDamp = reduced ? 1 : 1 - Math.exp(-dt * yawRate);
-    const blendDamp = reduced ? 1 : 1 - Math.exp(-dt * (isReleasing ? 7.8 : 4.8));
+    const blendDamp = yawDamp;
     doorAutoBlend = lerp(doorAutoBlend, targetBlend, blendDamp);
     doorAutoYaw = lerp(doorAutoYaw, doorAutoTargetYaw, yawDamp);
     doorAutoPitch = lerp(doorAutoPitch, doorAutoTargetPitch, yawDamp);
@@ -3618,7 +3472,7 @@
       doorFocus.previewReadyAt = 0;
       // 渐进式紧凑门牌提示：距门约 7.5m 开始淡入，约 4.5m 完整清晰可见，经过门前 (<1.25m) 平滑淡出
       const hintAlpha = smoothstep(7.55, 4.5, chosen.ahead) * smoothstep(1.15, 2.05, chosen.ahead);
-      if (hintAlpha > 0.04 && !doorFocus.manualOverride) {
+      if (hintAlpha > 0.04 && !corridorManualHold) {
         const st = STORE.getRoom(chosen.doorId);
         if (st) {
           renderDoorPreviewCard(st, chosen.key, chosen.worldZ, {
@@ -3672,7 +3526,7 @@
           targetAngle = d.openSign * Math.PI * 0.16;
         } else if (isLockedPreviewDoor) {
           // 2.7 专项修复：ALIGNING 与 PREVIEW 期间保持目标门扇接近平正闭合（~1°），绝不大幅打开导致门牌倾斜！
-          targetAngle = d.openSign * 0.014;
+          targetAngle = d.openSign * 0.0175;
           targetGlow = 0.22;
           targetHandlePress = 0.06;
         } else if (isRoomOrDoorTrans) {
@@ -3680,23 +3534,21 @@
           if (isTargetActiveDoor) {
             if (activeDoorTarget.entering) {
               const prog = activeDoorTarget.progress || 0;
-              // 前 22% 门把手轻微下压，同时门扇快速充分展开至 ~106° 与穿门平滑重叠
-              targetHandlePress = prog < 0.24 ? Math.sin((prog / 0.24) * Math.PI) : 0;
-              const openRatio = clamp(prog / 0.34, 0.28, 1.0);
-              targetAngle = d.openSign * Math.PI * (0.28 + 0.34 * openRatio);
+              targetHandlePress = 0.105 * smoothstep(0, 0.08, prog) * (1 - smoothstep(0.11, 0.25, prog));
+              targetAngle = d.openSign * lerp(0.0175, Math.PI * 0.60, smoothstep(0.08, 0.36, prog));
               targetGlow = 0.22 * (1 - prog);
             } else if (activeDoorTarget.leaving) {
               const prog = activeDoorTarget.progress || 0;
               targetAngle = d.openSign * Math.PI * lerp(0.58, 0.14, smoothstep(0.35, 1.0, prog));
             } else {
-              targetAngle = d.openSign * Math.PI * 0.58;
+              targetAngle = d.openSign * Math.PI * 0.60;
             }
           } else {
             targetAngle = 0;
             targetGlow = 0;
           }
         } else if (isExplore) {
-          // 纯第一人称自由探索：靠近门洞 < 2.65m 时自动大方展开至 86°，解除碰撞盒供玩家自由步入/步出五房间！
+          // 纯第一人称自由探索：靠近门洞 < 2.65m 时自动大方展开至 86°，解除碰撞盒供玩家自由步入/步出四房间！
           if (distToDoor < 2.65) {
             d.isOpen = true;
           } else if (distToDoor > 3.6) {
@@ -3710,14 +3562,14 @@
             targetGlow = 0.24;
           }
         } else if (isGuided) {
-          // 2.7 专项修复：APPROACHING 仅允许约 5°~7° 轻微迎客动效，保持门牌朝向可读；ENTERING 才执行完整开门
-          if (isFocused && doorFocus.state === 'APPROACHING') {
-            const ramp = smoothstep(7.5, 3.8, ahead) * smoothstep(-1.2, 1.2, ahead);
-            targetAngle = d.openSign * Math.PI * 0.036 * ramp; // 最大 ~6.5°
-            targetGlow = 0.18 * ramp;
-          } else if (isHovered) {
-            targetAngle = d.openSign * Math.PI * 0.036;
+          if (isHovered || (isFocused && pointerOnDoorPreview)) {
+            targetAngle = d.openSign * 0.155;
+            targetHandlePress = 0.105;
             targetGlow = 0.24;
+          } else if (isFocused && doorFocus.state === 'APPROACHING' && distToDoor < 6.0) {
+            const ramp = smoothstep(6.0, 4.8, distToDoor) * smoothstep(-1.2, 1.2, ahead);
+            targetAngle = d.openSign * 0.087 * ramp;
+            targetGlow = 0.18 * ramp;
           }
           d.isOpen = Math.abs(targetAngle) > 0.2;
         }
@@ -3741,10 +3593,11 @@
           doorFocus.doorAngleDeg = Number((Math.abs(d.angle) * 180 / Math.PI).toFixed(2));
         }
         for (const hm of d.handleMeshes || []) {
-          hm.rotation.z = (hm.userData.origRotZ || 0) - d.handlePress * 0.22;
+          hm.rotation.z = (hm.userData.origRotZ || 0) - d.handlePress;
         }
         for (const fm of d.faceMats || []) {
           fm.emissive.setRGB(0.28 * d.hoverGlow, 0.22 * d.hoverGlow, 0.16 * d.hoverGlow);
+          fm.emissiveIntensity = 1;
         }
         door.updateMatrixWorld(true);
       }
@@ -3771,8 +3624,8 @@
 
   // 初始化 Spaces 建筑平面图控制器
   const spacesMap = new window.RizetSpacesMap.SpacesMapController({
-    onEnterRoom: rid => enterRoom(rid),
-    onJumpWaypoint: wpId => jumpToWaypoint(wpId),
+    onEnterRoom: enterRoomThroughPaper,
+    onJumpWaypoint: wpId => wpId === 'overview' ? returnToOverview() : jumpToWaypoint(wpId),
     onClose: () => {
       syncExploreUI();
       canvas.focus({ preventScroll: true });
@@ -3788,13 +3641,61 @@
     hideDoorPreview(true);
     hideRoomWelcome(true);
     collapseIsland(true);
-    const locId = mode === 'overview' ? 'overview'
-      : mode === 'explore' ? (exploreCtrl.currentZoneId || 'corridor')
-      : room ? room.station.id : 'corridor';
-    spacesMap.open(locId);
+    spacesMap.open(...spacesPosition());
     if (preselectRoomId) spacesMap.selectRoom(preselectRoomId);
     syncExploreUI();
   }
+
+  function spacesPosition() {
+    const inFoyer = !foyerPassedOnce && pos.z > ENTRANCE_VIEW_Z - FOYER_CLEAR_DISTANCE;
+    const roomId = mode === 'explore' ? exploreCtrl.currentZoneId : room?.station?.id;
+    const id = mode === 'overview' ? 'overview'
+      : roomId && roomId !== 'corridor' ? roomId
+      : inFoyer ? 'entrance' : 'corridor';
+    return [id, ((progressFor(pos.z) % 1) + 1) % 1];
+  }
+
+  async function enterRoomThroughPaper(roomId) {
+    if (!assetsReady || transition || paperTransitionActive || !STORE.getRoom(roomId)) return;
+    if (spacesMap.isOpen) spacesMap.close(true);
+    if (room?.station.id === roomId && (mode === 'room' || mode === 'explore')) {
+      canvas.focus({ preventScroll: true });
+      return;
+    }
+
+    paperTransitionActive = true;
+    paperTransitionEl.hidden = false;
+    const pages = [...paperTransitionEl.children];
+    const cover = (closing, duration) => {
+      const layers = reduced ? [paperTransitionEl] : pages;
+      return Promise.all(layers.map((page, i) => {
+        const off = reduced ? { opacity: 0 } : { transform: i === 0 ? 'translateX(-53%)' : 'translateX(53%)' };
+        const on = reduced ? { opacity: 1 } : { transform: 'translateX(0)' };
+        return page.animate(closing ? [off, on] : [on, off], {
+          duration,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          fill: 'forwards',
+        }).finished;
+      }));
+    };
+
+    try {
+      await cover(true, reduced ? 125 : 270);
+      enterRoom(roomId, { paperArrival: true, showWelcome: false });
+      while (transition) await new Promise(requestAnimationFrame);
+      await cover(false, reduced ? 125 : 280);
+    } finally {
+      paperTransitionEl.hidden = true;
+      paperTransitionActive = false;
+      for (const animation of paperTransitionEl.getAnimations({ subtree: true })) animation.cancel();
+      canvas.focus({ preventScroll: true });
+    }
+  }
+
+  $('#heroCollageStage').addEventListener('click', event => {
+    const roomId = event.target.closest('button[data-room]')?.dataset.room;
+    if (roomId) enterRoomThroughPaper(roomId);
+  });
 
   function closeAllOverlays(instant = false) {
     if (doorCameraOverride.active) {
@@ -5791,7 +5692,7 @@
 
     if (transition) return;
 
-    const step = clamp(deltaY, -1400, 1400) * 0.00024;
+    const step = clamp(deltaY, -1400, 1400) * 0.000225;
     if (mode === 'room') {
       if (navMode === 'guided' && getStopsForRoom(room?.station?.id)) {
         queueCourtyardGuideScroll(deltaY);
@@ -5809,40 +5710,29 @@
       wheelSession.startedWhilePreviewReady = false;
     }
 
-    hasCorridorScrolled = true;
     doorFocus.forcedByClick = false;
     doorFocus.manualOverride = false;
-    manualLookLastMoveAt = 0;
+    manualLookLastMoveAt = -Infinity;
 
     // 2.9 锁入长廊纯无限循环：一旦进屋，上下滚轮均在 30m 四室长廊内平滑无限循环，绝不倒退弹出 Overview（仅由顶栏按钮显式返回）
     overviewExitAccum = 0;
 
-    const deviation = Math.hypot(corridorLookYaw, corridorLookPitch);
-    if (deviation > 0.08 && !recenteringLook) {
-      recenteringLook = true;
-      corridorManualHold = false;
-      corridorTargetYaw = 0;
-      corridorTargetPitch = 0;
-      queuedCorridorWheel = clamp(queuedCorridorWheel + step, -0.45, 0.45);
-      return;
-    }
-    if (recenteringLook) {
-      queuedCorridorWheel = clamp(queuedCorridorWheel + step, -0.45, 0.45);
-      return;
-    }
-
     corridorManualHold = false;
+    recenteringLook = false;
     corridorTargetYaw = 0;
     corridorTargetPitch = 0;
-    targetP += step;
+    const nextP = targetP + step;
+    targetP = foyerPassedOnce ? nextP : Math.max(progressFor(ENTRANCE_VIEW_Z), nextP);
     if (targetP > 0.22) enteredDeepCorridor = true;
   }
 
-  canvas.addEventListener('wheel', e => {
+  function onSceneWheel(e) {
     e.preventDefault();
     const scale = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
     handleWheelScroll(e.deltaY * scale, { source: 'wheel', timestamp: performance.now() });
-  }, { passive: false });
+  }
+  canvas.addEventListener('wheel', onSceneWheel, { passive: false });
+  $('#heroCollageStage').addEventListener('wheel', onSceneWheel, { passive: false });
 
   function raycastAt(clientX, clientY, targets) {
     const rect = canvas.getBoundingClientRect();
@@ -6001,7 +5891,7 @@
             roomTargetDragYaw -= dx * 0.0044;
             roomTargetDragPitch = clamp(roomTargetDragPitch - dy * 0.0028, -0.78, 0.85);
           } else {
-            // 2.8 四间封闭内室同样支持左键按住舒适环视观察（幅宽 ±1.25 rad，切视点柔和回正）
+            // 封闭内室支持左键按住舒适环视观察（幅宽 ±1.25 rad，切视点柔和回正）
             roomTargetDragYaw = clamp(roomTargetDragYaw - dx * 0.0038, -1.25, 1.25);
             roomTargetDragPitch = clamp(roomTargetDragPitch - dy * 0.0024, -0.52, 0.56);
           }
@@ -6047,13 +5937,15 @@
     } else if (mode === 'overview') {
       hoveredDoorId = null;
       hoveredDoorWorldZ = null;
-      canvas.style.cursor = 'default';
+      overviewDoorHovered = Boolean(!transition && raycastAt(e.clientX, e.clientY, entranceDoorPicks));
+      canvas.style.cursor = overviewDoorHovered ? 'pointer' : 'default';
     }
 
     if (!isMouse || transition || islandExpanded || doorCameraOverride.active) return;
 
     // 2. 建筑全景 Overview：无需按住鼠标的自然柔和观察与环绕（鼠标停在左侧 Hero 或上方标签带时冻结，绝不干扰点击！）
     if (mode === 'overview' && !overviewSelectedRoomId) {
+      if (overviewDoorHovered) return;
       const inHeroOrTop = e.clientX < innerWidth * 0.30 || e.clientY < 210;
       if (!inHeroOrTop) {
         const rightNorm = clamp(((e.clientX - innerWidth * 0.30) / (innerWidth * 0.70)) * 2 - 1, -1, 1);
@@ -6066,23 +5958,17 @@
     // 3. Guided 长廊：免拖拽平滑有限角度观察（悬停展品/门/预览卡时冻结不晃；真实主动移鼠优先级高于自动转向）
     if (mode === 'guided' && !recenteringLook && !hittingInteractive && !pointerOnDoorPreview) {
       corridorManualHold = false;
-      if (moveStep >= 3) {
-        manualLookLastMoveAt = performance.now();
-      }
-      corridorTargetYaw = clamp(-nx * 0.42, -0.44, 0.44);
-      corridorTargetPitch = clamp(-ny * 0.16, -0.18, 0.18);
+      if (moveStep >= 3) manualLookLastMoveAt = performance.now();
+      const coverWeight = foyerPassedOnce ? 1 : smoothstep(0, 0.7, ENTRANCE_VIEW_Z - curvePoint(p).z);
+      corridorTargetYaw = -nx * 0.056 * coverWeight;
+      corridorTargetPitch = -ny * 0.028 * coverWeight;
       return;
     }
 
-    // 4. Guided 房间：Garden 保留极轻微悬停微视差叠加在 360° 拖动基准上；其余四室保持原有有限观察
+    // Guided rooms share the same hover range, with drag offsets applied separately.
     if (mode === 'room' && room && !hittingInteractive) {
-      if (room.station.id === 'courtyard') {
-        roomTargetYawOffset = clamp(-nx * 0.10, -0.12, 0.12);
-        roomTargetPitchOffset = clamp(-ny * 0.06, -0.08, 0.08);
-      } else {
-        roomTargetYawOffset = clamp(-nx * 0.34, -0.36, 0.36);
-        roomTargetPitchOffset = clamp(-ny * 0.14, -0.16, 0.16);
-      }
+      roomTargetYawOffset = -nx * 0.06;
+      roomTargetPitchOffset = -ny * 0.03;
       return;
     }
 
@@ -6090,6 +5976,7 @@
   });
 
   canvas.addEventListener('pointerleave', () => {
+    overviewDoorHovered = false;
     hoveredDoorId = null;
     exploreCtrl.isDraggingLook = false;
     interactionMgr.clearHover();
@@ -6103,6 +5990,10 @@
     if (!st || st.dragged || st.button !== 0 || mode === 'reading' || isOverlayBlocking3D() || transition) return;
     if (mode === 'explore' && exploreCtrl.pointerLocked) return;
 
+    if (mode === 'overview' && raycastAt(e.clientX, e.clientY, entranceDoorPicks)) {
+      $('#heroPrimaryAction').click();
+      return;
+    }
     const exHit = raycastAt(e.clientX, e.clientY, activeExhibitPicks);
     if (exHit && exHit.distance < 12.5 && (mode === 'room' || mode === 'guided' || mode === 'explore')) {
       openObjectDetail(exHit.object);
@@ -6411,19 +6302,21 @@
       transition.elapsed += dt;
       const rawT = clamp(transition.elapsed / transition.duration, 0, 1);
       const t = easeInOutQuint(rawT);
-      if (transition.cubicPos) {
-        const [p0, p1, p2, p3] = transition.cubicPos;
-        pos.copy(evalCubic(p0, p1, p2, p3, t));
+      if (transition.samplePose) {
+        transition.samplePose(rawT, pos, look);
       } else {
-        pos.copy(evalQuadratic(transition.fromPos, transition.midPos, transition.toPos, t));
+        if (transition.cubicPos) {
+          const [p0, p1, p2, p3] = transition.cubicPos;
+          pos.copy(evalCubic(p0, p1, p2, p3, t));
+        } else {
+          pos.copy(evalQuadratic(transition.fromPos, transition.midPos, transition.toPos, t));
+        }
+        if (transition.midLook) look.copy(evalQuadratic(transition.fromLook, transition.midLook, transition.toLook, t));
+        else look.lerpVectors(transition.fromLook, transition.toLook, t);
       }
-      if (transition.midLook) {
-        look.copy(evalQuadratic(transition.fromLook, transition.midLook, transition.toLook, t));
-      } else {
-        look.lerpVectors(transition.fromLook, transition.toLook, t);
-      }
-      camera.fov = lerp(transition.fromFov, transition.toFov, t);
-      applyCameraViewOffset(lerp(transition.fromOffset, transition.toOffset, t));
+      const framing = transition.samplePose ? smoothstep(0, 0.52, rawT) : t;
+      camera.fov = lerp(transition.fromFov, transition.toFov, framing);
+      applyCameraViewOffset(lerp(transition.fromOffset, transition.toOffset, framing));
       camera.updateProjectionMatrix();
       camera.lookAt(look);
       if (transition.onProgress) transition.onProgress(rawT);
@@ -6448,7 +6341,7 @@
       }
       updateOverviewCallouts();
     } else if (mode === 'guided') {
-      p = reduced ? targetP : p + clamp((targetP - p) * (1 - Math.exp(-dt * 6.4)), -dt * 0.36, dt * 0.36);
+      p = reduced ? targetP : p + clamp((targetP - p) * (1 - Math.exp(-dt * 3.4)), -dt * 0.36, dt * 0.36);
       const railPos = curvePoint(p);
       syncSegments(railPos.z, false);
 
@@ -6460,19 +6353,20 @@
           corridorLookYaw = 0;
           corridorLookPitch = 0;
           recenteringLook = false;
-          if (Math.abs(queuedCorridorWheel) > 1e-4) {
-            targetP += queuedCorridorWheel;
-            if (targetP > 0.22) enteredDeepCorridor = true;
-            queuedCorridorWheel = 0;
-          }
+
         }
       } else {
-        const ld = reduced ? 1 : 1 - Math.exp(-dt * 6.8);
+        const ld = reduced ? 1 : 1 - Math.exp(-dt * 2.8);
         corridorLookYaw = lerp(corridorLookYaw, corridorTargetYaw, ld);
         corridorLookPitch = lerp(corridorLookPitch, corridorTargetPitch, ld);
       }
 
+      const parallaxDamp = reduced ? 1 : 1 - Math.exp(-dt * 2.8);
+      corridorParallaxX = lerp(corridorParallaxX, corridorManualHold ? 0 : -corridorTargetYaw / 0.056 * 0.16, parallaxDamp);
+      corridorParallaxY = lerp(corridorParallaxY, corridorManualHold ? 0 : corridorTargetPitch / 0.028 * 0.07, parallaxDamp);
       pos.copy(railPos);
+      pos.x += reduced ? 0 : clamp(corridorParallaxX, -0.16, 0.16);
+      pos.y += reduced ? 0 : clamp(corridorParallaxY, -0.07, 0.07);
       // 2.6：先更新独立门口自动注视偏移，再与手动观察自然融合（手动优先级高于自动转向）
       if (assetsReady) updateDoorAutoFocus(dt);
       const manualWeight = doorFocus.manualOverride ? 1.0 : lerp(1.0, 0.28, doorAutoBlend);
@@ -6487,8 +6381,8 @@
       camera.lookAt(look);
     } else if (mode === 'room' && room) {
       syncSegments(room.z, false);
-      // 2.8 全站五房间 Guided 统一支持当前视点拖动环视 + 柔和悬停视差 + 阻尼融合
-      const rd = reduced ? 1 : 1 - Math.exp(-dt * 7.2);
+      // Guided rooms keep independent drag and hover damping.
+      const rd = reduced ? 1 : 1 - Math.exp(-dt * 3.2);
       const dragDamp = reduced ? 1 : 1 - Math.exp(-dt * 14.0);
       roomLookYawOffset = lerp(roomLookYawOffset, roomTargetYawOffset, rd);
       roomLookPitchOffset = lerp(roomLookPitchOffset, roomTargetPitchOffset, rd);
@@ -6530,7 +6424,7 @@
     skyDome.position.set(pos.x, 0, pos.z);
     if (assetsReady) {
       updateDoors(dt);
-      updateEntranceHost(dt);
+      updateEntrance(dt);
       interactionMgr.update(dt);
     }
     if (++frameTick % 8 === 0) updateIslandState();
@@ -6582,6 +6476,7 @@
       direction: camera.getWorldDirection(V(0, 0, 0)).toArray(),
       corridorLook: [corridorLookYaw, corridorLookPitch],
       doorAutoLook: [doorAutoYaw, doorAutoPitch, doorAutoBlend],
+      hoveredDoor: hoveredDoorId,
       doorFocus: {
         state: doorFocus.state,
         stage: doorFocus.stage,
@@ -6596,6 +6491,7 @@
         mappedOnDoor: Boolean(doorFocus.mappedOnDoor),
         faceAlignmentDot: doorFocus.faceAlignmentDot,
         doorAngleDeg: doorFocus.doorAngleDeg,
+        handleAngleDeg: (doorFocus.doorPivot?.userData.handlePress || 0) * 180 / Math.PI,
         previewTitle: dpTitleEl?.textContent || '',
         previewCompactHint: dpCompactHintEl?.textContent || '',
         previewDesc: dpDescEl?.textContent || '',
@@ -6630,24 +6526,24 @@
         visible: entranceDoorsGroup.visible,
         angleDeg: Math.round((entranceDoorAngle * 180) / Math.PI),
         targetDeg: Math.round((entranceDoorTargetAngle * 180) / Math.PI),
+        tipZ: [
+          entranceDoorPivotL?.localToWorld(V(1.218, 0, 0)).z,
+          entranceDoorPivotR?.localToWorld(V(-1.218, 0, 0)).z,
+        ],
       },
       wallSignage: {
         loaded: entranceSignageLoaded,
         visible: entranceSignageGroup.visible,
       },
-      entranceHost: {
-        triggered: entranceHost.triggered,
-        active: entranceHost.active,
-        completed: entranceHost.completed,
-        phase: entranceHost.phase,
-        is3D: true,
-        splitAmount: Number((entranceHost.splitAmount || 0).toFixed(3)),
-        visible: entranceHostGroup.visible,
-        brandPanelVisible: entranceSignageGroup.visible,
-        position: entranceHostGroup.position.toArray().map(n => Number(n.toFixed(3))),
-        modelLoaded: entranceHost.modelLoaded,
-        textureLoaded: entranceHost.modelLoaded,
+      heroCollage: {
+        visible: heroCollage.visible,
+        splitAmount: heroCollage.distance,
+        animatedSplit: heroCollage.split,
+        reveal: heroCollage.uniforms?.reveal.value,
       },
+      entranceFlight: transition?.stateDuring === 'EntranceFlyIn' ? transition.elapsed / transition.duration : null,
+      entranceDoorHovered: overviewDoorHovered,
+      paperTransitionActive,
       cullClosedRoomId: lastCullClosedRoomId,
       activeEntryContext,
       lightboxOpen: Boolean(lightboxEl && !lightboxEl.hidden),
@@ -6735,13 +6631,11 @@
       setModeUI('guided');
       p = targetP = progressFor(z);
       if (p > 0.22) enteredDeepCorridor = true;
-      hasCorridorScrolled = true;
       corridorLookYaw = corridorTargetYaw = 0;
       corridorLookPitch = corridorTargetPitch = 0;
       doorAutoYaw = doorAutoPitch = doorAutoTargetYaw = doorAutoTargetPitch = doorAutoBlend = 0;
       corridorManualHold = false;
       recenteringLook = false;
-      queuedCorridorWheel = 0;
       activeDoorTarget = null;
       resetDoorFocus();
       syncSegments(z, false);
@@ -6775,7 +6669,7 @@
         camera.updateProjectionMatrix();
       }
     },
-    // 专供离屏脚本拍摄 5 房间真实局部无屋顶三维建筑剖面素材
+    // 专供离屏脚本拍摄四房间真实局部无屋顶三维建筑剖面素材
     setCustomCutawayView: (posArr, lookArr, fov = 34) => {
       customCameraLock = true;
       syncSegments(ORIGIN, true);
@@ -6825,13 +6719,28 @@
         .sort((a, b) => a.dist - b.dist)[0];
       return cand ? { x: (cand.q.x + 1) * innerWidth / 2, y: (1 - cand.q.y) * innerHeight / 2 } : null;
     },
+    projectEntranceDoor: () => {
+      for (const x of [0.55, -0.55, 0.35, -0.35]) {
+        const point = V(x, 1.45, -0.49).project(camera);
+        const px = (point.x + 1) * innerWidth / 2;
+        const py = (1 - point.y) * innerHeight / 2;
+        if (document.elementFromPoint(px, py) === canvas && raycastAt(px, py, entranceDoorPicks)) return { x: px, y: py };
+      }
+      return null;
+    },
     projectDoor: id => {
-      const cand = activeDoorPicks
+      const bounds = new T.Box3();
+      const candidates = activeDoorPicks
         .filter(o => o.userData.doorId === id && o.userData.doorFace)
-        .map(o => ({ o, q: o.getWorldPosition(V(0, 0, 0)).project(camera) }))
-        .filter(a => a.q.z > -1 && a.q.z < 1 && Math.abs(a.q.x) < 0.95 && Math.abs(a.q.y) < 0.95)
-        .sort((a, b) => Math.hypot(a.q.x, a.q.y) - Math.hypot(b.q.x, b.q.y))[0];
-      return cand ? { x: (cand.q.x + 1) * innerWidth / 2, y: (1 - cand.q.y) * innerHeight / 2 } : null;
+        .map(o => {
+          const center = bounds.setFromObject(o).getCenter(V(0, 0, 0));
+          const dist = center.distanceTo(camera.position);
+          return { q: center.project(camera), dist };
+        })
+        .filter(({ q }) => q.z > -1 && q.z < 1 && Math.abs(q.x) < 0.95 && Math.abs(q.y) < 0.95)
+        .sort((a, b) => a.dist - b.dist);
+      const point = candidates[0]?.q;
+      return point ? { x: (point.x + 1) * innerWidth / 2, y: (1 - point.y) * innerHeight / 2 } : null;
     },
   };
 

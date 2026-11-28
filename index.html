@@ -4,15 +4,58 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Rizet Ngan — AI Product Manager</title>
-  <meta name="description" content="Rizet Ngan 的 AI 产品经理个人品牌空间：AI 产品实践、产品判断、原型实验、产品拆解与深度文章。">
+  <meta name="description" content="Rizet Ngan 的 AI 产品经理个人品牌空间：AI 产品实践、产品判断、经营思考、产品拆解与深度文章。">
   <link rel="icon" href="data:,">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap">
+  <link rel="preload" href="assets/fonts/InstrumentSerif-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/fonts/InstrumentSerif-Italic.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-mode="overview" data-nav-mode="guided">
   <canvas id="view" aria-label="Rizet Ngan AI 产品经理个人三维空间" tabindex="0"></canvas>
+
+
+  <section id="heroCollageStage" class="hero-collage" aria-label="迎宾玄关" inert hidden>
+    <div class="collage-title">
+      <img class="collage-deco collage-plane" src="assets/collage-v30/deco-paper-plane.svg" alt="">
+      <img class="collage-deco collage-sparkles" src="assets/collage-v30/deco-sparkles.svg" alt="">
+      <img class="collage-deco collage-books" src="assets/collage-v30/deco-books.svg" alt="">
+      <p class="collage-kicker">A Personal<br>AI Product Lab</p>
+      <h1><span>Rizet</span> <span>Ngan</span></h1>
+      <img class="collage-deco collage-underline" src="assets/collage-v30/deco-underline-blue.svg" alt="">
+      <p class="collage-role">AI PRODUCT MANAGER</p>
+      <p class="collage-positioning">AI 产品实践 · 产品判断 · 经营思考</p>
+    </div>
+    <div class="collage-host">
+      <canvas id="heroHostCanvas" aria-hidden="true"></canvas>
+    </div>
+    <div class="collage-speech">
+      <p>欢迎来到<br>我的 AI 产品工坊！<br>一起走进我的创作<br>与思考。 →</p>
+    </div>
+    <div class="collage-list">
+      <h2>Here, you'll find</h2>
+      <ul>
+        <li><button type="button" data-room="lab">AI 产品实践</button></li>
+        <li><button type="button" data-room="courtyard">产品方法与思考</button></li>
+        <li><button type="button" data-room="notes">学习与记录</button></li>
+        <li><button type="button" data-room="about">关于我</button></li>
+      </ul>
+      <img class="collage-deco collage-pencil" src="assets/collage-v30/deco-pencil.svg" alt="">
+      <img class="collage-deco collage-arcade" src="assets/collage-v30/deco-arcade-sketch.svg" alt="">
+    </div>
+  </section>
+  <svg class="paper-clip-paths" width="0" height="0" aria-hidden="true">
+    <defs>
+      <clipPath id="paperTearLeft" clipPathUnits="objectBoundingBox">
+        <path d="M0 0H.51L.498 .08 .509 .16 .496 .25 .507 .33 .495 .42 .507 .51 .498 .58 .51 .67 .497 .75 .507 .83 .498 .93 .51 1H0Z"/>
+      </clipPath>
+      <clipPath id="paperTearRight" clipPathUnits="objectBoundingBox">
+        <path d="M1 0H.507L.495 .08 .506 .16 .493 .25 .504 .33 .492 .42 .504 .51 .495 .58 .507 .67 .494 .75 .504 .83 .495 .93 .507 1H1Z"/>
+      </clipPath>
+    </defs>
+  </svg>
+  <div id="paperTransition" class="paper-transition" aria-hidden="true" hidden>
+    <div></div><div></div>
+  </div>
 
   <!-- 顶部极简栏：左上 Rizet Ngan（Hover Tooltip Back to overview，不加地图图标）+ 右上 Guided/Explore 切换 + Spaces 建筑地图 -->
   <header class="topbar">
@@ -21,7 +64,7 @@
         Rizet Ngan
       </button>
       <button id="overviewBackBtn" class="overview-back-btn" type="button" aria-label="返回建筑全景沙盘" hidden>
-        Overview 沙盘
+        Spatial Experience 3.0
       </button>
       <div id="roomBar" class="room-bar" hidden>
         <button id="roomBack" class="room-back" type="button" aria-label="返回长廊">← 返回长廊</button>
@@ -33,7 +76,7 @@
       <div class="mode-switch" role="group" aria-label="空间探索模式切换">
         <button id="modeGuided" class="mode-btn is-active" type="button" data-explore-mode="guided" aria-pressed="true">
           <span class="mode-en">Guided</span>
-          <span class="mode-zh">空间导览</span>
+          <span class="mode-zh">导览模式</span>
         </button>
         <button id="modeExplore" class="mode-btn" type="button" data-explore-mode="explore" aria-pressed="false">
           <span class="mode-en">Explore</span>
@@ -45,7 +88,7 @@
           <path d="M2.5 5.2 7.2 3.3 12.8 5.4 17.5 3.6v11.2l-4.7 1.9-5.6-2.1-4.7 1.8V5.2Z"/>
           <path d="M7.2 3.3v11.3M12.8 5.4v11.3"/>
         </svg>
-        <span class="spaces-label">Spaces</span>
+        <span class="spaces-label">Spaces <span class="mode-zh">空间地图</span></span>
       </button>
     </div>
   </header>
@@ -57,7 +100,7 @@
       <span>把想法，</span>
       <span>做成产品。</span>
     </h1>
-    <p class="hero-sub">AI 产品实践 · 产品判断 · 原型实验</p>
+    <p class="hero-sub">AI 产品实践 · 产品判断 · 经营思考</p>
     <div class="hero-actions">
       <button id="heroPrimaryAction" class="hero-btn-primary" type="button">推门步入工坊</button>
       <button id="heroSecondaryAction" class="hero-btn-secondary" type="button">探索建筑地图</button>
@@ -70,7 +113,7 @@
     <span id="overviewHintText">移动鼠标观察建筑 · 向下滚动推门入廊 · 按 WASD 自由探索</span>
   </div>
 
-  <!-- 首页五个建筑图纸式长引线标签层（1px 暖灰引线 + 独立标签框 + 实时 3D 锚点投影 + 自动避让） -->
+  <!-- 首页建筑图纸式长引线标签层（1px 暖灰引线 + 独立标签框 + 实时 3D 锚点投影 + 自动避让） -->
   <svg id="calloutSvg" class="callout-svg" aria-hidden="true"></svg>
   <div id="overviewCallouts" class="overview-callouts" aria-label="建筑空间导视"></div>
 
@@ -124,7 +167,7 @@
     <span id="rwSub" class="rw-sub">AI Experiments</span>
   </div>
 
-  <!-- 2.8 五房间通用空间视点刻度导航（Guided Room 下滚轮/点选切换；Explore 时隐藏；保留原 id 兼容既有探针） -->
+  <!-- 2.8 四房间通用空间视点刻度导航（Guided Room 下滚轮/点选切换；Explore 时隐藏；保留原 id 兼容既有探针） -->
   <nav id="courtyardGuideNav" class="courtyard-guide-nav" aria-label="空间展览视点" hidden>
     <button class="courtyard-guide-dot" type="button" data-courtyard-stop="0" aria-label="空间视点 1" aria-pressed="true"></button>
     <button class="courtyard-guide-dot" type="button" data-courtyard-stop="1" aria-label="空间视点 2" aria-pressed="false"></button>
@@ -202,47 +245,35 @@
     </aside>
   </div>
 
-  <!-- Spaces · 建筑平面图与局部三维剖面空间导航（大型暖纸浮动面板，75%–85% 宽，max 1120px） -->
   <div id="spacesOverlay" class="spaces-overlay" role="dialog" aria-modal="true" aria-labelledby="spacesModalTitle" hidden>
     <div id="spacesBackdrop" class="spaces-backdrop"></div>
-    <div class="spaces-shell">
-      <header class="spaces-header">
-        <div class="spaces-title-group">
-          <span class="spaces-kicker">SPACES · 建筑空间导航</span>
-          <h2 id="spacesModalTitle" class="spaces-heading">Rizet Ngan 空间平面图</h2>
+    <div class="spaces-layout">
+      <section class="spaces-paper">
+        <header class="spaces-paper-header">
+          <h2 id="spacesModalTitle">SPACES · 建筑空间地图</h2>
+          <button id="spacesClose" type="button" aria-label="关闭空间地图">×</button>
+        </header>
+        <div id="spacesPlanCanvas" class="spaces-paper-plan">
+          <button class="spaces-map-north" type="button" data-waypoint="corridor" aria-label="直达无限长廊">
+            <img src="assets/map-v30/map-infinity-doors.svg" alt="">
+          </button>
+          <button class="spaces-map-south" type="button" data-waypoint="entrance">玄关</button>
+          <img id="spacesPositionPin" class="spaces-pin" src="assets/map-v30/map-pin.svg" alt="">
         </div>
-        <button id="spacesClose" class="reader-close" type="button" aria-label="关闭空间导航">关闭<span class="esc-hint"> · Esc</span></button>
-      </header>
-      <div class="spaces-body">
-        <aside class="spaces-sidebar" aria-label="五个正式空间列表">
-          <div id="spacesList" class="spaces-list"></div>
-          <p class="spaces-sidebar-note">点击任意空间可查看局部三维剖面，也可在右侧平面图直接跳转入口或长廊。</p>
-        </aside>
-        <section class="spaces-plan-col" aria-label="可交互建筑平面图">
-          <div id="spacesPlanWrap" class="spaces-plan-wrap">
-            <div id="spacesPlanCanvas" class="spaces-plan-canvas"></div>
-            <!-- C 方案：选中房间原地转化为真实局部三维无屋顶剖面 -->
-            <div id="spacesCutawayStage" class="spaces-cutaway-stage" hidden>
-              <div class="spaces-cutaway-frame">
-                <img id="spacesCutawayImg" class="spaces-cutaway-img" src="" alt="">
-                <span id="spacesCutawayBadge" class="spaces-cutaway-badge">01 / LAB</span>
-              </div>
-            </div>
-          </div>
-          <!-- 选中态操作条：空间名称、简短介绍与明确「进入空间」按钮 -->
-          <div id="spacesSelectedPanel" class="spaces-selected-bar" hidden>
-            <div class="spaces-sel-info">
-              <span id="spacesSelCode" class="spaces-sel-code">01 / LAB</span>
-              <strong id="spacesSelTitle" class="spaces-sel-title">Lab · 实验工坊</strong>
-              <span id="spacesSelDesc" class="spaces-sel-desc"></span>
-            </div>
-            <div class="spaces-sel-actions">
-              <button id="spacesBackToPlan" class="spaces-sec-btn" type="button">返回全图</button>
-              <button id="spacesEnterBtn" class="spaces-enter-btn" type="button">进入空间</button>
-            </div>
-          </div>
-        </section>
-      </div>
+        <footer class="spaces-paper-actions">
+          <button type="button" data-waypoint="overview">返回 Overview 建筑全景沙盘</button>
+          <button type="button" data-waypoint="entrance">回到长廊入口</button>
+        </footer>
+      </section>
+      <section id="spacesSelectedPanel" class="spaces-paper-cutaway" aria-labelledby="spacesSelTitle" hidden>
+        <img id="spacesCutawayImg" alt="">
+        <div class="spaces-cutaway-copy">
+          <span id="spacesSelCode"></span>
+          <h3 id="spacesSelTitle"></h3>
+          <p id="spacesSelDesc"></p>
+          <button id="spacesEnterBtn" type="button">直达空间 →</button>
+        </div>
+      </section>
     </div>
   </div>
 
@@ -270,10 +301,10 @@
     </div>
   </div>
 
-  <!-- 底部六段式灵动岛导航：固定顺序 1.Lab / 2.Work / 3.Garden / 4.Notes / 5.About / 6.Corridor（不含 Entrance） -->
+  <!-- 底部空间导航：Lab & Works / Writing / Notes / About / Corridor -->
   <nav id="island" class="island" aria-label="底部六段式空间导航" hidden>
     <div id="islandPreview" class="island-preview" aria-hidden="true">
-      <img id="islandPreviewImg" class="island-preview-thumb" src="assets/doors/lab.jpg" alt="">
+      <img id="islandPreviewImg" class="island-preview-thumb" src="assets/doors/v29-lab.jpg" alt="">
       <div class="island-preview-meta">
         <strong id="islandPreviewTitle">Lab · 实验工坊</strong>
         <span id="islandPreviewDesc">AI 原型、在线 Demo、交互实验与 Vibe Coding 实践</span>
@@ -354,7 +385,7 @@
 
   <!-- WebGL 不可用时的优雅无障碍直达兜底 -->
   <div id="fallback" class="fallback-box" hidden>
-    <p>当前环境暂不支持复杂三维渲染，你可以按五个空间直接浏览全部作品、实验、笔记与个人介绍。</p>
+    <p>当前环境暂不支持复杂三维渲染，你可以按四个空间直接浏览全部作品、实验、笔记与个人介绍。</p>
     <button id="fallbackOpenIndex" type="button">按空间浏览全部内容</button>
   </div>
 
@@ -365,6 +396,7 @@
   <script src="interaction.js"></script>
   <script src="explore.js"></script>
   <script src="spaces-map.js"></script>
+  <script src="hero-collage.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
