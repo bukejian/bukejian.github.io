@@ -1,0 +1,202 @@
+{
+  "viewport": [
+    1280,
+    800
+  ],
+  "frames": {
+    "overview": {
+      "fps": 60,
+      "p50Ms": 16.7,
+      "p95Ms": 16.8,
+      "p99Ms": 16.8,
+      "maxMs": 16.8,
+      "drawCalls": 256,
+      "triangles": 699208
+    },
+    "foyer": {
+      "fps": 60,
+      "p50Ms": 16.7,
+      "p95Ms": 16.8,
+      "p99Ms": 16.8,
+      "maxMs": 17.2,
+      "drawCalls": 477,
+      "triangles": 1219878
+    },
+    "writing": {
+      "fps": 60,
+      "p50Ms": 16.7,
+      "p95Ms": 16.8,
+      "p99Ms": 16.8,
+      "maxMs": 16.8,
+      "drawCalls": 434,
+      "triangles": 1094740
+    },
+    "notes": {
+      "fps": 60,
+      "p50Ms": 16.7,
+      "p95Ms": 16.7,
+      "p99Ms": 16.7,
+      "maxMs": 16.7,
+      "drawCalls": 50,
+      "triangles": 136190
+    },
+    "about": {
+      "fps": 60,
+      "p50Ms": 16.7,
+      "p95Ms": 16.8,
+      "p99Ms": 16.8,
+      "maxMs": 16.8,
+      "drawCalls": 27,
+      "triangles": 150806
+    },
+    "explore": {
+      "fps": 60,
+      "p50Ms": 16.7,
+      "p95Ms": 16.8,
+      "p99Ms": 16.8,
+      "maxMs": 16.8,
+      "drawCalls": 28,
+      "triangles": 169670
+    }
+  },
+  "coldMs": 3993,
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 (0x00002584) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "entry": {
+    "descentMs": 1151,
+    "openFlightMs": 1234,
+    "firstHostAt": 0.401,
+    "doorAngles": [
+      8,
+      13,
+      78
+    ]
+  },
+  "heroAlpha": {
+    "screenshotCorners": {
+      "TL": {
+        "rect": [
+          384,
+          201,
+          392,
+          209
+        ],
+        "rgbDeltaMax": 0,
+        "white": 0,
+        "centerRgb": [
+          241,
+          231,
+          208
+        ]
+      },
+      "TR": {
+        "rect": [
+          790,
+          201,
+          798,
+          209
+        ],
+        "rgbDeltaMax": 0,
+        "white": 0,
+        "centerRgb": [
+          101,
+          94,
+          82
+        ]
+      },
+      "BL": {
+        "rect": [
+          384,
+          790,
+          392,
+          798
+        ],
+        "rgbDeltaMax": 0,
+        "white": 0,
+        "centerRgb": [
+          212,
+          176,
+          136
+        ]
+      },
+      "BR": {
+        "rect": [
+          790,
+          790,
+          798,
+          798
+        ],
+        "rgbDeltaMax": 0,
+        "white": 0,
+        "centerRgb": [
+          202,
+          166,
+          128
+        ]
+      }
+    },
+    "maxFramebufferRgba": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "titlePixelDelta": 0
+  },
+  "corridor": {
+    "centerlineYawDeg": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hoverYawDeg": 4.980205127606681,
+    "approachDeg": 35,
+    "roomClosedDeg": 0
+  },
+  "writingStops": [
+    [
+      5.65,
+      1.6800007261343912,
+      -11.180004697193835
+    ],
+    [
+      5.65,
+      1.61,
+      -15.86
+    ],
+    [
+      5.65,
+      1.63,
+      -18.57
+    ]
+  ],
+  "leftSeam": {
+    "gapPx": [
+      10.339,
+      11.649
+    ],
+    "cardBounds": [
+      15,
+      434
+    ]
+  },
+  "rightSeam": {
+    "gapPx": [
+      10.344,
+      11.653
+    ],
+    "cardBounds": [
+      846,
+      1265
+    ]
+  },
+  "sharedRestoreDriftM": 0.0,
+  "staticBytes": 113445561,
+  "warmMs": 2258,
+  "reducedMotion": {
+    "paint": 1,
+    "paperFadeMs": 250
+  },
+  "errors": [],
+  "notFound": []
+}

@@ -34,7 +34,7 @@
       side: -1,
       cover: 'assets/doors/lab.jpg',
       doorImg: 'assets/doors/v29-lab.jpg',
-      cutaway: 'assets/spaces/cutaway-lab.png',
+      cutaway: 'assets/spaces/cutaway-lab-v32.png',
       contentType: 'lab-works',
       contentIds: [
         'actape', 'snug', 'ai-workflow-delivery',
@@ -56,7 +56,7 @@
       side: 1,
       cover: 'assets/doors/courtyard.jpg',
       doorImg: 'assets/doors/v29-courtyard.jpg',
-      cutaway: 'assets/spaces/cutaway-courtyard.png',
+      cutaway: 'assets/spaces/cutaway-courtyard-v32.png',
       contentType: 'writing',
       contentIds: [
         'essay-chat-to-workbench', 'essay-agent-trust', 'research-vibe-coding',
@@ -78,7 +78,7 @@
       side: -1,
       cover: 'assets/doors/notes.jpg',
       doorImg: 'assets/doors/v29-notes.jpg',
-      cutaway: 'assets/spaces/cutaway-notes.png',
+      cutaway: 'assets/spaces/cutaway-notes-v32.png',
       contentType: 'note',
       contentIds: [
         'note-readwise-breakdown',
@@ -104,7 +104,7 @@
       side: -1,
       cover: 'assets/doors/about.jpg',
       doorImg: 'assets/doors/v29-about.jpg',
-      cutaway: 'assets/spaces/cutaway-about.png',
+      cutaway: 'assets/spaces/cutaway-about-v32.png',
       contentType: 'about',
       contentIds: ['about-me'],
     },

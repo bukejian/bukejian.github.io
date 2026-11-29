@@ -249,7 +249,7 @@ def corridor_motion(s, folder):
             "steadyGlanceX": round(after["doorGlanceX"], 4), "fps": fps}
 
 
-def verify_seam(s, room, side):
+def verify_seam(s, room, side, expected_cutaway=None):
     s.move(*s.center(f".spaces-map-room[data-room={room}]"))
     s.wait_js(f"document.querySelector('.spaces-layout').dataset.side === '{side}'")
     s.wait_js("document.querySelector('#spacesSelectedPanel').getAnimations().length === 0")
@@ -283,7 +283,7 @@ def verify_seam(s, room, side):
     assert 10 <= min(gaps) and max(gaps) <= 12, (min(gaps), max(gaps))
     assert all(b["top"] - a["bottom"] >= 12 for a, b in zip(layout["left"], layout["left"][1:])), layout
     s.wait_js("getComputedStyle(document.querySelector('.spaces-map-room[aria-pressed=true] .spaces-vignette-color')).clipPath === 'inset(0px)'")
-    assert f"cutaway-{room}.png?v=31" in layout["cutaway"], layout
+    assert (expected_cutaway or f"cutaway-{room}.png?v=31") in layout["cutaway"], layout
     bridge = layout["bridge"]
     s.move((bridge["left"] + bridge["right"]) / 2, (bridge["top"] + bridge["bottom"]) / 2)
     time.sleep(0.28)

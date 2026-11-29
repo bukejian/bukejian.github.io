@@ -8,7 +8,7 @@
   <link rel="icon" href="data:,">
   <link rel="preload" href="assets/fonts/InstrumentSerif-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="assets/fonts/InstrumentSerif-Italic.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="style.css?v=31">
+  <link rel="stylesheet" href="style.css?v=32">
 </head>
 <body data-mode="overview" data-nav-mode="guided">
   <canvas id="view" aria-label="Rizet Ngan AI 产品经理个人三维空间" tabindex="0"></canvas>
@@ -137,11 +137,13 @@
   </div>
 
   <button id="doorstepEnter" type="button" class="doorstep-enter" aria-label="Step Inside · 推门进入" hidden></button>
+  <button id="doorstepHint" class="spatial-hint doorstep-hint" type="button" hidden>点击大门或向下滚动 · 推门步入工坊</button>
   <aside id="doorPreview" class="door-preview" aria-labelledby="dpTitle" inert hidden>
     <span id="dpCode" class="dp-code"></span>
     <h3 id="dpTitle" class="dp-title"></h3>
     <p id="dpDesc" class="dp-desc"></p>
-    <button id="dpEnterBtn" class="dp-enter-btn" type="button">点击推门进入 <span aria-hidden="true">→</span></button>
+    <button id="dpEnterBtn" class="dp-enter-btn" type="button">进入空间 <span aria-hidden="true">→</span></button>
+    <button id="dpBackBtn" class="dp-back-btn" type="button">返回长廊 · Esc</button>
   </aside>
 
   <!-- 2.6 轻量级房间入场欢迎（出版物式短暂标题，不遮挡主要展品、不阻断任何交互） -->
@@ -164,12 +166,13 @@
     <span class="crosshair-dot"></span>
     <span id="crosshairLabel" class="crosshair-label" hidden></span>
   </div>
+  <p id="exploreKeys" class="spatial-hint explore-keys" hidden><kbd>WASD</kbd> 移动 · <kbd>Shift</kbd> 快跑 · <kbd>Space</kbd> 跳跃 · 滚轮切回导览 · <kbd>Esc</kbd> 释放鼠标</p>
 
   <!-- 第一人称 Explore 轻量鼠标接管降级条（仅 Pointer Lock 不可用或主动 Esc 释放时显现，不阻断 WASD 与左键拖动环视） -->
   <div id="exploreGate" class="explore-gate" role="region" aria-label="第一人称视角控制" hidden>
     <div class="explore-gate-meta">
       <span class="explore-gate-badge">Explore · 第一人称自由探索</span>
-      <span id="exploreGateKeys" class="explore-gate-keys">按住左键拖动环视 · WASD 移动 · Shift 跑步 · Space 跳跃 · 滚轮切回导览</span>
+      <span id="exploreGateKeys" class="explore-gate-keys">按住左键拖动环视</span>
     </div>
     <div class="explore-gate-actions">
       <button id="exploreStartBtn" class="explore-start-btn" type="button">接管鼠标控制</button>
@@ -376,12 +379,13 @@
 
   <script src="vendor/three-r128.min.js"></script>
   <script src="vendor/GLTFLoader-r128.js"></script>
-  <script src="content.js?v=31"></script>
+  <script src="vendor/RGBELoader-r128.js"></script>
+  <script src="content.js?v=32"></script>
   <script src="demos.js"></script>
-  <script src="interaction.js?v=31"></script>
-  <script src="explore.js?v=31"></script>
-  <script src="spaces-map.js?v=31"></script>
-  <script src="hero-collage.js?v=31"></script>
-  <script src="app.js?v=31"></script>
+  <script src="interaction.js?v=32"></script>
+  <script src="explore.js?v=32"></script>
+  <script src="spaces-map.js?v=32"></script>
+  <script src="hero-collage.js?v=32"></script>
+  <script src="app.js?v=32"></script>
 </body>
 </html>

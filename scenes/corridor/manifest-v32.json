@@ -1,0 +1,19 @@
+{
+  "version": "3.2",
+  "period": 30,
+  "groups": {
+    "floor": {
+      "file": "floor-v32.glb"
+    },
+    "walls": {
+      "file": "walls-v32.glb"
+    },
+    "roof": {
+      "file": "roof-v32.glb"
+    },
+    "props": {
+      "file": "props-v32.glb"
+    }
+  },
+  "foliage": "foliage-v32.glb"
+}

@@ -137,7 +137,7 @@
       const side = this.sides[id];
       this.layout.dataset.side = side;
       const image = this.overlay.querySelector('#spacesCutawayImg');
-      image.src = room.cutaway + (id === 'notes' || id === 'courtyard' ? '?v=31' : '');
+      image.src = room.cutaway + '?v=32';
       image.alt = room.label + ' 三维建筑剖面';
       this.overlay.querySelector('#spacesSelCode').textContent = room.num + ' / ' + room.code;
       this.overlay.querySelector('#spacesSelTitle').textContent = room.label + ' · ' + room.zh;

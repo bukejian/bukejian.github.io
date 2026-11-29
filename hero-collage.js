@@ -92,7 +92,10 @@
       this.layoutSpeech();
       window.addEventListener('resize', () => this.layoutSpeech());
 
-      this.renderer = new T.WebGLRenderer({ canvas: this.canvas, alpha: true, premultipliedAlpha: true, antialias: true });
+      this.renderer = new T.WebGLRenderer({
+        canvas: this.canvas, alpha: true, premultipliedAlpha: true,
+        antialias: true, powerPreference: 'high-performance',
+      });
       this.renderer.setClearColor(0x000000, 0);
       this.renderer.setSize(rig.size.width, rig.size.height, false);
       this.scene = new T.Scene();
@@ -118,8 +121,34 @@
       const plane = new T.Mesh(new T.PlaneGeometry(2, 2), material);
       plane.frustumCulled = false;
       this.scene.add(plane);
-      this.renderer.compile(this.scene, this.camera);
+      await this.warmPortrait();
       this.ready = true;
+    }
+
+    async warmPortrait() {
+      const gl = this.renderer.getContext();
+      for (let attempt = 0; attempt < 2; attempt++) {
+        if (gl.isContextLost()) {
+          await new Promise((resolve, reject) => {
+            const restored = () => {
+              clearTimeout(timeout);
+              resolve();
+            };
+            const timeout = setTimeout(() => {
+              this.canvas.removeEventListener('webglcontextrestored', restored);
+              reject(new Error('The welcome portrait WebGL context could not be restored'));
+            }, 8000);
+            this.canvas.addEventListener('webglcontextrestored', restored, { once: true });
+          });
+        }
+        try {
+          this.renderer.compile(this.scene, this.camera);
+        } catch (error) {
+          if (!gl.isContextLost()) throw error;
+        }
+        if (!gl.isContextLost()) return;
+      }
+      throw new Error('The welcome portrait WebGL context was lost during shader compilation');
     }
 
     layoutSpeech() {
@@ -177,7 +206,7 @@
       this.uniforms.wave.value = this.reduced ? 0 : Math.sin(greeting * Math.PI * 2) * Math.sin(greeting * Math.PI) * 0.095;
       this.uniforms.scarf.value = this.reduced ? 0 : Math.sin(t * 1.47) * 0.028;
       this.host.style.setProperty('--breathing', this.reduced ? 1 : 1 + Math.sin(t * Math.PI * 2 / 4.2) * 0.0035);
-      this.renderer.render(this.scene, this.camera);
+      if (!this.renderer.getContext().isContextLost()) this.renderer.render(this.scene, this.camera);
     }
   }
 
