@@ -1,0 +1,55 @@
+{
+  "version": "3.3",
+  "master": "assets/avatar-v33/host-v33-body.png",
+  "sketch": "assets/avatar-v33/host-v33-sketch.png",
+  "blink": "assets/avatar-v33/host-v33-blink.png",
+  "size": {
+    "width": 509,
+    "height": 998,
+    "aspect": 0.51
+  },
+  "anchorsNormalized": {
+    "faceCenter": {
+      "x": 0.6365,
+      "y": 0.1052
+    },
+    "leftEye": {
+      "x": 0.5922,
+      "y": 0.0937
+    },
+    "rightEye": {
+      "x": 0.6512,
+      "y": 0.0912
+    },
+    "speechBubbleTarget": {
+      "x": 0.742,
+      "y": 0.088
+    },
+    "welcomeElbowPivot": {
+      "x": 0.368,
+      "y": 0.275
+    },
+    "welcomeHandTip": {
+      "x": 0.072,
+      "y": 0.282
+    },
+    "scarfTailPivot": {
+      "x": 0.7229,
+      "y": 0.189
+    },
+    "scarfFringeEnd": {
+      "x": 0.6587,
+      "y": 0.52
+    },
+    "feetGroundY": 0.976
+  },
+  "heroFraming": {
+    "description": "In welcome cover state, crop naturally near lower coat/knees (~74% of master height visible above bottom edge) so character spans ~76% viewport height matching hero-layout-reference.png; full legs & boots remain intact for subtle parallax/camera motion.",
+    "visibleHeightRatio": 0.74,
+    "viewportHeightRatio": 0.76
+  },
+  "dualLayerScarf": true,
+  "body": "assets/avatar-v33/host-v33-body.png",
+  "scarf": "assets/avatar-v33/host-v33-scarf.png",
+  "scarfSketch": "assets/avatar-v33/host-v33-scarf-sketch.png"
+}

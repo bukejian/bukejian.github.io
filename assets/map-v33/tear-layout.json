@@ -1,0 +1,33 @@
+{
+  "centerMap": {
+    "file": "assets/map-v33/spaces-map-center.webp",
+    "width": 760,
+    "height": 1060,
+    "pad": 42
+  },
+  "leftCard": {
+    "file": "assets/map-v33/spaces-card-left.webp",
+    "width": 640,
+    "height": 760,
+    "pad": 42,
+    "topOffsetRatio": 0.1321
+  },
+  "rightCard": {
+    "file": "assets/map-v33/spaces-card-right.webp",
+    "width": 640,
+    "height": 760,
+    "pad": 42,
+    "topOffsetRatio": 0.1321
+  },
+  "seamFormula": {
+    "description": "When Left Card's right edge (x = CARD_W - pad) and Center Map's left edge (x = pad) are placed with a visible gap of 11px (CSS), the overlapping transparent padding boxes should sit at negative margin = -(2*pad_scaled - 11px). Exact same for Right Card.",
+    "padRatioToCenterWidth": 0.05526,
+    "recommendedVisibleGapPx": 11,
+    "roomSideMapping": {
+      "lab": "left",
+      "notes": "left",
+      "about": "left",
+      "courtyard": "right"
+    }
+  }
+}

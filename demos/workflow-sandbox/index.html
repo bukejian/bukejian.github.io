@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <link rel="icon" href="data:,">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>人机交接边界沙盒 — rizet ngan. Lab</title>
+  <link rel="stylesheet" href="../_shared/demo-base.css">
+  <style>
+    .steps { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
+    .step {
+      padding: 14px 16px; border-radius: 8px; background: var(--card);
+      border: 1px solid var(--border); transition: border-color 0.2s, background 0.2s;
+    }
+    .step.done { border-color: rgba(119, 128, 100, 0.55); background: rgba(242, 245, 239, 0.9); }
+    .step.paused { border-color: var(--terra); background: #fdf5f0; }
+    .step-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .risk { font-size: 12px; padding: 2px 9px; border-radius: 999px; }
+    .r-low { background: var(--olive-soft); color: var(--olive); }
+    .r-mid { background: rgba(168, 132, 72, 0.16); color: #7a5a24; }
+    .r-high { background: var(--terra-soft); color: var(--terra); }
+    .st { margin-left: auto; font-size: 12.5px; color: var(--ink-muted); }
+    .desc { margin: 6px 0 0; font-size: 13px; color: var(--ink-muted); }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <header class="demo-standalone-header">
+    <a class="demo-brand" href="../../index.html">rizet ngan<span>.</span></a>
+    <a class="demo-back" href="../../index.html#experiment/workflow-sandbox">返回实验工坊</a>
+  </header>
+  <main class="wrap">
+    <div class="head-row">
+      <span class="badge warm">Lab 在线交互原型 · Agent 授权策略模拟</span>
+      <span style="font-size:12.5px;color:var(--ink-muted)">切换三种授权模式，体会多步任务中的信任边界</span>
+    </div>
+    <h1>人机交接边界沙盒</h1>
+    <p class="lead">围绕「可逆性 × 影响半径」测试 Agent 自动执行与人工检查点策略：比较全自动黑箱、高风险停顿与逐步审批三种真实体感。</p>
+
+    <div class="tab-row" id="policies"></div>
+    <div class="steps" id="steps"></div>
+    <div class="actions">
+      <button type="button" class="btn-primary" id="runBtn">模拟执行任务流</button>
+      <span id="summary" style="font-size:13.5px;color:var(--ink-body)"></span>
+    </div>
+  </main>
+  <script>
+    if (new URLSearchParams(location.search).get('embed') === '1') document.body.classList.add('is-embedded');
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && window.parent !== window) window.parent.postMessage({ type: 'rizet-demo-close' }, '*');
+    });
+
+    const POLICIES = [
+      { id: 'auto', label: '全自动黑箱（不暂停）' },
+      { id: 'balanced', label: '关键节点确认（推荐边界）' },
+      { id: 'manual', label: '逐步人工确认（高打断）' },
+    ];
+    const STEPS = [
+      { name: '01 · 扫描本周用户反馈与工单记录', risk: 'low', riskLabel: '只读 · 可逆', desc: '仅读取本地与项目看板，不产生外部影响。' },
+      { name: '02 · 归类高频痛点并生成评审草稿', risk: 'low', riskLabel: '本地草稿', desc: '写入本地草稿文件，随时可覆盖或丢弃。' },
+      { name: '03 · 批量更新看板 14 张任务卡状态', risk: 'mid', riskLabel: '团队可见变更', desc: '改变团队共享看板视图，需要留痕并支持一键撤销。' },
+      { name: '04 · 向外部 28 位试用客户发送更新邮件', risk: 'high', riskLabel: '外部 · 不可逆', desc: '一旦发出无法撤回，直接影响品牌与客户信任。' },
+    ];
+
+    let policy = 'balanced';
+    let statuses = STEPS.map(() => 'idle');
+    const polHost = document.getElementById('policies');
+    const stepHost = document.getElementById('steps');
+    const runBtn = document.getElementById('runBtn');
+    const summary = document.getElementById('summary');
+
+    function needsPause(s) {
+      if (policy === 'auto') return false;
+      if (policy === 'manual') return true;
+      return s.risk === 'high';
+    }
+
+    function render() {
+      polHost.innerHTML = POLICIES.map(p =>
+        `<button type="button" class="tab ${p.id === policy ? 'is-active' : ''}" data-p="${p.id}">${p.label}</button>`
+      ).join('');
+
+      stepHost.innerHTML = STEPS.map((s, i) => {
+        const st = statuses[i];
+        const stTxt = st === 'done' ? '已自动完成' : st === 'paused' ? '已停顿 · 等待人工拍板' : '待执行';
+        return `<div class="step ${st === 'done' ? 'done' : st === 'paused' ? 'paused' : ''}">
+          <div class="step-top">
+            <strong>${s.name}</strong>
+            <span class="risk r-${s.risk}">${s.riskLabel}</span>
+            <span class="st">${stTxt}</span>
+          </div>
+          <p class="desc">${s.desc}</p>
+          ${st === 'paused' ? `<div style="margin-top:10px"><button type="button" class="btn-warm" data-confirm="${i}">核对摘要无误，授权继续</button></div>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    function stepForward(fromIdx) {
+      for (let i = fromIdx; i < STEPS.length; i++) {
+        if (needsPause(STEPS[i])) {
+          statuses[i] = 'paused';
+          render();
+          summary.textContent = `停顿在「${STEPS[i].name}」：先展示摘要再授权，避免不可逆外部事故。`;
+          return;
+        }
+        statuses[i] = 'done';
+      }
+      render();
+      summary.textContent = policy === 'auto'
+        ? '4 步全部静默完成（速度快，但外部发信未做二次核对，一旦内容有误代价极高）。'
+        : policy === 'balanced'
+          ? '低风险步骤静默推进，高风险外部动作清晰确认——兼顾执行效率与安心感。'
+          : '4 步全部确认完成（最安全，但前 3 步高频确认明显打断了心流）。';
+    }
+
+    polHost.addEventListener('click', e => {
+      const b = e.target.closest('[data-p]');
+      if (!b) return;
+      policy = b.dataset.p;
+      statuses = STEPS.map(() => 'idle');
+      summary.textContent = '';
+      render();
+    });
+    stepHost.addEventListener('click', e => {
+      const b = e.target.closest('[data-confirm]');
+      if (!b) return;
+      const idx = +b.dataset.confirm;
+      statuses[idx] = 'done';
+      stepForward(idx + 1);
+    });
+    runBtn.onclick = () => {
+      statuses = STEPS.map(() => 'idle');
+      stepForward(0);
+    };
+    render();
+  </script>
+</body>
+</html>

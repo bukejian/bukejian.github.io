@@ -1,0 +1,20 @@
+{
+  "version": "3.3",
+  "period": 30,
+  "groups": {
+    "floor": {
+      "file": "floor-v33.glb"
+    },
+    "walls": {
+      "file": "walls-v33.glb"
+    },
+    "roof": {
+      "file": "roof-v33.glb"
+    },
+    "props": {
+      "file": "props-v33.glb"
+    }
+  },
+  "foliage": "foliage-v33.glb",
+  "leafInstances": "foliage-instances-v33.bin"
+}
