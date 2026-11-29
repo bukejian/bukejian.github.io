@@ -1166,61 +1166,57 @@ body:not([data-mode="overview"]) .overview-hint {
   color: var(--paper);
 }
 
-/* ==================== 底部唯一导航：六节点暖润灵动岛（单容器形变） ==================== */
+/* ==================== 底部唯一导航：五节点暖润灵动岛（常驻双行胶囊 + 悬停柔和展开预览） ==================== */
 .island {
   position: fixed;
   left: 50%;
-  bottom: 20px;
+  bottom: 24px;
   transform: translateX(-50%);
   z-index: 14;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  background: rgba(245, 242, 234, 0.90);
-  border: 1px solid var(--border-warm);
-  border-radius: 26px;
+  align-items: stretch;
+  background: rgba(246, 237, 221, 0.93);
+  border: 1px solid rgba(249, 238, 227, 0.72);
+  border-radius: 28px;
   backdrop-filter: blur(16px);
-  box-shadow: 0 12px 34px rgba(41, 42, 37, 0.15), inset 0 1px 0 rgba(255, 253, 248, 0.78);
+  box-shadow: 0 12px 34px rgba(41, 42, 37, 0.14), inset 0 1px 0 rgba(255, 253, 248, 0.82);
   color: var(--ink);
   max-width: calc(100vw - 24px);
   overflow: hidden;
   transition:
-    border-radius 0.42s var(--ease-spring),
-    box-shadow 0.36s var(--ease-soft),
-    background 0.28s ease,
-    opacity 0.28s ease,
-    transform 0.34s var(--ease-spring);
+    border-radius 0.34s var(--ease-spring),
+    box-shadow 0.32s var(--ease-soft),
+    background 0.24s ease,
+    opacity 0.28s ease;
 }
 
-.island.is-expanded {
-  background: rgba(248, 246, 240, 0.96);
+.island.has-preview {
+  background: rgba(248, 243, 233, 0.97);
   border-radius: 22px;
-  box-shadow: 0 18px 48px rgba(41, 42, 37, 0.20), inset 0 1px 0 rgba(255, 253, 248, 0.88);
+  box-shadow: 0 18px 46px rgba(41, 42, 37, 0.18), inset 0 1px 0 rgba(255, 253, 248, 0.90);
 }
 
-/* 胶囊内部柔和微预览条（仅在展开且悬停某一项时在胶囊内部平滑延展，绝不同时展开六张大图） */
+/* 顶部柔和预览条：平时收起为 0，悬停某空间按钮时原地向上平滑延展，底部按钮行位置纹丝不动 */
 .island-preview {
   display: flex;
   align-items: center;
   gap: 12px;
   width: 100%;
-  max-width: 0;
   max-height: 0;
   opacity: 0;
-  padding: 0;
+  padding: 0 16px;
   overflow: hidden;
   border-bottom: 1px solid transparent;
   transition:
-    max-width 0.36s var(--ease-spring),
-    max-height 0.32s var(--ease-spring),
-    opacity 0.24s ease,
-    padding 0.32s var(--ease-spring),
-    border-color 0.24s ease;
+    max-height 0.30s var(--ease-spring),
+    opacity 0.22s ease,
+    padding 0.30s var(--ease-spring),
+    border-color 0.22s ease;
 }
 
-.island.is-expanded.has-preview .island-preview {
-  max-width: 760px;
-  max-height: 68px;
+.island.has-preview .island-preview {
+  max-height: 66px;
   opacity: 1;
   padding: 10px 16px 9px;
   border-bottom-color: var(--border-subtle);
@@ -1267,87 +1263,10 @@ body:not([data-mode="overview"]) .overview-hint {
   padding: 4px 5px;
 }
 
-/* 静默状态：单一小胶囊，含六个小点且每个点自带极简短文字标签 */
-.island-compact {
-  display: inline-flex;
-  align-items: center;
-  gap: 11px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  white-space: nowrap;
-  max-width: 440px;
-  opacity: 1;
-  overflow: hidden;
-  cursor: pointer;
-  transition:
-    max-width 0.38s var(--ease-spring),
-    opacity 0.2s ease,
-    padding 0.38s var(--ease-spring);
-}
-
-.island.is-expanded .island-compact {
-  max-width: 0;
-  opacity: 0;
-  padding: 6px 0;
-  pointer-events: none;
-}
-
-.island-pill-node {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--ink-muted);
-  opacity: 0.62;
-  transition: opacity 0.22s ease, color 0.22s ease;
-}
-
-.island-pill-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--stone);
-  flex-shrink: 0;
-  transition: background 0.22s ease, transform 0.22s var(--ease-spring);
-}
-
-.island-pill-txt {
-  font-family: var(--font-sans-en);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-}
-
-.island-pill-node.is-active {
-  color: var(--ink);
-  opacity: 1;
-}
-
-.island-pill-node.is-active .island-pill-dot {
-  background: var(--terra);
-  transform: scale(1.25);
-}
-
-.island-pill-node.is-active .island-pill-txt {
-  font-weight: 600;
-}
-
 .island-list {
   display: flex;
   align-items: center;
   gap: 3px;
-  max-width: 0;
-  opacity: 0;
-  overflow: hidden;
-  pointer-events: none;
-  transition:
-    max-width 0.44s var(--ease-spring),
-    opacity 0.28s ease;
-}
-
-.island.is-expanded .island-list {
-  max-width: 820px;
-  opacity: 1;
-  pointer-events: auto;
 }
 
 .island-item {
@@ -1356,35 +1275,19 @@ body:not([data-mode="overview"]) .overview-hint {
   align-items: center;
   justify-content: center;
   gap: 1px;
-  padding: 7px 13px;
-  border-radius: 16px;
+  padding: 7px 14px;
+  border-radius: 22px;
   white-space: nowrap;
   color: var(--ink);
-  transform: scale(0.92);
-  opacity: 0;
+  cursor: pointer;
   transition:
-    transform 0.38s var(--ease-spring),
-    opacity 0.28s ease,
     background 0.2s ease,
     color 0.2s ease;
 }
 
-.island.is-expanded .island-item {
-  transform: scale(1);
-  opacity: 1;
-}
-
-/* 由中心（第 3、4 项）向两侧平滑离心舒展 */
-.island.is-expanded .island-item:nth-child(3),
-.island.is-expanded .island-item:nth-child(4) { transition-delay: 0.02s; }
-.island.is-expanded .island-item:nth-child(2),
-.island.is-expanded .island-item:nth-child(5) { transition-delay: 0.055s; }
-.island.is-expanded .island-item:nth-child(1),
-.island.is-expanded .island-item:nth-child(6) { transition-delay: 0.09s; }
-
 .island-item:hover,
 .island-item:focus-visible {
-  background: rgba(89, 69, 54, 0.10);
+  background: rgba(89, 69, 54, 0.11);
 }
 
 .island-item.is-active {
@@ -2341,16 +2244,7 @@ body[data-mode="overview"] .island {
     max-width: calc(100vw - 16px);
   }
 
-  .island-compact {
-    gap: 7px;
-    padding: 6px 10px;
-  }
-
-  .island-pill-txt {
-    font-size: 10.5px;
-  }
-
-  .island.is-expanded .island-list {
+  .island-list {
     max-width: calc(100vw - 22px);
     overflow-x: auto;
     scrollbar-width: none;
@@ -4446,28 +4340,16 @@ body:has(#heroCollageStage:not([hidden])) #view { filter: brightness(1.1) sepia(
 .collage-arcade { width: 63%; right: 7%; bottom: 7.1%; }
 
 @media (min-width: 1100px) {
-  body[data-mode="guided"] .topbar { padding: 2.2vh 1.65vw; }
-  body[data-mode="guided"] .topbar button { box-shadow: none; }
-  body[data-mode="guided"] :is(.brand, .mode-switch, .spaces-trigger, .island) {
+  .topbar { padding: 2.2vh 1.65vw; }
+  .topbar button { box-shadow: none; }
+  :is(.brand, .mode-switch, .spaces-trigger) {
     border-color: #f9eee39e;
     background: #f6eddded;
   }
-  body[data-mode="guided"] .topbar-left,
-  body[data-mode="guided"] .topbar-right { gap: 0.65vw; }
-  body[data-mode="guided"] .brand { font-size: clamp(22px, 1.68vw, 32px); }
-  body[data-mode="guided"] .mode-btn.is-active { background: #29251f; color: #fff8eb; }
-  body[data-mode="guided"] .island:not(.is-expanded) { bottom: 4vh; border-radius: 999px; }
-  body[data-mode="guided"] .island-compact { max-width: none; gap: 0.9vw; padding: 1.34vh 1.1vw; }
-  body[data-mode="guided"] .island.is-expanded .island-compact { max-width: 0; padding-inline: 0; }
-  body[data-mode="guided"] .island-pill-txt { font-size: clamp(11px, 1.03vw, 20px); }
-  body[data-mode="guided"] .island-pill-node { gap: 0.4vw; opacity: 1; color: #332d24; }
-  body[data-mode="guided"] .island-pill-node:not(.is-active) .island-pill-dot { display: none; }
-  body[data-mode="guided"] .island-pill-node + .island-pill-node::before {
-    content: "·";
-    margin-right: 0.48vw;
-    font-size: 0.85em;
-  }
-  body[data-mode="guided"] .island-pill-node.is-active .island-pill-dot { background: #29251f; }
+  .topbar-left,
+  .topbar-right { gap: 0.65vw; }
+  .brand { font-size: clamp(22px, 1.68vw, 32px); }
+  .mode-btn.is-active { background: #29251f; color: #fff8eb; }
 }
 
 @media (min-width: 961px) and (max-width: 1500px) {

@@ -1199,6 +1199,12 @@
   let corridorParallaxX = 0;
   let corridorParallaxY = 0;
   let doorGlanceX = 0;
+  let lastCorridorWheelAt = 0;
+  const DOOR_DETENT_PEAK = 3.15;
+  const DOOR_DETENT_HALF = 1.65;
+  const DOOR_DETENT_DAMP = 0.62; // 门前黄金区滚轮步长平滑降至 0.38x，柔缓冲不卡死
+  const DOOR_PASSIVE_GLANCE_DEG = 2.8; // 被动引导看门偏头严格 < 3°
+  const DOOR_SNAP_HALF = 0.90; // 停滚轻磁吸捕获区：ahead ∈ [2.25, 4.05]
   let doorPause = null;
   let activeDoorTarget = null;
   const doorFocus = {
@@ -2519,18 +2525,11 @@
   ];
 
   const islandEl = $('#island');
-  const islandCompact = $('#islandCompact');
   const islandList = $('#islandList');
   let islandExpanded = false;
   let islandCloseTimer = 0;
 
   for (const node of ISLAND_NODES) {
-    const pill = document.createElement('span');
-    pill.className = 'island-pill-node';
-    pill.dataset.node = node.id;
-    pill.innerHTML = `<i class="island-pill-dot" aria-hidden="true"></i><span class="island-pill-txt">${node.shortLabel}</span>`;
-    islandCompact.append(pill);
-
     const item = document.createElement('button');
     item.type = 'button';
     item.className = 'island-item';
@@ -2538,8 +2537,10 @@
     item.dataset.room = node.id;
     item.setAttribute('role', 'listitem');
     item.innerHTML = `<span class="island-item-en">${node.label}</span><span class="island-item-zh">${node.zh}</span>`;
-    item.addEventListener('pointerenter', () => showIslandPreview(node));
-    item.addEventListener('focus', () => { expandIsland(); showIslandPreview(node); });
+    item.addEventListener('pointerenter', e => {
+      if (e.pointerType === 'mouse') showIslandPreview(node);
+    });
+    item.addEventListener('focus', () => showIslandPreview(node));
     item.addEventListener('click', () => {
       collapseIsland(true);
       if (node.id === 'corridor') {
@@ -2556,11 +2557,13 @@
   }
 
   function showIslandPreview(node) {
-    if (!islandExpanded) return;
+    if (islandEl.hidden) return;
+    clearTimeout(islandCloseTimer);
+    islandExpanded = true;
     $('#islandPreviewImg').src = node.doorImg;
     $('#islandPreviewTitle').textContent = `${node.label} · ${node.zh}`;
     $('#islandPreviewDesc').textContent = node.shortDesc || node.shortPreview || '';
-    islandEl.classList.add('has-preview');
+    islandEl.classList.add('is-expanded', 'has-preview');
   }
 
   function hideIslandPreview() {
@@ -2570,9 +2573,8 @@
   function expandIsland() {
     clearTimeout(islandCloseTimer);
     if (islandExpanded || islandEl.hidden) return;
-    islandExpanded = true;
-    islandEl.classList.add('is-expanded');
-    islandCompact.setAttribute('aria-expanded', 'true');
+    const activeNode = ISLAND_NODES.find(n => n.id === currentIslandNodeId()) || ISLAND_NODES[0];
+    showIslandPreview(activeNode);
   }
 
   function collapseIsland(immediate = false) {
@@ -2580,32 +2582,16 @@
     const doClose = () => {
       islandExpanded = false;
       islandEl.classList.remove('is-expanded', 'has-preview');
-      islandCompact.setAttribute('aria-expanded', 'false');
     };
     if (immediate) doClose();
-    else islandCloseTimer = setTimeout(doClose, 260);
+    else islandCloseTimer = setTimeout(doClose, 180);
   }
 
-  islandEl.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') expandIsland(); });
   islandEl.addEventListener('pointerleave', e => {
     if (e.pointerType === 'mouse') {
-      hideIslandPreview();
       collapseIsland(false);
     }
   });
-  islandCompact.addEventListener('click', e => {
-    e.stopPropagation();
-    if (islandExpanded) collapseIsland(true);
-    else expandIsland();
-  });
-  islandCompact.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      if (islandExpanded) collapseIsland(true);
-      else expandIsland();
-    }
-  });
-  islandEl.addEventListener('focusin', () => expandIsland());
   islandEl.addEventListener('focusout', () => {
     islandCloseTimer = setTimeout(() => {
       if (!islandEl.contains(document.activeElement) && !islandEl.matches(':hover')) collapseIsland(true);
@@ -2630,9 +2616,6 @@
 
   function updateIslandState() {
     const activeId = currentIslandNodeId();
-    islandCompact.querySelectorAll('.island-pill-node').forEach(el => {
-      el.classList.toggle('is-active', el.dataset.node === activeId);
-    });
     islandList.querySelectorAll('.island-item').forEach(btn => {
       const active = btn.dataset.node === activeId;
       btn.classList.toggle('is-active', active);
@@ -2853,6 +2836,34 @@
     return t * t * (3 - 2 * t);
   }
 
+  function getCorridorDoorDetent(z) {
+    let best = null;
+    for (const seg of pool) {
+      if (!seg.group.visible) continue;
+      for (const pivot of seg.doors) {
+        const data = pivot.userData;
+        const worldZ = data.stationZ + seg.group.position.z;
+        const ahead = z - worldZ;
+        const dist = Math.abs(ahead - DOOR_DETENT_PEAK);
+        if (dist >= DOOR_DETENT_HALF) continue;
+        if (!best || dist < best.dist) {
+          const bell = 0.5 * (1 + Math.cos((Math.PI * dist) / DOOR_DETENT_HALF));
+          best = {
+            doorId: data.doorId,
+            side: data.side,
+            worldZ,
+            ahead,
+            dist,
+            bell,
+            damping: 1 - DOOR_DETENT_DAMP * bell,
+            snapZ: worldZ + DOOR_DETENT_PEAK,
+          };
+        }
+      }
+    }
+    return best;
+  }
+
   function updateDoorFocus(dt) {
     const inFoyer = !foyerPassedOnce && ENTRANCE_VIEW_Z - pos.z < FOYER_CLEAR_DISTANCE;
     const allowed = !transition && !isOverlayBlocking3D() && !islandExpanded && !inFoyer;
@@ -2882,12 +2893,21 @@
     }
 
     const glanceDistance = 14;
-    const glanceWeight = choice?.hovered && mode === 'guided'
+    const hoverWeight = choice?.hovered && mode === 'guided'
       ? (1 - smoothstep(5.5, 6.5, choice.distance))
       : 0;
+    let passiveWeight = 0;
+    if (choice && mode === 'guided' && !choice.hovered) {
+      const pDist = Math.abs(choice.ahead - DOOR_DETENT_PEAK);
+      if (pDist < 1.60) {
+        passiveWeight = 0.5 * (1 + Math.cos((Math.PI * pDist) / 1.60));
+      }
+    }
     const side = choice?.pivot.userData.side || 0;
-    const targetGlanceX = side * Math.tan(6 * DEG) * glanceDistance * glanceWeight;
-    const rate = Math.abs(targetGlanceX) > Math.abs(doorGlanceX) && targetGlanceX * doorGlanceX >= 0 ? 2.0 : 5.0;
+    const hoverGlanceX = side * Math.tan(6 * DEG) * glanceDistance * hoverWeight;
+    const passiveGlanceX = side * Math.tan(DOOR_PASSIVE_GLANCE_DEG * DEG) * glanceDistance * passiveWeight;
+    const targetGlanceX = hoverWeight > 0 ? hoverGlanceX : passiveGlanceX;
+    const rate = Math.abs(targetGlanceX) > Math.abs(doorGlanceX) && targetGlanceX * doorGlanceX >= 0 ? 2.4 : 4.2;
     doorGlanceX = lerp(doorGlanceX, reduced ? 0 : targetGlanceX, 1 - Math.exp(-dt * rate));
     if (!choice) {
       doorFocus.state = 'IDLE';
@@ -5135,8 +5155,22 @@
       return;
     }
     dismissCorridorGuide();
-    const nextP = targetP + step;
+    let nextP = targetP;
+    if (foyerPassedOnce) {
+      // 物理子步积分 + 快速大滑自动破阻：轻滚享受门前 0.38x 缓冲，大力度快滑绝不拖泥带水
+      const flickRelief = smoothstep(360, 860, Math.abs(deltaY));
+      const effDamp = DOOR_DETENT_DAMP * (1 - 0.88 * flickRelief);
+      const subSteps = 8;
+      const sub = step / subSteps;
+      for (let i = 0; i < subSteps; i++) {
+        const d = getCorridorDoorDetent(curvePoint(nextP).z);
+        nextP += d ? sub * (1 - effDamp * d.bell) : sub;
+      }
+    } else {
+      nextP = targetP + step;
+    }
     targetP = foyerPassedOnce ? nextP : Math.max(progressFor(ENTRANCE_VIEW_Z), nextP);
+    lastCorridorWheelAt = now;
   }
 
   function onSceneWheel(e) {
@@ -5729,6 +5763,15 @@
         look.copy(doorPause.toLook);
         camera.lookAt(look);
       } else {
+        if (!reduced && foyerPassedOnce && lastCorridorWheelAt > 0
+            && performance.now() - lastCorridorWheelAt >= 220
+            && Math.abs(targetP - p) < 0.012) {
+          const restDetent = getCorridorDoorDetent(curvePoint(targetP).z);
+          if (restDetent && restDetent.dist < DOOR_SNAP_HALF) {
+            const snapP = progressFor(restDetent.snapZ);
+            targetP = lerp(targetP, snapP, 1 - Math.exp(-dt * 2.8));
+          }
+        }
         p = reduced ? targetP : lerp(p, targetP, 1 - Math.exp(-dt * 3.4));
         const railPos = curvePoint(p);
         syncSegments(railPos.z, false);
@@ -6009,6 +6052,7 @@
       setModeUI('guided');
       doorPause = null;
       room = null;
+      lastCorridorWheelAt = 0;
       p = targetP = progressFor(z);
 
       activeDoorTarget = null;

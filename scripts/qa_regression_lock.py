@@ -55,7 +55,7 @@ def cold_start(browser, metrics):
     assets = transfer(browser)
     size = sum(asset["transferSize"] for asset in assets)
     assert 0 < size <= 45_000_000, size
-    assert any(asset["path"] == "/sound-foley.js?v=333" for asset in assets), assets
+    assert any(asset["path"] == "/sound-foley.js?v=340" for asset in assets), assets
     assert browser.ev("RizetFoley.state === 'locked' && __qaAudioNodes === 0")
     metrics["coldTransferBytes"] = size
     metrics["fps"] = {"overview": frames(browser)}
