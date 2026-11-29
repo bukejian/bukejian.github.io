@@ -192,7 +192,7 @@
       material.envMap = environment;
       material.envMapIntensity = material.metalness > .6 ? .46 : .28;
       if (material.name === 'Walnut · oiled') material.color.multiplyScalar(.82);
-      if (material.transmission > 0) {
+      if (material.transmission > 0 || /clear window glass/i.test(material.name || '')) {
         // Thin planar glazing uses reflected light without r128's solid refraction buffer.
         material.transmission = 0;
         material.ior = 1.47;
@@ -502,7 +502,11 @@
         }
         if (nm.startsWith('LabClearGlass_')) {
           applyArchitecturalReflections(o, architecturalEnvironment);
+          o.material.transparent = true;
+          o.material.opacity = 0.12;
+          o.material.depthWrite = false;
           o.material.side = T.DoubleSide;
+          o.material.needsUpdate = true;
           return;
         }
         const old = o.material;
