@@ -8,7 +8,7 @@
   <link rel="icon" href="data:,">
   <link rel="preload" href="assets/fonts/InstrumentSerif-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="assets/fonts/InstrumentSerif-Italic.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=31">
 </head>
 <body data-mode="overview" data-nav-mode="guided">
   <canvas id="view" aria-label="Rizet Ngan AI 产品经理个人三维空间" tabindex="0"></canvas>
@@ -62,9 +62,6 @@
     <div class="topbar-left">
       <button id="home" class="brand" type="button" data-tooltip="返回建筑全景沙盘" aria-label="Rizet Ngan — 返回建筑全景沙盘">
         Rizet Ngan
-      </button>
-      <button id="overviewBackBtn" class="overview-back-btn" type="button" aria-label="返回建筑全景沙盘" hidden>
-        Spatial Experience 3.0
       </button>
       <div id="roomBar" class="room-bar" hidden>
         <button id="roomBack" class="room-back" type="button" aria-label="返回长廊">← 返回长廊</button>
@@ -139,25 +136,12 @@
     <span id="corridorGuideText">滚动前进 · 移动鼠标观察</span>
   </div>
 
-  <!-- 2.7 复用式贴门建筑门牌（APPROACHING 渐进紧凑提示 → ALIGNING 正面镜头对齐 → PREVIEW 同块门牌原地扩展为完整正面预览） -->
-  <aside id="doorPreview" class="door-preview" data-stage="compact" role="region" aria-label="房门房间信息" hidden>
-    <div class="dp-head">
-      <span id="dpCode" class="dp-code">01 / LAB</span>
-      <span id="dpSubEn" class="dp-suben">AI Experiments</span>
-      <button id="dpCloseBtn" class="dp-close-btn" type="button" aria-label="关闭门前预览">×</button>
-    </div>
-    <div class="dp-name-row">
-      <span id="dpEn" class="dp-en">Lab</span>
-      <span id="dpZh" class="dp-zh">实验工坊</span>
-    </div>
-    <h3 id="dpTitle" class="dp-title" hidden>Lab · 实验工坊</h3>
-    <p id="dpCompactHint" class="dp-compact-hint"></p>
+  <button id="doorstepEnter" type="button" class="doorstep-enter" aria-label="Step Inside · 推门进入" hidden></button>
+  <aside id="doorPreview" class="door-preview" aria-labelledby="dpTitle" inert hidden>
+    <span id="dpCode" class="dp-code"></span>
+    <h3 id="dpTitle" class="dp-title"></h3>
     <p id="dpDesc" class="dp-desc"></p>
-    <p id="dpHighlights" class="dp-highlights"></p>
-    <div class="dp-footer">
-      <button id="dpEnterBtn" class="dp-enter-btn" type="button">进入空间 →</button>
-      <span id="dpHint" class="dp-hint">再次向下滚动进入</span>
-    </div>
+    <button id="dpEnterBtn" class="dp-enter-btn" type="button">点击推门进入 <span aria-hidden="true">→</span></button>
   </aside>
 
   <!-- 2.6 轻量级房间入场欢迎（出版物式短暂标题，不遮挡主要展品、不阻断任何交互） -->
@@ -265,6 +249,7 @@
           <button type="button" data-waypoint="entrance">回到长廊入口</button>
         </footer>
       </section>
+      <div id="spacesSeamBridge" class="spaces-seam-bridge" aria-hidden="true" hidden></div>
       <section id="spacesSelectedPanel" class="spaces-paper-cutaway" aria-labelledby="spacesSelTitle" hidden>
         <img id="spacesCutawayImg" alt="">
         <div class="spaces-cutaway-copy">
@@ -391,12 +376,12 @@
 
   <script src="vendor/three-r128.min.js"></script>
   <script src="vendor/GLTFLoader-r128.js"></script>
-  <script src="content.js"></script>
+  <script src="content.js?v=31"></script>
   <script src="demos.js"></script>
-  <script src="interaction.js"></script>
-  <script src="explore.js"></script>
-  <script src="spaces-map.js"></script>
-  <script src="hero-collage.js"></script>
-  <script src="app.js"></script>
+  <script src="interaction.js?v=31"></script>
+  <script src="explore.js?v=31"></script>
+  <script src="spaces-map.js?v=31"></script>
+  <script src="hero-collage.js?v=31"></script>
+  <script src="app.js?v=31"></script>
 </body>
 </html>

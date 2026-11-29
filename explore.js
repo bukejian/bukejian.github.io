@@ -66,9 +66,9 @@
   }
   WALL_COLLIDERS.push({ minX: 1.96, maxX: 2.52, minZ: -19.05, maxZ: -17.25, kind: 'wall' });
   WALL_COLLIDERS.push({ minX: 1.96, maxX: 2.52, minZ: -14.75, maxZ: -12.95, kind: 'wall' });
-  // Garden 庭院结构边界（2.5 已彻底删除原水池整体 AABB，东缘保持视觉开放；仅保留南北实体矮墙与远景真实赤陶墙碰撞）
-  WALL_COLLIDERS.push({ minX: 2.20, maxX: 4.38, minZ: -19.10, maxZ: -18.75, kind: 'wall' });
-  WALL_COLLIDERS.push({ minX: 2.20, maxX: 4.38, minZ: -13.25, maxZ: -12.90, kind: 'wall' });
+  // The writing gallery has a 1.32 m opening aligned with the corridor door.
+  WALL_COLLIDERS.push({ minX: 2.38, maxX: 2.64, minZ: -21.98, maxZ: -16.30, kind: 'wall' });
+  WALL_COLLIDERS.push({ minX: 2.38, maxX: 2.64, minZ: -14.98, maxZ: -12.50, kind: 'wall' });
   WALL_COLLIDERS.push({ minX: 11.30, maxX: 11.80, minZ: -31.0, maxZ: -1.0, kind: 'wall' });
 
   // 大型家具简化碰撞体（植物、陶罐、小装饰不做阻挡，彻底避免移动卡顿）
@@ -78,17 +78,13 @@
     { id: 'lab-shelf', minX: -7.02, maxX: -6.48, minZ: -6.78, maxZ: -5.68, kind: 'furniture' },
     // 01 造物工坊北翼：中央过程档案长桌
     { id: 'work-plinth', minX: -5.76, maxX: -4.96, minZ: -11.20, maxZ: -8.80, kind: 'furniture' },
-    // 02 思考庭院：北端主展墙 & 精算位移双展架（1.350m 净空）& 东侧双翼独立展碑 & 卫星桌 & 雕塑石
-    { id: 'garden-north-wall', minX: 2.38, maxX: 4.44, minZ: -19.12, maxZ: -18.80, kind: 'furniture' },
-    { id: 'garden-frame-north', minX: 4.029, maxX: 4.371, minZ: -18.037, maxZ: -16.495, kind: 'furniture' },
-    { id: 'garden-frame-south', minX: 4.029, maxX: 4.371, minZ: -15.145, maxZ: -13.563, kind: 'furniture' },
-    { id: 'garden-south-bench', minX: 2.66, maxX: 3.74, minZ: -13.42, maxZ: -12.96, kind: 'furniture' },
-    { id: 'garden-stele-snug', minX: 6.72, maxX: 7.72, minZ: -17.85, maxZ: -16.85, kind: 'furniture' },
-    { id: 'garden-stele-workflow', minX: 6.84, maxX: 7.86, minZ: -14.43, maxZ: -13.47, kind: 'furniture' },
-    { id: 'garden-archive-table', minX: 7.325, maxX: 7.975, minZ: -20.75, maxZ: -18.95, kind: 'furniture' },
+    // Reading stands and the adjacent mature olive tree are beside the promenade.
+    { id: 'writing-reading-south', minX: 6.58, maxX: 7.34, minZ: -15.65, maxZ: -13.43, kind: 'furniture' },
+    { id: 'writing-reading-north', minX: 6.58, maxX: 7.34, minZ: -19.64, maxZ: -17.42, kind: 'furniture' },
+    { id: 'writing-olive-trunk', minX: 4.15, maxX: 4.66, minZ: -20.42, maxZ: -19.90, kind: 'furniture' },
     { id: 'garden-boulder-south', minX: 7.65, maxX: 9.15, minZ: -11.05, maxZ: -9.65, kind: 'furniture' },
-    // 03 产品拆解室：中央阅读圆桌
-    { id: 'notes-table', minX: -5.45, maxX: -4.45, minZ: -22.98, maxZ: -21.02, kind: 'furniture' },
+    { id: 'notes-table', minX: -6.37, maxX: -5.09, minZ: -19.87, maxZ: -19.29, kind: 'furniture' },
+    { id: 'notes-shelving', minX: -7.02, maxX: -6.43, minZ: -24.46, maxZ: -19.54, kind: 'furniture' },
     // 04 关于我：深胡桃木边柜
     { id: 'about-bench', minX: -6.80, maxX: -6.28, minZ: -29.40, maxZ: -26.60, kind: 'furniture' },
   ];

@@ -53,7 +53,9 @@
       float texture = 0.20 * noise(p * vec2(30.0, 9.0)) + 0.07 * noise(p * vec2(90.0, 31.0));
       float brush = smoothstep(-0.035, 0.035, reveal * 1.45 - 0.24 - diagonal - texture);
       paint.rgb = mix(paint.rgb, lid.rgb, lid.a * eye);
-      gl_FragColor = vec4(mix(ink.rgb, paint.rgb, brush), paint.a);
+      if (paint.a < 0.01) discard;
+      vec3 col = mix(ink.rgb, paint.rgb, brush);
+      gl_FragColor = vec4(col * paint.a, paint.a);
     }
   `;
 
@@ -90,7 +92,8 @@
       this.layoutSpeech();
       window.addEventListener('resize', () => this.layoutSpeech());
 
-      this.renderer = new T.WebGLRenderer({ canvas: this.canvas, alpha: true, premultipliedAlpha: false });
+      this.renderer = new T.WebGLRenderer({ canvas: this.canvas, alpha: true, premultipliedAlpha: true, antialias: true });
+      this.renderer.setClearColor(0x000000, 0);
       this.renderer.setSize(rig.size.width, rig.size.height, false);
       this.scene = new T.Scene();
       this.camera = new T.Camera();
@@ -108,7 +111,10 @@
         wave: { value: 0 },
         scarf: { value: 0 },
       };
-      const material = new T.ShaderMaterial({ uniforms: this.uniforms, vertexShader: vertex, fragmentShader: fragment });
+      const material = new T.ShaderMaterial({
+        uniforms: this.uniforms, vertexShader: vertex, fragmentShader: fragment,
+        transparent: true, premultipliedAlpha: true, depthWrite: false, depthTest: false,
+      });
       const plane = new T.Mesh(new T.PlaneGeometry(2, 2), material);
       plane.frustumCulled = false;
       this.scene.add(plane);
@@ -132,24 +138,36 @@
       this.stage.style.setProperty('--split', 1);
     }
 
-    update(dt, available, distance) {
+    update(dt, available, distance, arrival = null) {
       if (!this.ready) return;
       this.distance = distance;
+      const arriving = available && arrival !== null;
+      const ramp = (from, to, value) => {
+        const t = Math.max(0, Math.min(1, (value - from) / (to - from)));
+        return t * t * (3 - 2 * t);
+      };
+      const hostArrival = arriving ? ramp(0.40, 1, arrival) : 1;
+      const paperArrival = arriving ? ramp(0.78, 1, arrival) : 1;
       const target = available ? distance : 1;
       this.split = available && this.visible && this.split <= distance && distance < 1
         ? distance
         : this.split + (target - this.split) * (1 - Math.exp(-dt * 14));
       if (Math.abs(target - this.split) < 0.002) this.split = target;
-      const visible = this.split < 0.996 && innerWidth >= 780;
+      if (arriving) this.split = 0;
+      const visible = this.split < 0.996 && (!arriving || arrival >= 0.40) && innerWidth >= 780;
       if (visible !== this.visible) {
         this.visible = visible;
         this.stage.hidden = !visible;
       }
       if (!visible) return;
 
-      this.stage.inert = !available || distance > 0.55;
+      this.stage.inert = !available || arriving || distance > 0.55;
+      this.stage.style.setProperty('--paper-arrival', paperArrival.toFixed(4));
+      this.stage.style.setProperty('--host-arrival', (0.72 + 0.28 * hostArrival).toFixed(4));
+      this.stage.style.setProperty('--host-alpha', arriving ? ramp(0.40, 0.59, arrival).toFixed(4) : '1');
+      this.stage.style.setProperty('--speech-exit', (1 - Math.min(1, this.split / 0.40)).toFixed(4));
       this.stage.style.setProperty('--split', this.split.toFixed(4));
-      this.elapsed += dt;
+      this.elapsed = arriving ? 0.85 * hostArrival : this.elapsed + dt;
       if (this.reduced && this.elapsed > 0.3) return;
       const t = this.elapsed;
       if (t > this.nextBlink + 0.14) this.nextBlink = t + 3.5 + Math.random() * 1.7;
