@@ -1,4 +1,4 @@
-"""Run the desktop matrix, comparable 3.2 cold load and native H.264 walkthrough."""
+"""Run the 3.3.1 desktop matrix, cold-load checks and H.264 walkthrough."""
 import argparse
 import functools
 import json
@@ -28,6 +28,12 @@ TARGETS = {
 }
 DOORS = {"lab": -10, "courtyard": -16, "notes": -22, "about": -28}
 BASELINE = "303c389"
+WRITING_STOPS = (
+    ("essay-chat-to-workbench",),
+    ("essay-agent-trust", "research-vibe-coding"),
+    ("thought-04", "thought-05", "thought-06"),
+    ("thought-01", "thought-02", "thought-03"),
+)
 
 
 @contextmanager
@@ -119,6 +125,8 @@ def first_view(browser, folder):
     assert browser.ev("__rizetQA.calloutsAudit()") == {
         "count": 4, "textOverlaps": 0, "heroOverlaps": 0, "lineCrossings": 0,
     }
+    browser.wait_js("__rizetQA.state().entranceDoors.angleDeg === 24")
+    assert all("?v=331" in a["path"] for a in assets if a["path"].startswith(("/app.js", "/style.css")))
     capture(browser, folder, "03-overview")
     browser.move(browser.w * .74, browser.h * .47)
     time.sleep(.24)
@@ -155,7 +163,100 @@ def centered_card(browser, room):
     center = rect["left"] + rect["width"] / 2
     assert abs(center - browser.w / 2) < browser.w * .05, state
     assert rect["bottom"] < browser.h * .92 and state["doorAngleDeg"] >= 34, state
+    assert not any(door["cardVisible"] for door in browser.state()["doors"])
     return rect
+
+
+def corridor_cards(browser, folder):
+    target = "__rizetQA.state().doors.find(d => d.id === 'lab' && d.z === -10)"
+    browser.ev("__rizetQA.setGuidedZ(-4.3)")
+    time.sleep(.65)
+    assert not any(door["cardVisible"] for door in browser.state()["doors"])
+    capture(browser, folder, "08a-corridor-doors-far")
+    browser.ev("__rizetQA.setGuidedZ(-5.55)")
+    browser.wait_js(f"{target}.cardReveal > .38 && {target}.cardReveal < .53")
+    capture(browser, folder, "08b-corridor-card-wash")
+    browser.ev("__rizetQA.setGuidedZ(-6.81)")
+    browser.wait_js(f"{target}.cardReveal > .99 && {target}.cardTime > .35")
+    browser.move(browser.w * .15, browser.h * .52)
+    time.sleep(.45)
+    capture(browser, folder, "08c-corridor-card-warm")
+    browser.wait_js(f"{target}.cardTime > 1.45")
+    capture(browser, folder, "08d-corridor-card-warm-peak")
+    browser.ev("__rizetQA.setGuidedZ(-10.22)")
+    browser.wait_js(f"!{target}.cardVisible && {target}.cardReveal === 0")
+
+
+def lab_door_from_inside(browser, folder):
+    assert not any(door["cardVisible"] for door in browser.state()["doors"])
+    browser.ev("__rizetQA.setInspectionCamera([-4.66,1.65,-11.02],[-2.00,1.43,-9.79],56)")
+    try:
+        capture(browser, folder, "10a-lab-inside-clean-door")
+    finally:
+        browser.ev("__rizetQA.releaseInspectionCamera()")
+    browser.wait_js("__rizetQA.state().doors.some(d => d.id === 'lab' && d.z === -10 && d.deg === 0)")
+    browser.wait_js("document.querySelector('#roomWelcome').hidden")
+    browser.ev("__rizetQA.setInspectionCamera([-4.66,1.65,-11.02],[-2.00,1.43,-9.79],56)")
+    try:
+        capture(browser, folder, "10b-lab-inside-closed-door")
+    finally:
+        browser.ev("__rizetQA.releaseInspectionCamera()")
+    browser.ev("__rizetQA.setNavMode('explore', true, {requestLock:false})")
+    browser.wait_js("__rizetQA.state().explore.zoneId === 'lab'")
+    assert not any(door["cardVisible"] for door in browser.state()["doors"])
+    browser.ev("__rizetQA.setNavMode('guided', true)")
+    browser.wait_room("lab")
+
+
+def writing_wheel(browser):
+    browser.call("Input.dispatchMouseEvent", {"type": "mouseWheel", "x": browser.w * .51,
+                 "y": browser.h * .20, "deltaX": 0, "deltaY": 230})
+
+
+def writing_circuit(browser, folder, frame_samples=None):
+    browser.wait_js("document.querySelector('#roomWelcome').hidden")
+    confirmed = []
+    for index, exhibits in enumerate(WRITING_STOPS):
+        if index:
+            writing_wheel(browser)
+            browser.wait_js(f"__rizetQA.state().roomGuide.index === {index} && !__rizetQA.state().transitioning")
+        browser.move(browser.w * .50, browser.h * .12)
+        time.sleep(.35)
+        capture(browser, folder, f"17-writing-stop-{index + 1}")
+        if index == 0 and frame_samples is not None:
+            frame_samples["writing"] = sample_frames(browser)
+        confirmed.append([hover(browser, [item]) for item in exhibits])
+    capture(browser, folder, "18-writing-lectern-hover")
+    last = confirmed[-1][-1]
+    point = browser.ev(f"__rizetQA.projectExhibit('{last}')")
+    browser.click(point["x"], point["y"])
+    browser.wait_js("__rizetQA.state().reading && !__rizetQA.state().sharedTransitionActive")
+    assert browser.state()["activeReaderContentId"] == last
+    capture(browser, folder, "18a-writing-lectern-reader")
+    browser.press("#readerClose")
+    browser.wait_room("courtyard")
+    assert browser.state()["roomGuide"]["index"] == 3
+    writing_wheel(browser)
+    state_is(browser, "guided")
+    return confirmed
+
+
+def assert_explore_hint(browser, selector, copy):
+    info = browser.ev(f"""(() => {{
+      const el = document.querySelector('{selector}');
+      const styles = getComputedStyle(el);
+      return [el.textContent.trim().replace(/\\s+/g, ' '), styles.backgroundColor, styles.borderTopWidth,
+        styles.boxShadow, styles.backdropFilter, styles.animationDuration];
+    }})()""")
+    assert info == [copy, "rgba(0, 0, 0, 0)", "0px", "none", "none", "3.6s"], info
+
+
+def request_native_lock(browser):
+    browser.call("Page.bringToFront")
+    browser.call("Emulation.setFocusEmulationEnabled", {"enabled": True})
+    browser.press("#exploreStartBtn")
+    browser.wait_js("__rizetQA.state().explore.pointerLocked || __rizetQA.state().explore.pointerLockFailed")
+    return browser.state()["explore"]["pointerLocked"]
 
 
 def explore_portal(browser, folder):
@@ -163,11 +264,10 @@ def explore_portal(browser, folder):
     browser.ev("__rizetQA.setNavMode('explore', true, {requestLock:false})")
     state_is(browser, "explore")
     browser.wait_js("!document.querySelector('#exploreGate').hidden && document.querySelector('#exploreKeys').hidden")
+    assert_explore_hint(browser, "#exploreGate", "按住画面拖动视角 · 点击此处锁定鼠标 · WASD 移动 · Shift 快跑 · Space 跳跃")
+    assert browser.ev("document.querySelector('#exploreGate').getBoundingClientRect().bottom < document.querySelector('#island').getBoundingClientRect().top")
     capture(browser, folder, "27-explore-unlocked-hint")
-    browser.press("#exploreStartBtn")
-    browser.wait_js("""__rizetQA.state().explore.pointerLocked ||
-                       __rizetQA.state().explore.pointerLockFailed""")
-    native_lock = browser.state()["explore"]["pointerLocked"]
+    native_lock = request_native_lock(browser)
     if not native_lock:
         # Headless Chromium can decline the OS cursor grab. Drive the standard DOM
         # change event for the badge screenshot, then restore the real unlocked control.
@@ -180,6 +280,7 @@ def explore_portal(browser, folder):
         browser.ev("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))")
         assert browser.ev("""getComputedStyle(document.querySelector('#exploreGate')).display === 'none' &&
           getComputedStyle(document.querySelector('#exploreKeys')).display !== 'none'""")
+        assert_explore_hint(browser, "#exploreKeys", "WASD 移动 · Shift 快跑 · Space 跳跃 · Esc 释放鼠标")
         capture(browser, folder, "28-explore-locked-badge")
     finally:
         if not native_lock:
@@ -209,10 +310,10 @@ def run_target(key):
         fps["overview"] = sample_frames(browser)
         browser.press("#heroPrimaryAction")
         state_is(browser, "doorstep")
-        browser.wait_js("__rizetQA.state().entranceDoors.angleDeg === 15")
+        browser.wait_js("__rizetQA.state().entranceDoors.angleDeg === 26")
         capture(browser, folder, "05-south-entrance")
         browser.move(*browser.center("#doorstepEnter"))
-        browser.wait_js("__rizetQA.state().entranceDoors.angleDeg === 21")
+        browser.wait_js("__rizetQA.state().entranceDoors.angleDeg === 34")
         capture(browser, folder, "06-entrance-hover")
         browser.press("#doorstepEnter")
         state_is(browser, "guided")
@@ -222,11 +323,13 @@ def run_target(key):
         time.sleep(1.12)
         capture(browser, folder, "08-welcome-scarf-b")
         fps["foyer"] = sample_frames(browser)
+        corridor_cards(browser, folder)
 
         metrics["doorCards"] = { "lab": centered_card(browser, "lab") }
         capture(browser, folder, "09-lab-door-card")
         browser.press("#dpEnterBtn")
         browser.wait_room("lab")
+        lab_door_from_inside(browser, folder)
         for index in range(4):
             visit_stop(browser, "lab", index)
             assert browser.state()["roomGuide"]["count"] == 4
@@ -250,14 +353,7 @@ def run_target(key):
         centered_card(browser, "courtyard")
         browser.press("#dpEnterBtn")
         browser.wait_room("courtyard")
-        for index in range(4):
-            visit_stop(browser, "courtyard", index)
-            capture(browser, folder, f"17-writing-stop-{index + 1}")
-            if index == 0:
-                fps["writing"] = sample_frames(browser)
-        visit_stop(browser, "courtyard", 1)
-        metrics["writingHover"] = hover(browser, [f"thought-0{i}" for i in range(1, 7)])
-        capture(browser, folder, "18-writing-lectern-hover")
+        metrics["writingHover"] = writing_circuit(browser, folder, fps)
 
         metrics["doorCards"]["notes"] = centered_card(browser, "notes")
         capture(browser, folder, "19-notes-door-card")
@@ -306,6 +402,11 @@ def run_target(key):
         browser.ev("__rizetQA.setGuidedZ(-25.16)")
         time.sleep(.34)
         capture(browser, folder, "26-loop-closed")
+        browser.ev("__rizetQA.setInspectionCamera([0,1.74,-25.23],[0,1.67,-31.23],39)")
+        try:
+            capture(browser, folder, "26a-loop-brass-walnut")
+        finally:
+            browser.ev("__rizetQA.releaseInspectionCamera()")
         browser.wheel(400)
         browser.wait_js("__rizetQA.state().loopPortals.some(p => Math.abs(p.z + 30.72) < .01 && p.angle > 78)")
         capture(browser, folder, "26-loop-auto-open")
@@ -318,6 +419,11 @@ def run_target(key):
         browser.navigate(reduced=True)
         assert browser.ev("""!document.querySelector('#loader').classList.contains('is-tearing') &&
           getComputedStyle(document.querySelector('.overview-tree-shadow')).animationName === 'none'""")
+        browser.ev("__rizetQA.setGuidedZ(-5.55)")
+        browser.wait_js("__rizetQA.state().doors.some(d => d.id === 'lab' && d.z === -10 && d.cardVisible && d.cardReveal === 1)")
+        browser.ev("__rizetQA.setNavMode('explore', true, {requestLock:false})")
+        browser.wait_js("!document.querySelector('#exploreGate').hidden")
+        assert browser.ev("getComputedStyle(document.querySelector('#exploreGate')).animationName === 'none'")
         metrics["reducedMotion"] = True
         assert not browser.errors and not browser.not_found, (browser.errors, browser.not_found)
     except Exception:
@@ -420,9 +526,16 @@ def walkthrough():
             browser.press("#heroPrimaryAction")
             state_is(browser, "doorstep")
             time.sleep(.66)
+            browser.move(*browser.center("#doorstepEnter"))
+            browser.wait_js("__rizetQA.state().entranceDoors.angleDeg === 34")
+            time.sleep(.52)
             browser.press("#doorstepEnter")
             state_is(browser, "guided")
             time.sleep(2.5)
+            roll_to(browser, -4.15)
+            time.sleep(.55)
+            roll_to(browser, -5.55)
+            time.sleep(.63)
             stop_on_walk(browser, "lab")
             time.sleep(.38)
             browser.press("#dpEnterBtn")
@@ -435,10 +548,16 @@ def walkthrough():
             stop_on_walk(browser, "courtyard")
             browser.press("#dpEnterBtn")
             browser.wait_room("courtyard")
-            visit_stop(browser, "courtyard", 1)
-            hover(browser, [f"thought-0{i}" for i in range(1, 7)])
-            time.sleep(.85)
-            browser.press("#roomBack")
+            for index in range(len(WRITING_STOPS)):
+                if index:
+                    writing_wheel(browser)
+                    visit_pose = f"__rizetQA.state().roomGuide.index === {index} && !__rizetQA.state().transitioning"
+                    browser.wait_js(visit_pose)
+                browser.move(browser.w * .50, browser.h * .12)
+                time.sleep(.75)
+            hover(browser, ["thought-02"])
+            time.sleep(.65)
+            writing_wheel(browser)
             state_is(browser, "guided")
             assert not browser.state()["hoverPreviewOpen"], browser.state()
             roll_to(browser, -14.2)
@@ -452,7 +571,17 @@ def walkthrough():
             browser.wait_js("__rizetQA.state().loopPortals.some(p => Math.abs(p.z + 30.72) < .01 && p.angle > 77)")
             roll_to(browser, -35.2)
             browser.wait_js("__rizetQA.state().camera[2] < -34.4")
-            time.sleep(1.25)
+            browser.ev("__rizetQA.setNavMode('explore', true, {requestLock:false})")
+            browser.wait_js("!document.querySelector('#exploreGate').hidden")
+            time.sleep(1.10)
+            if request_native_lock(browser):
+                time.sleep(1.65)
+            else:
+                browser.ev("""Object.defineProperty(document, 'pointerLockElement', {
+                  configurable: true, get: () => document.querySelector('#view')
+                }); document.dispatchEvent(new Event('pointerlockchange'))""")
+                time.sleep(1.65)
+                browser.ev("delete document.pointerLockElement; document.dispatchEvent(new Event('pointerlockchange'))")
             assert not browser.errors and not browser.not_found, (browser.errors, browser.not_found, connection.errors)
         finally:
             try:

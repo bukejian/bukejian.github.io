@@ -7,52 +7,52 @@
     "overview": {
       "fps": 60,
       "p50Ms": 16.7,
-      "p95Ms": 16.8,
-      "p99Ms": 16.8,
-      "maxMs": 16.8,
-      "drawCalls": 262,
-      "triangles": 610628
-    },
-    "foyer": {
-      "fps": 60,
-      "p50Ms": 16.7,
       "p95Ms": 16.7,
       "p99Ms": 16.8,
       "maxMs": 16.8,
-      "drawCalls": 490,
-      "triangles": 1151960
+      "drawCalls": 239,
+      "triangles": 644104
     },
-    "lab": {
+    "foyer": {
       "fps": 60.01,
       "p50Ms": 16.7,
       "p95Ms": 16.8,
       "p99Ms": 16.8,
       "maxMs": 16.8,
+      "drawCalls": 506,
+      "triangles": 1190560
+    },
+    "lab": {
+      "fps": 60,
+      "p50Ms": 16.7,
+      "p95Ms": 16.8,
+      "p99Ms": 16.8,
+      "maxMs": 16.9,
       "drawCalls": 35,
       "triangles": 610090
     },
     "corridor": {
       "fps": 60,
       "p50Ms": 16.7,
-      "p95Ms": 16.7,
+      "p95Ms": 16.8,
       "p99Ms": 16.8,
       "maxMs": 16.8,
-      "drawCalls": 396,
-      "triangles": 1277338
+      "drawCalls": 415,
+      "triangles": 1313440
     },
     "writing": {
       "fps": 60,
       "p50Ms": 16.7,
-      "p95Ms": 16.8,
+      "p95Ms": 16.7,
       "p99Ms": 16.8,
-      "maxMs": 16.8,
-      "drawCalls": 451,
-      "triangles": 1303842
+      "maxMs": 16.9,
+      "drawCalls": 108,
+      "triangles": 885530
     },
     "notes": {
-      "fps": 60,
+      "fps": 60.01,
       "p50Ms": 16.7,
-      "p95Ms": 16.8,
+      "p95Ms": 16.7,
       "p99Ms": 16.8,
       "maxMs": 16.8,
       "drawCalls": 53,
@@ -63,22 +63,22 @@
       "p50Ms": 16.7,
       "p95Ms": 16.8,
       "p99Ms": 16.8,
-      "maxMs": 16.9,
-      "drawCalls": 474,
-      "triangles": 1337484
+      "maxMs": 16.8,
+      "drawCalls": 492,
+      "triangles": 1374574
     }
   },
-  "loaderSamplePercent": 35,
-  "bootMs": 2296,
-  "warmupMs": 1112,
-  "firstVisibleMs": 3345,
-  "firstScreenTransferBytes": 42872950,
-  "firstScreenEncodedBytes": 42847750,
+  "loaderSamplePercent": 38,
+  "bootMs": 2342,
+  "warmupMs": 1126,
+  "firstVisibleMs": 3387,
+  "firstScreenTransferBytes": 44440371,
+  "firstScreenEncodedBytes": 44415171,
   "firstScreenAssets": [
     {
-      "path": "/scenes/entrance/entrance_doors_v33.glb",
-      "transferSize": 7828308,
-      "encodedBodySize": 7828008
+      "path": "/scenes/entrance/entrance_doors_v33.glb?v=331",
+      "transferSize": 8516832,
+      "encodedBodySize": 8516532
     },
     {
       "path": "/scenes/lab/direct-v33.glb",
@@ -106,6 +106,11 @@
       "encodedBodySize": 2387716
     },
     {
+      "path": "/scenes/about/plants-v33.glb?v=331",
+      "transferSize": 2306712,
+      "encodedBodySize": 2306412
+    },
+    {
       "path": "/assets/overview-v33/architectural-pmrem-v33.bin",
       "transferSize": 1739401,
       "encodedBodySize": 1739101
@@ -124,16 +129,6 @@
       "path": "/scenes/corridor/props-v33.glb",
       "transferSize": 1253716,
       "encodedBodySize": 1253416
-    },
-    {
-      "path": "/scenes/about/plants-v33.glb",
-      "transferSize": 1131864,
-      "encodedBodySize": 1131564
-    },
-    {
-      "path": "/scenes/corridor/loop_door_v33.glb",
-      "transferSize": 1102860,
-      "encodedBodySize": 1102560
     },
     {
       "path": "/scenes/doors/door_courtyard_v33.glb",
@@ -176,7 +171,7 @@
       "encodedBodySize": 648179
     },
     {
-      "path": "/vendor/three-r128.min.js?v=33",
+      "path": "/vendor/three-r128.min.js?v=331",
       "transferSize": 603751,
       "encodedBodySize": 603451
     },
@@ -189,6 +184,16 @@
       "path": "/scenes/lab/architecture.glb",
       "transferSize": 589388,
       "encodedBodySize": 589088
+    },
+    {
+      "path": "/scenes/corridor/loop_door_v33.glb?v=331",
+      "transferSize": 554308,
+      "encodedBodySize": 554008
+    },
+    {
+      "path": "/scenes/overview/overview-stage-v33.glb?v=331",
+      "transferSize": 507128,
+      "encodedBodySize": 506828
     },
     {
       "path": "/scenes/about/furniture.jpg",
@@ -216,19 +221,14 @@
       "encodedBodySize": 353772
     },
     {
-      "path": "/scenes/overview/overview-stage-v33.glb",
-      "transferSize": 312276,
-      "encodedBodySize": 311976
-    },
-    {
       "path": "/scenes/corridor/roof-v33.glb",
       "transferSize": 311428,
       "encodedBodySize": 311128
     },
     {
-      "path": "/app.js?v=33",
-      "transferSize": 238766,
-      "encodedBodySize": 238466
+      "path": "/app.js?v=331",
+      "transferSize": 245083,
+      "encodedBodySize": 244783
     },
     {
       "path": "/scenes/about/furniture-v32.glb",
@@ -236,7 +236,7 @@
       "encodedBodySize": 210076
     },
     {
-      "path": "/assets/doors/v29-lab.jpg?v=33",
+      "path": "/assets/doors/v29-lab.jpg?v=331",
       "transferSize": 192303,
       "encodedBodySize": 192003
     },
@@ -251,9 +251,9 @@
       "encodedBodySize": 145128
     },
     {
-      "path": "/style.css?v=33",
-      "transferSize": 119923,
-      "encodedBodySize": 119623
+      "path": "/style.css?v=331",
+      "transferSize": 119367,
+      "encodedBodySize": 119067
     },
     {
       "path": "/scenes/lab/roof.jpg",
@@ -261,7 +261,7 @@
       "encodedBodySize": 108253
     },
     {
-      "path": "/vendor/GLTFLoader-r128.js?v=33",
+      "path": "/vendor/GLTFLoader-r128.js?v=331",
       "transferSize": 100479,
       "encodedBodySize": 100179
     },
@@ -276,7 +276,7 @@
       "encodedBodySize": 88558
     },
     {
-      "path": "/content.js?v=33",
+      "path": "/content.js?v=331",
       "transferSize": 87005,
       "encodedBodySize": 86705
     },
@@ -291,12 +291,12 @@
       "encodedBodySize": 77804
     },
     {
-      "path": "/assets/fonts/InstrumentSerif-Italic.ttf?v=33",
+      "path": "/assets/fonts/InstrumentSerif-Italic.ttf?v=331",
       "transferSize": 71892,
       "encodedBodySize": 71592
     },
     {
-      "path": "/assets/fonts/InstrumentSerif-Regular.ttf?v=33",
+      "path": "/assets/fonts/InstrumentSerif-Regular.ttf?v=331",
       "transferSize": 70312,
       "encodedBodySize": 70012
     },
@@ -304,6 +304,11 @@
       "path": "/assets/fonts/InstrumentSerif-Regular.ttf",
       "transferSize": 70312,
       "encodedBodySize": 70012
+    },
+    {
+      "path": "/scenes/overview/overview-shadow-v33.webp?v=331",
+      "transferSize": 68092,
+      "encodedBodySize": 67792
     },
     {
       "path": "/scenes/about/roof.jpg",
@@ -316,34 +321,29 @@
       "encodedBodySize": 40808
     },
     {
+      "path": "/assets/overview-v33/olive-shadow-v33.webp?v=331",
+      "transferSize": 38098,
+      "encodedBodySize": 37798
+    },
+    {
       "path": "/assets/avatar-v33/host-v33-scarf-sketch.png",
       "transferSize": 36100,
       "encodedBodySize": 35800
     },
     {
-      "path": "/scenes/overview/overview-shadow-v33.webp",
-      "transferSize": 35980,
-      "encodedBodySize": 35680
-    },
-    {
-      "path": "/interaction.js?v=33",
+      "path": "/interaction.js?v=331",
       "transferSize": 23331,
       "encodedBodySize": 23031
     },
     {
       "path": "/",
-      "transferSize": 23197,
-      "encodedBodySize": 22897
+      "transferSize": 23239,
+      "encodedBodySize": 22939
     },
     {
-      "path": "/explore.js?v=33",
+      "path": "/explore.js?v=331",
       "transferSize": 22973,
       "encodedBodySize": 22673
-    },
-    {
-      "path": "/assets/overview-v33/olive-shadow-v33.webp",
-      "transferSize": 18566,
-      "encodedBodySize": 18266
     },
     {
       "path": "/scenes/about/roof.glb",
@@ -351,14 +351,14 @@
       "encodedBodySize": 17688
     },
     {
-      "path": "/demos.js?v=33",
+      "path": "/demos.js?v=331",
       "transferSize": 14075,
       "encodedBodySize": 13775
     },
     {
-      "path": "/hero-collage.js?v=33",
-      "transferSize": 11715,
-      "encodedBodySize": 11415
+      "path": "/hero-collage.js?v=331",
+      "transferSize": 12017,
+      "encodedBodySize": 11717
     },
     {
       "path": "/assets/overview-v33/cotton-grain-v33.webp",
@@ -366,7 +366,7 @@
       "encodedBodySize": 10026
     },
     {
-      "path": "/spaces-map.js?v=33",
+      "path": "/spaces-map.js?v=331",
       "transferSize": 9008,
       "encodedBodySize": 8708
     },
@@ -401,7 +401,7 @@
       "encodedBodySize": 1142
     },
     {
-      "path": "/assets/collage-v30/deco-arcade-sketch.svg?v=33",
+      "path": "/assets/collage-v30/deco-arcade-sketch.svg?v=331",
       "transferSize": 1278,
       "encodedBodySize": 978
     },
@@ -421,7 +421,7 @@
       "encodedBodySize": 760
     },
     {
-      "path": "/assets/collage-v30/deco-books.svg?v=33",
+      "path": "/assets/collage-v30/deco-books.svg?v=331",
       "transferSize": 1014,
       "encodedBodySize": 714
     },
@@ -431,7 +431,7 @@
       "encodedBodySize": 706
     },
     {
-      "path": "/assets/collage-v30/deco-paper-plane.svg?v=33",
+      "path": "/assets/collage-v30/deco-paper-plane.svg?v=331",
       "transferSize": 961,
       "encodedBodySize": 661
     },
@@ -446,7 +446,7 @@
       "encodedBodySize": 627
     },
     {
-      "path": "/assets/map-v30/map-pin.svg?v=33",
+      "path": "/assets/map-v30/map-pin.svg?v=331",
       "transferSize": 922,
       "encodedBodySize": 622
     },
@@ -461,12 +461,12 @@
       "encodedBodySize": 587
     },
     {
-      "path": "/assets/map-v30/map-infinity-doors.svg?v=33",
+      "path": "/assets/map-v30/map-infinity-doors.svg?v=331",
       "transferSize": 834,
       "encodedBodySize": 534
     },
     {
-      "path": "/assets/collage-v30/deco-pencil.svg?v=33",
+      "path": "/assets/collage-v30/deco-pencil.svg?v=331",
       "transferSize": 792,
       "encodedBodySize": 492
     },
@@ -476,12 +476,12 @@
       "encodedBodySize": 485
     },
     {
-      "path": "/assets/collage-v30/deco-sparkles.svg?v=33",
+      "path": "/assets/collage-v30/deco-sparkles.svg?v=331",
       "transferSize": 756,
       "encodedBodySize": 456
     },
     {
-      "path": "/assets/collage-v30/deco-checkbox.svg?v=33",
+      "path": "/assets/collage-v30/deco-checkbox.svg?v=331",
       "transferSize": 706,
       "encodedBodySize": 406
     },
@@ -491,7 +491,7 @@
       "encodedBodySize": 363
     },
     {
-      "path": "/assets/collage-v30/deco-underline-blue.svg?v=33",
+      "path": "/assets/collage-v30/deco-underline-blue.svg?v=331",
       "transferSize": 619,
       "encodedBodySize": 319
     }
@@ -499,47 +499,65 @@
   "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 (0x00002584) Direct3D11 vs_5_0 ps_5_0, D3D11)",
   "doorCards": {
     "lab": {
-      "left": 555.5456506766869,
-      "top": 516.5449059966945,
-      "width": 326.155053204704,
+      "left": 554.1968573743212,
+      "top": 517.2919882310409,
+      "width": 327.3919553093717,
       "height": 194,
-      "right": 881.700703881391,
-      "bottom": 710.5449059966945
+      "right": 881.5888126836929,
+      "bottom": 711.2919882310409
     },
     "courtyard": {
-      "left": 558.3022641912105,
-      "top": 516.5479769451439,
-      "width": 326.15608838914443,
+      "left": 558.4142854567483,
+      "top": 517.29501726979,
+      "width": 327.39294349977285,
       "height": 194,
-      "right": 884.4583525803549,
-      "bottom": 710.5479769451439
+      "right": 885.8072289565212,
+      "bottom": 711.29501726979
     },
     "notes": {
-      "left": 555.545644915828,
-      "top": 525.5449104159767,
-      "width": 326.1550546952043,
+      "left": 554.1964594129229,
+      "top": 526.292283227472,
+      "width": 327.3920515969155,
       "height": 176,
-      "right": 881.7006996110323,
-      "bottom": 701.5449104159767
+      "right": 881.5885110098384,
+      "bottom": 702.292283227472
     },
     "about": {
-      "left": 555.5451945569891,
-      "top": 525.5452558956907,
-      "width": 326.15517120860045,
+      "left": 554.1974588086038,
+      "top": 526.2915424052233,
+      "width": 327.39180977100796,
       "height": 176,
-      "right": 881.7003657655896,
-      "bottom": 701.5452558956907
+      "right": 881.5892685796117,
+      "bottom": 702.2915424052233
     }
   },
   "labHover": "workflow-sandbox",
-  "writingHover": "thought-04",
+  "writingHover": [
+    [
+      "essay-chat-to-workbench"
+    ],
+    [
+      "essay-agent-trust",
+      "research-vibe-coding"
+    ],
+    [
+      "thought-04",
+      "thought-05",
+      "thought-06"
+    ],
+    [
+      "thought-01",
+      "thought-02",
+      "thought-03"
+    ]
+  ],
   "notesHover": "note-ima-breakdown",
   "aboutHover": "about-timeline",
-  "guidedPastLoopZ": -35.08299353505547,
+  "guidedPastLoopZ": -35.083298639956084,
   "exploreCrossing": {
     "fromZ": -25.98,
-    "toZ": -35.290031417817076,
-    "nativePointerLock": false
+    "toZ": -35.03196704512366,
+    "nativePointerLock": true
   },
   "reducedMotion": true,
   "errors": [],

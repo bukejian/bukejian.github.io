@@ -8,10 +8,9 @@ from mathutils import Matrix
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-from build_v24_rooms import box
-from build_v31_common import arch_surround
+from build_v24_rooms import box, srgb_to_linear
 from build_v32_common import (
-    ROOT, apply_bake, bake_appearance, export_glb, planar_uv, start_scene, sun, texture_set,
+    ROOT, apply_bake, bake_appearance, export_glb, planar_uv, start_scene, sun, surface, texture_set,
 )
 from build_v32_courtyard import area
 
@@ -19,6 +18,8 @@ OUT = ROOT / "scenes/overview"
 DECOR = ROOT / "assets/overview-v33"
 SHADOW_CENTER = (7.0, 15.8)
 SHADOW_SIZE = (40.0, 43.0)
+PLINTH_CENTER = (3.09, 14.06)
+PLINTH_SIZE = (22.68, 34.44)
 
 
 def append_geometry(scene, path, ignore=()):
@@ -45,41 +46,84 @@ def import_art_doors():
                 obj.matrix_world = transform @ obj.matrix_world
 
 
+def mineral_surface(name, color, scale, strength):
+    material = surface(name, color, .84)
+    nodes, links = material.node_tree.nodes, material.node_tree.links
+    speckle = nodes.new("ShaderNodeTexNoise")
+    speckle.inputs["Scale"].default_value = scale
+    speckle.inputs["Detail"].default_value = 3
+    links.new(nodes.new("ShaderNodeNewGeometry").outputs["Position"], speckle.inputs["Vector"])
+    ramp = nodes.new("ShaderNodeValToRGB")
+    for element, factor in zip(ramp.color_ramp.elements, (.79, 1.13)):
+        element.color = (*[min(1, channel * factor) for channel in srgb_to_linear(color)], 1)
+    links.new(speckle.outputs["Fac"], ramp.inputs[0])
+    shader = nodes["Principled BSDF"]
+    links.new(ramp.outputs["Color"], shader.inputs["Base Color"])
+    bump = nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = strength
+    bump.inputs["Distance"].default_value = .006
+    links.new(speckle.outputs["Fac"], bump.inputs["Height"])
+    links.new(bump.outputs["Normal"], shader.inputs["Normal"])
+    return material
+
+
 def exhibition_furniture():
-    surface = texture_set("Overview · warm limestone deck", "Travertine004", .81, .23, (.85, .79, .69))
-    band = texture_set("Overview · honed sandstone edge", "rock_surface", .81, .25, (1.89, 1.60, 1.27))
-    seam = texture_set("Overview · walnut shadow joint", "natural_walnut_veneer", .79, .22, (.44, .33, .25))
+    deck = mineral_surface("Overview · matte limestone deck", "DFD0BA", 19, .16)
+    band = mineral_surface("Overview · fine sandstone edge", "C4B198", 33, .17)
+    seam = surface("Overview · walnut shadow joint", "6D5947", .79)
     plaster = texture_set("Overview · mineral plaster", "Plaster001", .87, .19, (.88, .78, .66))
-    cut = texture_set("Overview · cut limestone", "Travertine004", .81, .17, (1.63, 1.49, 1.31))
-    cut_edge = texture_set("Overview · recessed stone cut", "rock_surface", .83, .19, (2.31, 2.01, 1.69))
-    def part(name, center, dimensions, material, scale=1.35):
-        return planar_uv(box(name, center, dimensions, material, .003), scale)
-    x, y = 3.09, 14.06
+    cut = mineral_surface("Overview · cut limestone", "E6DAC6", 37, .10)
+    cut_edge = mineral_surface("Overview · recessed stone cut", "C7B59D", 38, .11)
+
+    def part(name, center, dimensions, material, scale=1.35, bevel=.003):
+        return planar_uv(box(name, center, dimensions, material, bevel), scale)
+
+    x, y = PLINTH_CENTER
+    w, h = PLINTH_SIZE
+    plinth = [
+        part("Limestone top of display plinth", (x, y, -.145), (w, h, .17), deck, bevel=.011),
+        part("Sandstone profile of display plinth", (x, y, -.499), (w - .054, h - .06, .536), band, bevel=.010),
+        part("Walnut shadow joint", (x, y, -.797), (w - .15, h - .16, .062), seam),
+        part("Lowest limestone edge", (x, y, -.854), (w - .08, h - .09, .054), band, bevel=.008),
+    ]
     walls = [
-        part("Limestone top of display plinth", (x, y, -.145), (22.68, 34.44, .17), surface, 1.80),
-        part("Sandstone profile of display plinth", (x, y, -.519), (22.626, 34.38, .576), band, 2.2),
-        part("Walnut shadow joint", (x, y, -.847), (22.53, 34.28, .080), seam),
         part("West mineral plaster facing", (-7.37, 16, 1.81), (.11, 30.20, 3.62), plaster),
         part("North face of section", (-2.34, 31.06, 1.815), (9.95, .19, 3.63), plaster),
-        part("West wall exposed stone cut", (-7.28, 16, 3.724), (.36, 30.20, .079), cut),
-        part("West corridor exposed cut", (-2.22, 16, 3.724), (.52, 30.20, .079), cut),
-        part("East corridor exposed cut", (2.22, 16, 3.724), (.52, 30.20, .079), cut),
+        part("West wall exposed stone cut", (-7.28, 16, 3.724), (.36, 30.20, .079), cut, bevel=.010),
+        part("West corridor exposed cut", (-2.22, 16, 3.724), (.52, 30.20, .079), cut, bevel=.010),
+        part("East corridor exposed cut", (2.22, 16, 3.724), (.52, 30.20, .079), cut, bevel=.010),
+        part("North wall exposed stone cut", (-2.34, 31.10, 3.724), (9.95, .30, .079), cut, bevel=.010),
+        part("Entrance exposed stone cut", (0, .728, 3.752), (5.32, .44, .065), cut, bevel=.010),
         part("Interior stone section edge", (-1.943, 16, 3.673), (.014, 30.20, .032), cut_edge),
     ]
     # The open bay between Lab and Notes shares the plinth material and receives real corner shadows.
-    walls.append(part("Open stone court between Lab and Notes", (-4.76, 15.99, -.060),
-                      (5.04, 6.026, .024), surface, 1.80))
-    entrance = [part("Terrace lime joints", (0, -1.19, -.071), (11.08, 3.89, .040), surface)]
+    plinth.append(part("Open stone court between Lab and Notes", (-4.76, 15.99, -.060),
+                       (5.04, 6.026, .024), deck))
+    joints = surface("Fine terrace joints", "AC9C86", .96)
+    plinth.append(part("Terrace lime joints", (-.725, -1.25, -.081), (14.99, 3.77, .04), joints))
+    flagstones = [mineral_surface("Terrace flagstone " + color, color, 21, .12)
+                  for color in ("DDCEB8", "D4C4AE", "D9C9B3")]
+    # Carry the running courses into the visible apron to the west of the entrance paving.
+    for row, (south, north) in enumerate(((-3.13, -3.02), (-3.02, -2.10), (-2.10, -1.18),
+                                         (-1.18, -.26), (-.26, .65))):
+        edges = [-8.24, -7.48 + .23 * (row % 2), -6.52 + .23 * (row % 2), -5.64 + .29 * (row % 2)]
+        if row == 0:
+            edges.extend(-5.64 + col * 1.025 for col in range(1, 11))
+            edges.append(5.64)
+        for col, (left, right) in enumerate(zip(edges, edges[1:])):
+            plinth.append(part("West terrace flagstone", ((left + right) / 2, (south + north) / 2, -.059),
+                               (right - left - .022, north - south - .017, .064),
+                               flagstones[(row + 2 * col) % len(flagstones)], bevel=.005))
     for obj in bpy.context.scene.objects:
         if not obj.name.startswith("Limestone flag ") or obj.type != "MESH":
             continue
         if obj.location.y - obj.dimensions.y / 2 > -3.132:
-            entrance.append(obj)
-    return walls + entrance
+            obj.data.materials[0] = flagstones[sum(map(int, obj.name.split()[-1].split("-"))) % len(flagstones)]
+            plinth.append(obj)
+    return plinth, walls
 
 
 def capture_shadow(scene, folder):
-    from build_v32_common import surface
     w, h = SHADOW_SIZE
     x, y = SHADOW_CENTER
     plate = box("Shadow receiver", (x, y, -.885), (w + .15, h + .15, .008), surface("Shadow reference", "858585", 1), 0)
@@ -118,8 +162,14 @@ def capture_shadow(scene, folder):
     alpha = np.clip(1 - obscured / np.maximum(.005, lit), 0, 1)
     wrap_y, wrap_x = np.indices(alpha.shape)
     distance_from_edge = np.minimum.reduce((wrap_y, alpha.shape[0] - wrap_y - 1, wrap_x, alpha.shape[1] - wrap_x - 1))
-    alpha *= np.clip(distance_from_edge / 44, 0, 1)
-    alpha = Image.fromarray(np.uint8(alpha ** 1.33 * 104)).filter(ImageFilter.GaussianBlur(1.6))
+    floor_x = x + ((wrap_x + .5) / alpha.shape[1] - .5) * w
+    floor_y = y - ((wrap_y + .5) / alpha.shape[0] - .5) * h
+    edge_x = np.maximum(0, abs(floor_x - PLINTH_CENTER[0]) - PLINTH_SIZE[0] / 2 + .05)
+    edge_y = np.maximum(0, abs(floor_y - PLINTH_CENTER[1]) - PLINTH_SIZE[1] / 2 + .05)
+    contact = .37 * np.exp(-np.hypot(edge_x, edge_y) / .27)
+    alpha = 1 - (1 - .67 * alpha ** .95) * (1 - contact)
+    alpha *= np.clip(distance_from_edge / 56, 0, 1)
+    alpha = Image.fromarray(np.uint8(alpha * 255)).filter(ImageFilter.GaussianBlur(2.2))
     shade = Image.new("RGBA", alpha.size, (89, 65, 42, 0))
     shade.putalpha(alpha)
     shade.save(OUT / "overview-shadow-v33.webp", quality=95, method=5, exact=True)
@@ -130,16 +180,16 @@ def paper_assets():
         grain = source.convert("L")
         grain.thumbnail((420, 420), Image.Resampling.LANCZOS)
         grain.save(DECOR / "cotton-grain-v33.webp", quality=88, method=5)
-    canopy = bpy.data.objects["Entrance shade olive leaves"]
-    branches = bpy.data.objects["Entrance shade olive bark"]
-    mask = Image.new("L", (620, 490))
+    canopy = bpy.data.objects["Facade tree shadow leaves"]
+    branches = bpy.data.objects["Facade tree shadow bark"]
+    mask = Image.new("L", (760, 650))
     draw = ImageDraw.Draw(mask)
     for obj in (branches, canopy):
-        projection = [(495 + (v.co.x + 3.35) * 107 + v.co.y * 30,
-                       215 + (v.co.z - 2.7) * 86 - v.co.y * 64) for v in obj.data.vertices]
+        projection = [(778 - (v.co.z - 3.35) * 540 + (v.co.x - 1.1) * 290,
+                       -65 + (v.co.z - 3.35) * 410 + (v.co.y + .66) * 690) for v in obj.data.vertices]
         for polygon in obj.data.polygons:
-            draw.polygon([projection[index] for index in polygon.vertices], fill=106)
-    mask = mask.rotate(-12, resample=Image.Resampling.BICUBIC).filter(ImageFilter.GaussianBlur(5))
+            draw.polygon([projection[index] for index in polygon.vertices], fill=225 if obj == canopy else 164)
+    mask = mask.filter(ImageFilter.GaussianBlur(4.2))
     shadow = Image.new("RGBA", mask.size, (86, 63, 44, 0))
     shadow.putalpha(mask)
     shadow.save(DECOR / "olive-shadow-v33.webp", quality=92, method=5)
@@ -161,19 +211,25 @@ def main():
     ):
         append_geometry(scene, ROOT / "scenes" / name, ignore)
     import_art_doors()
-    furniture = exhibition_furniture()
+    plinth, sections = exhibition_furniture()
     for obj in list(scene.objects):
-        if obj.name.startswith("Limestone flag ") and obj not in furniture:
+        if obj.name.startswith("Limestone flag ") and obj not in plinth:
             bpy.data.objects.remove(obj, do_unlink=True)
-    scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = .29
-    sun((-23, 21, 18.6), (0, 16, 0), energy=2.55, color=(1.0, .91, .79), angle=3.8)
-    area("Warm front fill", (13, 3, 13), (0, 17, 0), 22, 18, 1450, (1.0, .94, .83))
+    world = scene.world.node_tree
+    background = world.nodes["Background"]
+    world.links.remove(background.inputs["Color"].links[0])
+    background.inputs["Color"].default_value = (.81, .70, .56, 1)
+    background.inputs["Strength"].default_value = .61
+    scene.view_settings.exposure = .38
+    sun((-23, 24, 14.8), (0, 16, 0), energy=2.75, color=(1.0, .80, .64), angle=5.2)
+    area("Warm front fill", (13, 3, 13), (0, 17, 0), 22, 18, 1610, (1.0, .89, .74))
     scene.cycles.samples = 40
-    stage, image = bake_appearance(scene, "OverviewStoneAndSections33", furniture, 2048)
+    atlases = [bake_appearance(scene, "OverviewPlinthBaked331", plinth, 2048),
+               bake_appearance(scene, "OverviewSectionsBaked331", sections, 2048)]
     # Keep a physical receiver light setup in the shadow render, independent of the baked appearance texture.
     with TemporaryDirectory(prefix="rizet-overview-33-") as folder:
         capture_shadow(scene, Path(folder))
-    export_glb(OUT / "overview-stage-v33.glb", [apply_bake(stage, image)])
+    export_glb(OUT / "overview-stage-v33.glb", [apply_bake(*atlas) for atlas in atlases])
     paper_assets()
 
 

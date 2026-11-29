@@ -8,6 +8,23 @@
       gl_Position = vec4(position, 1.0);
     }
   `;
+  const cottonNoise = /* glsl */`
+    float grain(vec2 p) {
+      return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+    }
+    float noise(vec2 p) {
+      vec2 i = floor(p), f = fract(p);
+      f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(grain(i), grain(i + vec2(1,0)), f.x),
+                 mix(grain(i + vec2(0,1)), grain(i + vec2(1,1)), f.x), f.y);
+    }
+    float cottonBrush(vec2 uv, float pigment) {
+      float diagonal = dot(uv, vec2(0.52, 0.48));
+      vec2 paper = vec2(uv.x, 1.0 - uv.y);
+      float fibers = 0.20 * noise(paper * vec2(30.0, 9.0)) + 0.07 * noise(paper * vec2(90.0, 31.0));
+      return smoothstep(-0.035, 0.035, pigment - 0.24 - diagonal - fibers);
+    }
+  `;
   const fragment = /* glsl */`
     uniform sampler2D body;
     uniform sampler2D scarfPaint;
@@ -24,16 +41,8 @@
     uniform float wave;
     uniform float scarf;
     varying vec2 vPaper;
+    ${cottonNoise}
 
-    float grain(vec2 p) {
-      return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-    }
-    float noise(vec2 p) {
-      vec2 i = floor(p), f = fract(p);
-      f = f * f * (3.0 - 2.0 * f);
-      return mix(mix(grain(i), grain(i + vec2(1,0)), f.x),
-                 mix(grain(i + vec2(0,1)), grain(i + vec2(1,1)), f.x), f.y);
-    }
     vec2 bend(vec2 uv, vec2 pivot, vec2 tip, float angle, float width) {
       vec2 metric = vec2(aspect, 1.0);
       vec2 p = (uv - pivot) * metric;
@@ -62,9 +71,7 @@
       vec2 pScarf = scarfSample(vPaper);
       vec2 bodyUv = vec2(pBody.x, 1.0 - pBody.y);
       vec2 scarfUv = vec2(pScarf.x, 1.0 - pScarf.y);
-      float diagonal = 0.52 * vPaper.x + 0.48 * (1.0 - vPaper.y);
-      float grainOffset = 0.20 * noise(vPaper * vec2(30.0, 9.0)) + 0.07 * noise(vPaper * vec2(90.0, 31.0));
-      float brush = smoothstep(-0.035, 0.035, reveal * 1.45 - 0.24 - diagonal - grainOffset);
+      float brush = cottonBrush(vec2(vPaper.x, 1.0 - vPaper.y), reveal * 1.45);
       vec4 paint = over(texture2D(blink, bodyUv) * eye, texture2D(body, bodyUv));
       vec4 bodyLayer = mix(texture2D(sketch, bodyUv), paint, brush);
       vec4 scarfLayer = mix(texture2D(scarfSketch, scarfUv), texture2D(scarfPaint, scarfUv), brush);
@@ -148,6 +155,7 @@
 
     async warmPortrait() {
       const gl = this.renderer.getContext();
+      const contextCanvas = this.renderer.domElement;
       for (let attempt = 0; attempt < 2; attempt++) {
         if (gl.isContextLost()) {
           await new Promise((resolve, reject) => {
@@ -156,10 +164,10 @@
               resolve();
             };
             const timeout = setTimeout(() => {
-              this.canvas.removeEventListener('webglcontextrestored', restored);
+              contextCanvas.removeEventListener('webglcontextrestored', restored);
               reject(new Error('The welcome portrait WebGL context could not be restored'));
             }, 8000);
-            this.canvas.addEventListener('webglcontextrestored', restored, { once: true });
+            contextCanvas.addEventListener('webglcontextrestored', restored, { once: true });
           });
         }
         try {
@@ -259,5 +267,6 @@
     }
   }
 
+  HeroCollage.cottonNoise = cottonNoise;
   window.RizetHeroCollage = HeroCollage;
 })();

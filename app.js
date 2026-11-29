@@ -53,6 +53,8 @@
   const ENTRANCE_OPEN_ANGLE = 78 * Math.PI / 180;
   const EYE = 1.56;
   const zones = STORE.getRooms();
+  const DOOR_CARD_FAR = 5.5;
+  const DOOR_CARD_NEAR = 3.2;
 
   /* ==================== 1. WebGL 渲染器与基础光照 ==================== */
   let renderer;
@@ -94,6 +96,20 @@
   const fillLight = new T.DirectionalLight(0xdbe7f4, 0.30);
   fillLight.position.set(-18, 14, -10);
   scene.add(sunLight, hemiLight, fillLight);
+  const corridorLeavesMaterial = new T.MeshBasicMaterial({ side: T.DoubleSide });
+  const overviewLeavesMaterial = new T.MeshLambertMaterial({
+    side: T.DoubleSide, emissive: 0x22271a, emissiveIntensity: .19,
+  });
+
+  function setOverviewLighting(active) {
+    sunLight.color.setHex(active ? 0xffe5cb : 0xffebd0);
+    sunLight.position.set(...(active ? [-23, 14.8, -8] : [22, 20, 12]));
+    sunLight.intensity = active ? 1.10 : .94;
+    hemiLight.color.setHex(active ? 0xfff1d9 : 0xf8f2e6);
+    hemiLight.groundColor.setHex(active ? 0xc1a889 : 0x8d7b66);
+    hemiLight.intensity = active ? 1.05 : .90;
+  }
+  setOverviewLighting(true);
 
   const texLoader = new T.TextureLoader();
   const maxAniso = Math.min(PERF_CONFIG.aniso, renderer.capabilities.getMaxAnisotropy());
@@ -120,7 +136,8 @@
       -.42, 0, 0, 0, -1, 0, 0, 0, .20, 0, 1, 0, .58, 0, .12,
     ], 3));
     blade.setIndex([0, 1, 2, 0, 2, 3, 2, 1, 4, 2, 4, 3]);
-    const leaves = new T.InstancedMesh(blade, new T.MeshBasicMaterial({ side: T.DoubleSide }), count);
+    blade.computeVertexNormals();
+    const leaves = new T.InstancedMesh(blade, corridorLeavesMaterial, count);
     leaves.name = 'BakedCourtyardLeafInstances';
     leaves.frustumCulled = false;
     const transform = new T.Matrix4();
@@ -206,8 +223,8 @@
 
   async function loadOverviewStage() {
     const [stone, shade] = await Promise.all([
-      loadGLB('scenes/overview/overview-stage-v33.glb'),
-      loadTex('scenes/overview/overview-shadow-v33.webp', true),
+      loadGLB('scenes/overview/overview-stage-v33.glb?v=331'),
+      loadTex('scenes/overview/overview-shadow-v33.webp?v=331', true),
     ]);
     const shadow = new T.Mesh(new T.PlaneGeometry(40, 43), new T.MeshBasicMaterial({
       map: shade, transparent: true, depthWrite: false, toneMapped: false, fog: false,
@@ -298,8 +315,8 @@
     doorstepHint.hidden = !hintActive && !opening;
     doorstepHint.inert = !hintActive;
     doorstepHint.classList.toggle('is-leaving', opening);
-    if (mode === 'overview') entranceDoorTargetAngle = 15 * DEG;
-    if (mode === 'doorstep') entranceDoorTargetAngle = (overviewDoorHovered && !transition ? 21 : 15) * DEG;
+    if (mode === 'overview') entranceDoorTargetAngle = 24 * DEG;
+    if (mode === 'doorstep') entranceDoorTargetAngle = (overviewDoorHovered && !transition ? 34 : 26) * DEG;
     if (!opening) entranceDoorAngle = lerp(entranceDoorAngle, entranceDoorTargetAngle, reduced ? 1 : 1 - Math.exp(-dt * 10.5));
     if (entranceDoorPivotL) entranceDoorPivotL.rotation.y = entranceDoorAngle;
     if (entranceDoorPivotR) entranceDoorPivotR.rotation.y = -entranceDoorAngle;
@@ -343,7 +360,7 @@
     paper.width = 768;
     paper.height = 244;
     const ctx = paper.getContext('2d');
-    ctx.fillStyle = '#ecdec4';
+    ctx.fillStyle = '#f0e3cc';
     ctx.fillRect(0, 0, paper.width, paper.height);
     ctx.strokeStyle = '#af9376';
     ctx.lineWidth = 2;
@@ -362,19 +379,54 @@
     const map = new T.CanvasTexture(paper);
     map.encoding = T.sRGBEncoding;
     map.anisotropy = maxAniso;
-    const material = new T.MeshBasicMaterial({
-      map, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+    const material = new T.ShaderMaterial({
+      uniforms: {
+        uMap: { value: map }, uReveal: { value: 0 }, uTime: { value: 0 },
+        uMotion: { value: Number(!reduced) }, uGold: { value: new T.Color(0xe8c58e).convertSRGBToLinear() },
+      },
+      transparent: true, depthWrite: false, toneMapped: false,
+      polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+      vertexShader: /* glsl */`
+        varying vec2 vPaper;
+        void main() {
+          vPaper = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */`
+        uniform sampler2D uMap;
+        uniform float uReveal, uTime, uMotion;
+        uniform vec3 uGold;
+        varying vec2 vPaper;
+        ${window.RizetHeroCollage.cottonNoise}
+        void main() {
+          float alpha = cottonBrush(vPaper, uReveal * 1.58);
+          if (alpha < 0.004) discard;
+          vec3 paper = sRGBToLinear(texture2D(uMap, vPaper)).rgb;
+          vec2 edge = min(vPaper, 1.0 - vPaper);
+          float rim = min(abs(edge.x - 0.016) * 3.14, abs(edge.y - 0.049));
+          float border = 1.0 - smoothstep(0.003, 0.012, rim);
+          float action = smoothstep(0.00, 0.05, vPaper.y) * (1.0 - smoothstep(0.18, 0.29, vPaper.y));
+          action *= (1.0 - smoothstep(0.29, 0.74, vPaper.x)) * 0.23;
+          float breath = 0.50 - uMotion * 0.42 * cos(uTime * 1.9634954);
+          float light = (border + action) * (0.10 + breath * 0.20) * smoothstep(0.8, 1.0, uReveal);
+          float pass = mod(uTime, 4.5);
+          float band = vPaper.x - 0.43 * vPaper.y - mix(-0.61, 1.20, pass / 1.9);
+          float sweep = uMotion * (1.0 - smoothstep(0.02, 0.22, abs(band))) * (1.0 - step(1.9, pass));
+          float fibers = noise(vPaper * vec2(280.0, 95.0)) - 0.5;
+          float shading = 1.0 - 0.07 * (1.0 - smoothstep(0.0, 0.023, min(edge.x * 3.14, edge.y)));
+          gl_FragColor = vec4(paper * (shading + fibers * 0.025) + uGold * (light + 0.038 * sweep), alpha);
+          #include <encodings_fragment>
+        }
+      `,
     });
-    const geometry = new T.PlaneGeometry(1.40, .445);
-    for (const side of [-1, 1]) {
-      const plaque = new T.Mesh(geometry, material);
-      plaque.position.set(.95, .73, side * .037);
-      plaque.rotation.y = side === 1 ? 0 : Math.PI;
-      plaque.name = 'DoorEditorialLabel';
-      plaque.userData.doorId = zone.id;
-      plaque.userData.doorLeaf = true;
-      template.add(plaque);
-    }
+    const side = -zone.side;
+    const plaque = new T.Mesh(new T.PlaneGeometry(1.40, .445), material);
+    plaque.position.set(.95, .73, side * .037);
+    plaque.rotation.y = side === 1 ? 0 : Math.PI;
+    plaque.name = 'DoorEditorialLabel';
+    plaque.visible = false;
+    template.add(plaque);
   }
 
   /* ==================== 3. 烘焙房间加载与实体展品/悬挂海报布置（2.5 已彻底清除原水池 Shader） ==================== */
@@ -414,7 +466,7 @@
     }
 
     if (usesUpdatedPlants) {
-      const plants = await loadGLB(`scenes/${roomId}/plants-v33.glb`);
+      const plants = await loadGLB(`scenes/${roomId}/plants-v33.glb${roomId === 'about' ? '?v=331' : ''}`);
       plants.scene.traverse(o => {
         if (o.name.startsWith('LabExterior')) o.userData.overviewHide = true;
       });
@@ -459,6 +511,11 @@
               });
             }
             centerMeshOrigin(o);
+            if (roomId === 'courtyard' && contentId.startsWith('thought-')) {
+              // The authored reading planes face the promenade from their reverse winding.
+              const uv = o.geometry.getAttribute('uv');
+              for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i));
+            }
           } else if (nm === 'NotesTableSpread' || nm === 'NotesWindowLandscape') {
             o.material = new T.MeshBasicMaterial({ map, side: T.DoubleSide });
             if (nm === 'NotesTableSpread') {
@@ -774,6 +831,9 @@
       seg.loop.group.visible = !showDioramaOnly;
       seg.body.traverse(o => {
         if (o.userData && o.userData.overviewHide) o.visible = !showDioramaOnly;
+        if (o.name === 'BakedCourtyardLeafInstances') {
+          o.material = showDioramaOnly ? overviewLeavesMaterial : corridorLeavesMaterial;
+        }
         if (o.userData && o.userData.roomDirectId) {
           o.visible = !cullClosedRoomId || o.userData.roomDirectId === cullClosedRoomId;
         }
@@ -828,9 +888,9 @@
     const [skyTex, corManifest, doorsGltf, architecturalEnvironment, loopGltf] = await loadBootPhase(0, 35, [
       loadTex('assets/sky/mediterranean-sky-dome.jpg', true),
       tryFetchJson('scenes/corridor/manifest-v33.json'),
-      loadGLB('scenes/entrance/entrance_doors_v33.glb'),
+      loadGLB('scenes/entrance/entrance_doors_v33.glb?v=331'),
       loadArchitecturalEnvironment(),
-      loadGLB('scenes/corridor/loop_door_v33.glb'),
+      loadGLB('scenes/corridor/loop_door_v33.glb?v=331'),
       spacesMap.loadLayout(),
       loadOverviewStage(),
     ]);
@@ -838,7 +898,6 @@
       if (o.isMesh) applyArchitecturalReflections(o, architecturalEnvironment);
     });
 
-    const entranceWalnut = new Set();
     doorsGltf.scene.traverse(o => {
       if (o.name === 'DoorPivot_L') entranceDoorPivotL = o;
       if (o.name === 'DoorPivot_R') entranceDoorPivotR = o;
@@ -846,17 +905,11 @@
       if (o.name === 'EntrancePavingBaked') overviewEntrancePaving = o;
       if (!o.isMesh) return;
       applyArchitecturalReflections(o, architecturalEnvironment);
-      if (/WalnutLeaf|Innerpanelbead/.test(o.name)) {
-        for (const material of [o.material].flat()) {
-          if (material.name.startsWith('Walnut · oiled')) entranceWalnut.add(material);
-        }
-      }
       if (o.name.startsWith('EntranceCard_')) {
         o.material.depthWrite = false;
         entranceCardPicks.push(o);
       }
     });
-    for (const material of entranceWalnut) material.color.multiplyScalar(.69);
     for (const pivot of [entranceDoorPivotL, entranceDoorPivotR]) {
       pivot.traverse(mesh => { if (mesh.isMesh) entranceDoorPicks.push(mesh); });
     }
@@ -988,6 +1041,12 @@
         };
         pivot.rotation.y = pivot.userData.baseYaw;
         const doorClone = doorTemplates[z.id].clone(true);
+        const label = doorClone.getObjectByName('DoorEditorialLabel');
+        const labelMap = label.material.uniforms.uMap.value;
+        label.material = label.material.clone();
+        // ShaderMaterial.clone also clones textures. All recycled doors share the original print.
+        label.material.uniforms.uMap.value = labelMap;
+        pivot.userData.label = label;
         doorClone.traverse(m => {
           if (m.isMesh && m.userData.doorFace) {
             m.material = m.material.clone();
@@ -1517,6 +1576,7 @@
 
   function setModeUI(newMode, activeRoom = null) {
     if (newMode !== 'guided') doorPause = null;
+    if ((mode === 'overview') !== (newMode === 'overview')) setOverviewLighting(newMode === 'overview');
     mode = newMode;
     if (!transition) {
       if (newMode === 'overview') camState = 'Overview';
@@ -1569,7 +1629,7 @@
     foyerPassedOnce = false;
     overviewDoorHovered = false;
     doorstepX = doorstepY = pointerX = pointerY = 0;
-    entranceDoorTargetAngle = 15 * DEG;
+    entranceDoorTargetAngle = 26 * DEG;
     doorstepWheelAt = -Infinity;
     doorstepExploreAfter = enterExploreAfter;
     setModeUI('doorstep');
@@ -1733,10 +1793,10 @@
 
   // 2.9 四大主题空间统一多视点导览配置（01 造物工坊支持 12m 双开间穿拱 5 视点！）
   const COURTYARD_GUIDED_STOPS = [
-    { id: 'overview', label: '庭院游园全景', position: [5.65, 1.68, -11.18], target: [4.67, 1.20, -17.9], fov: 68, mobileFov: 73 },
-    { id: 'exhibits', label: '前段长文与思考台', position: [5.65, 1.64, -13.25], target: [4.57, 1.25, -17.0], fov: 66, mobileFov: 73 },
-    { id: 'archive', label: '中段长文与思考台', position: [5.65, 1.61, -15.86], target: [4.93, 1.24, -19.7], fov: 67, mobileFov: 74 },
-    { id: 'sculpture', label: '远端长文与远山', position: [5.65, 1.63, -18.57], target: [5.04, 1.38, -23.4], fov: 66, mobileFov: 73 },
+    { id: 'overview', label: '南展板与庭院视野', position: [4.87, 2.00, -14.14], target: [2.66, 1.63, -13.98], fov: 58, mobileFov: 80 },
+    { id: 'exhibits', label: '西墙核心长文双联', position: [5.78, 1.64, -19.34], target: [2.66, 1.54, -19.34], fov: 64, mobileFov: 100 },
+    { id: 'archive', label: '北思考阅读台', position: [5.88, 2.14, -18.53], target: [6.94, .91, -18.53], fov: 55, mobileFov: 86 },
+    { id: 'sculpture', label: '南思考阅读台与归廊', position: [5.88, 2.15, -14.54], target: [6.94, .91, -14.54], fov: 55, mobileFov: 86 },
   ];
 
   const ROOM_GUIDED_STOPS = {
@@ -1791,6 +1851,17 @@
 
   function roomCameraPose(station, worldZ, guideIndex = 0) {
     return roomStopPose(station, worldZ, guideIndex);
+  }
+
+  function courtyardHeading(position, target) {
+    const offset = target.clone().sub(position);
+    return [Math.atan2(offset.x, -offset.z), Math.atan2(offset.y, Math.hypot(offset.x, offset.z))];
+  }
+
+  function aimCourtyardTurn(cameraPos, cameraLook, from, to, t) {
+    const yaw = lerp(from[0], to[0], t);
+    const pitch = lerp(from[1], to[1], t);
+    cameraLook.copy(cameraPos).add(V(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)));
   }
 
   let lastGuideNavRoomId = null;
@@ -1849,8 +1920,13 @@
     const dest = roomStopPose(room.station, room.z, nextIndex);
     const fromPos = pos.clone();
     const fromLook = look.clone();
-    const midPos = fromPos.clone().lerp(dest.position, 0.5).add(V(0, room.station.id === 'courtyard' ? 0.18 : 0.06, 0));
+    const inCourtyard = room.station.id === 'courtyard';
+    const midPos = fromPos.clone().lerp(dest.position, 0.5).add(V(0, inCourtyard ? 0.10 : 0.06, 0));
     const midLook = fromLook.clone().lerp(dest.target, 0.5);
+    const fromHeading = inCourtyard && courtyardHeading(fromPos, fromLook);
+    const toHeading = inCourtyard && courtyardHeading(dest.position, dest.target);
+    const turnAtNorth = inCourtyard && Math.min(nextIndex, room.guideIndex) === 1 && Math.max(nextIndex, room.guideIndex) === 2;
+    if (turnAtNorth) midPos.z -= .38;
 
     room.guideIndex = nextIndex;
     room.position = dest.position.clone();
@@ -1863,12 +1939,17 @@
     roomDragPitch = roomTargetDragPitch = 0;
 
     startTransition({
-      duration: 0.78,
+      duration: turnAtNorth ? 1.05 : 0.78,
       fromPos,
       midPos,
       toPos: dest.position,
       fromLook,
       midLook,
+      samplePose: inCourtyard ? (progress, cameraPos, cameraLook) => {
+        const t = easeInOutQuint(progress);
+        cameraPos.copy(evalQuadratic(fromPos, midPos, dest.position, t));
+        aimCourtyardTurn(cameraPos, cameraLook, fromHeading, toHeading, t);
+      } : null,
       toLook: dest.target,
       fromFov: camera.fov,
       toFov: dest.fov,
@@ -1988,7 +2069,7 @@
       if (slide < 0.55) {
         cameraPos.copy(evalQuadratic(transition.fromPos, staging, lip, slide / 0.55));
       } else {
-        const aim = station.id === 'courtyard' ? V(3.58, 1.62, crossZ) : lip.clone().lerp(dest.position, 0.5);
+        const aim = station.id === 'courtyard' ? V(4.03, 1.62, crossZ) : lip.clone().lerp(dest.position, 0.5);
         cameraPos.copy(evalQuadratic(lip, aim, dest.position, (slide - 0.55) / 0.45));
       }
       cameraLook.lerpVectors(transition.fromLook, dest.target, slide);
@@ -2058,6 +2139,12 @@
     const restoreP = roomReturnP ?? p;
     const restorePos = curvePoint(restoreP);
     const restoreLook = restorePos.clone().add(V(0, 0, -14));
+    const courtyardReturn = curRoom?.station.id === 'courtyard' && mode === 'room' && curRoom.guideIndex === 3;
+    const fromPos = pos.clone();
+    const fromHeading = courtyardReturn && courtyardHeading(pos, look);
+    const archApproach = courtyardReturn && V(2.77, 1.59, curRoom.z + .12);
+    const archLook = courtyardReturn && V(.86, 1.53, curRoom.z + .20);
+    const archHeading = courtyardReturn && courtyardHeading(archApproach, archLook);
     const doorwayMid = curRoom
       ? V(curRoom.station.side * 0.95, 1.54, curRoom.z + 0.22)
       : pos.clone().lerp(restorePos, 0.5);
@@ -2081,10 +2168,22 @@
     clearUrlHashIfManaged();
 
     startTransition({
-      duration: 0.84,
+      duration: courtyardReturn ? 1.26 : .84,
       fromPos: pos,
       midPos: doorwayMid,
       cubicPos: leaveCubic,
+      samplePose: courtyardReturn ? (progress, cameraPos, cameraLook) => {
+        const t = smoothstep(0, 1, progress);
+        if (t < .56) {
+          const approach = t / .56;
+          cameraPos.copy(evalQuadratic(fromPos, V(4.20, 1.68, curRoom.z + .34), archApproach, approach));
+          aimCourtyardTurn(cameraPos, cameraLook, fromHeading, archHeading, smoothstep(0, .8, approach));
+        } else {
+          const exit = (t - .56) / .44;
+          cameraPos.copy(evalQuadratic(archApproach, V(.93, 1.55, curRoom.z + .24), restorePos, exit));
+          cameraLook.lerpVectors(archLook, restoreLook, smoothstep(0, 1, exit));
+        }
+      } : null,
       toPos: restorePos,
       fromLook: look,
       toLook: restoreLook,
@@ -2539,7 +2638,6 @@
 
   function clearDoorPreview() {
     doorPreviewEl.hidden = true;
-    if (doorPreviewPlaque) doorPreviewPlaque.visible = true;
     doorPreviewPlaque = null;
   }
 
@@ -2588,13 +2686,8 @@
   }
 
   function renderDoorPreviewCard(zone) {
-    const plaques = doorFocus.doorPivot.children[0].children.filter(o => o.name === 'DoorEditorialLabel');
+    const plaque = doorFocus.doorPivot.userData.label;
     camera.updateMatrixWorld();
-    const plaque = plaques.find(o => {
-      const center = o.getWorldPosition(V(0, 0, 0));
-      return o.getWorldDirection(V(0, 0, 0)).dot(camera.position.clone().sub(center)) > 0;
-    });
-    if (!plaque) return;
     const project = (x, y) => {
       const point = plaque.localToWorld(V(x, y, 0)).project(camera);
       return [(point.x + 1) * innerWidth / 2, (1 - point.y) * innerHeight / 2];
@@ -2610,7 +2703,6 @@
       dpDescEl.textContent = zone.shortPreview || zone.shortDesc;
     }
     const opening = doorPreviewEl.hidden;
-    if (doorPreviewPlaque && doorPreviewPlaque !== plaque) doorPreviewPlaque.visible = true;
     doorPreviewPlaque = plaque;
     plaque.visible = false;
     doorPreviewEl.hidden = false;
@@ -2752,6 +2844,8 @@
     const isOverview = mode === 'overview';
     const isExplore = mode === 'explore' && !transition;
     const isRoomOrDoorTrans = mode === 'room' || Boolean(activeDoorTarget && (activeDoorTarget.entering || activeDoorTarget.leaving));
+    const showCards = !isOverlayBlocking3D() && (isGuided || Boolean(doorPause)
+      || (isExplore && exploreCtrl.currentZoneId === 'corridor'));
 
     for (const seg of pool) {
       for (const door of seg.doors) {
@@ -2764,6 +2858,21 @@
           && distToDoor < 10.5;
         const doorKeyNow = `${d.doorId}@${worldZ.toFixed(2)}`;
         const isFocused = doorFocus.doorKey === doorKeyNow;
+        const canReveal = showCards && seg.group.visible && ahead > 0 && ahead < DOOR_CARD_FAR
+          && (!doorPause || isFocused) && d.label !== doorPreviewPlaque;
+        const uniforms = d.label.material.uniforms;
+        if (canReveal) {
+          const target = reduced ? 1 : 1 - smoothstep(DOOR_CARD_NEAR, DOOR_CARD_FAR, ahead);
+          uniforms.uReveal.value += clamp(target - uniforms.uReveal.value, -dt / .45, dt / .45);
+          if (reduced) uniforms.uReveal.value = target;
+          if (uniforms.uReveal.value >= .995) uniforms.uTime.value += dt;
+          d.label.position.z = -d.side * (.037 + (reduced ? 0 : .012 * uniforms.uReveal.value));
+          d.label.visible = uniforms.uReveal.value > .003;
+        } else {
+          d.label.visible = false;
+          uniforms.uReveal.value = 0;
+          uniforms.uTime.value = 0;
+        }
         const isTargetActiveDoor = Boolean(
           activeDoorTarget
           && d.doorId === activeDoorTarget.roomId
@@ -5714,6 +5823,9 @@
         id: d.userData.doorId,
         z: d.userData.stationZ + s.group.position.z,
         deg: Math.round(Math.abs(d.userData.angle) * 180 / Math.PI),
+        cardVisible: s.group.visible && d.userData.label.visible,
+        cardReveal: Number(d.userData.label.material.uniforms.uReveal.value.toFixed(3)),
+        cardTime: d.userData.label.material.uniforms.uTime.value,
       }))),
     }),
     enterCorridor: enterCorridorFromOverview,

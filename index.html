@@ -6,10 +6,10 @@
   <title>Rizet Ngan — AI Product Manager</title>
   <meta name="description" content="Rizet Ngan 的 AI 产品经理个人品牌空间：AI 产品实践、产品判断、经营思考、产品拆解与深度文章。">
   <link rel="icon" href="data:,">
-  <link rel="preload" href="assets/fonts/InstrumentSerif-Regular.ttf?v=33" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="assets/fonts/InstrumentSerif-Italic.ttf?v=33" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="assets/collage-v30/deco-checkbox.svg?v=33" as="image" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=33">
+  <link rel="preload" href="assets/fonts/InstrumentSerif-Regular.ttf?v=331" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/fonts/InstrumentSerif-Italic.ttf?v=331" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/collage-v30/deco-checkbox.svg?v=331" as="image" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=331">
 </head>
 <body data-mode="overview" data-nav-mode="guided">
   <div class="overview-studio" aria-hidden="true">
@@ -20,12 +20,12 @@
 
   <section id="heroCollageStage" class="hero-collage" aria-label="迎宾玄关" inert hidden>
     <div class="collage-title">
-      <img class="collage-deco collage-plane" src="assets/collage-v30/deco-paper-plane.svg?v=33" alt="">
-      <img class="collage-deco collage-sparkles" src="assets/collage-v30/deco-sparkles.svg?v=33" alt="">
-      <img class="collage-deco collage-books" src="assets/collage-v30/deco-books.svg?v=33" alt="">
+      <img class="collage-deco collage-plane" src="assets/collage-v30/deco-paper-plane.svg?v=331" alt="">
+      <img class="collage-deco collage-sparkles" src="assets/collage-v30/deco-sparkles.svg?v=331" alt="">
+      <img class="collage-deco collage-books" src="assets/collage-v30/deco-books.svg?v=331" alt="">
       <p class="collage-kicker">A Personal<br>AI Product Lab</p>
       <h1><span>Rizet</span> <span>Ngan</span></h1>
-      <img class="collage-deco collage-underline" src="assets/collage-v30/deco-underline-blue.svg?v=33" alt="">
+      <img class="collage-deco collage-underline" src="assets/collage-v30/deco-underline-blue.svg?v=331" alt="">
       <p class="collage-role">AI PRODUCT MANAGER</p>
       <p class="collage-positioning">AI 产品实践 · 产品判断 · 经营思考</p>
     </div>
@@ -43,8 +43,8 @@
         <li><button type="button" data-room="notes">学习与记录</button></li>
         <li><button type="button" data-room="about">关于我</button></li>
       </ul>
-      <img class="collage-deco collage-pencil" src="assets/collage-v30/deco-pencil.svg?v=33" alt="">
-      <img class="collage-deco collage-arcade" src="assets/collage-v30/deco-arcade-sketch.svg?v=33" alt="">
+      <img class="collage-deco collage-pencil" src="assets/collage-v30/deco-pencil.svg?v=331" alt="">
+      <img class="collage-deco collage-arcade" src="assets/collage-v30/deco-arcade-sketch.svg?v=331" alt="">
     </div>
   </section>
   <svg class="paper-clip-paths" width="0" height="0" aria-hidden="true">
@@ -170,12 +170,11 @@
     <span class="crosshair-dot"></span>
     <span id="crosshairLabel" class="crosshair-label" hidden></span>
   </div>
-  <p id="exploreKeys" class="spatial-hint explore-keys" hidden><kbd>WASD</kbd> · <kbd>Esc</kbd> 释放视角</p>
+  <p id="exploreKeys" class="explore-keys" hidden><kbd>WASD</kbd> 移动 · <kbd>Shift</kbd> 快跑 · <kbd>Space</kbd> 跳跃 · <kbd>Esc</kbd> 释放鼠标</p>
 
   <!-- 第一人称 Explore 轻量鼠标接管降级条（仅 Pointer Lock 不可用或主动 Esc 释放时显现，不阻断 WASD 与左键拖动环视） -->
-  <div id="exploreGate" class="spatial-hint explore-gate" role="region" aria-label="第一人称视角控制" hidden>
-    <button id="exploreStartBtn" type="button">点击画面锁定视角</button>
-    <span> · <kbd>WASD</kbd> 移动 · <kbd>Shift</kbd> 快跑 · <kbd>Space</kbd> 跳跃 · <kbd>Esc</kbd> 退出</span>
+  <div id="exploreGate" class="explore-gate" role="region" aria-label="第一人称视角控制" hidden>
+    按住画面拖动视角 · <button id="exploreStartBtn" type="button">点击此处锁定鼠标</button> · <kbd>WASD</kbd> 移动 · <kbd>Shift</kbd> 快跑 · <kbd>Space</kbd> 跳跃
   </div>
 
   <!-- 移动端 Explore 轻量方向触控垫 + 跳跃按钮（移动端不强制 Pointer Lock） -->
@@ -240,10 +239,10 @@
         </header>
         <div id="spacesPlanCanvas" class="spaces-paper-plan">
           <button class="spaces-map-north" type="button" data-waypoint="corridor" aria-label="直达无限长廊">
-            <img src="assets/map-v30/map-infinity-doors.svg?v=33" alt="">
+            <img src="assets/map-v30/map-infinity-doors.svg?v=331" alt="">
           </button>
           <button class="spaces-map-south" type="button" data-waypoint="entrance">玄关</button>
-          <img id="spacesPositionPin" class="spaces-pin" src="assets/map-v30/map-pin.svg?v=33" alt="">
+          <img id="spacesPositionPin" class="spaces-pin" src="assets/map-v30/map-pin.svg?v=331" alt="">
         </div>
         <footer class="spaces-paper-actions">
           <button type="button" data-waypoint="overview">返回 Overview 建筑全景沙盘</button>
@@ -290,7 +289,7 @@
   <!-- 底部空间导航：Lab & Works / Writing / Notes / About / Corridor -->
   <nav id="island" class="island" aria-label="底部六段式空间导航" hidden>
     <div id="islandPreview" class="island-preview" aria-hidden="true">
-      <img id="islandPreviewImg" class="island-preview-thumb" src="assets/doors/v29-lab.jpg?v=33" alt="">
+      <img id="islandPreviewImg" class="island-preview-thumb" src="assets/doors/v29-lab.jpg?v=331" alt="">
       <div class="island-preview-meta">
         <strong id="islandPreviewTitle">Lab · 实验工坊</strong>
         <span id="islandPreviewDesc">AI 原型、在线 Demo、交互实验与 Vibe Coding 实践</span>
@@ -381,14 +380,14 @@
     <button id="fallbackOpenIndex" type="button">按空间浏览全部内容</button>
   </div>
 
-  <script src="vendor/three-r128.min.js?v=33"></script>
-  <script src="vendor/GLTFLoader-r128.js?v=33"></script>
-  <script src="content.js?v=33"></script>
-  <script src="demos.js?v=33"></script>
-  <script src="interaction.js?v=33"></script>
-  <script src="explore.js?v=33"></script>
-  <script src="spaces-map.js?v=33"></script>
-  <script src="hero-collage.js?v=33"></script>
-  <script src="app.js?v=33"></script>
+  <script src="vendor/three-r128.min.js?v=331"></script>
+  <script src="vendor/GLTFLoader-r128.js?v=331"></script>
+  <script src="content.js?v=331"></script>
+  <script src="demos.js?v=331"></script>
+  <script src="interaction.js?v=331"></script>
+  <script src="explore.js?v=331"></script>
+  <script src="spaces-map.js?v=331"></script>
+  <script src="hero-collage.js?v=331"></script>
+  <script src="app.js?v=331"></script>
 </body>
 </html>

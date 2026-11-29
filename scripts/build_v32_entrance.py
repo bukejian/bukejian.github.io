@@ -24,7 +24,7 @@ FOV = 52
 ASPECT = (1440, 810)
 
 
-def entrance_leaf(side, walnut, bronze, glass):
+def entrance_leaf(side, walnut, bronze, glass, *, precision_joinery=False):
     sign = 1 if side == "L" else -1
     radius = OPENING - 0.035
     width = radius - 0.009
@@ -37,6 +37,9 @@ def entrance_leaf(side, walnut, bronze, glass):
         return SPRING + math.sqrt(max(0, r * r - (u - radius) ** 2))
 
     def rail(name, u, z, w, h, depth, y=0, mat=walnut):
+        if precision_joinery:
+            # Recess rails behind crossing stiles and mullions so their baked faces never overlap.
+            depth -= {"BottomRail": .003, "LockRail": .003, "HorizontalMuntin": .002}.get(name, 0)
         obj = box(f"{name}_{side}", (sign * u, y, z), (w, depth, h), mat, 0.0045)
         planar_uv(obj, 0.95, horizontal_grain=w > h, offset=(u, z))
         obj.parent = pivot
@@ -159,7 +162,7 @@ def olive(name, origin, height, seed, bark, palette, branch_count=13, leaf_count
     return [trunk_obj, leaves]
 
 
-def build():
+def build(leaf_factory=entrance_leaf):
     scene = start_scene()
     limestone = texture_set("Warm limestone · honed", "Travertine004", .82, .18, (1.25, 1.16, 1.04))
     render = texture_set("Ivory lime render", "Plaster001", .85, .27, (.84, .78, .66))
@@ -210,7 +213,7 @@ def build():
     lettering = add_3d_text("PortalLintelTitle", "RIZET NGAN · AI PRODUCT LAB", font, .236, .013, .0018,
                             (0, .502, 3.466), (math.pi / 2, 0, 0), dark_bronze,
                             align_x="CENTER", space_char=1.09)
-    pivots = [entrance_leaf(side, walnut, bronze, glass)[0] for side in ("L", "R")]
+    pivots = [leaf_factory(side, walnut, bronze, glass)[0] for side in ("L", "R")]
     for pivot in pivots:
         for obj in pivot.children_recursive:
             obj.visible_shadow = False
