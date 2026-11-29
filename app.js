@@ -464,6 +464,14 @@
         bodyGrp.add((await loadGLB(`scenes/lab/${key}-v33.glb?v=333`)).scene);
         continue;
       }
+      if (roomId === 'about' && (key === 'architecture' || key === 'furniture')) {
+        const g = await loadGLB(`scenes/about/${key}-v33.glb?v=334`);
+        g.scene.traverse(o => {
+          if (o.isMesh) applyArchitecturalReflections(o, architecturalEnvironment);
+        });
+        bodyGrp.add(g.scene);
+        continue;
+      }
       const [g, tex] = await Promise.all([
         loadGLB(`scenes/${roomId}/${usesUpdatedPlants && key === 'furniture' ? 'furniture-v32.glb' : entry.file}`),
         loadTex(`scenes/${roomId}/${entry.texture}`, false),
@@ -484,7 +492,7 @@
     const directFile = usesEditorialExhibits ? `${roomId}-v33.glb`
       : roomId === 'lab' ? 'direct-v33.glb' : roomId === 'about' ? 'about-v33.glb' : manifest.direct;
     if (directFile) {
-      const directG = await loadGLB(`scenes/${roomId}/${directFile}${roomId === "lab" || roomId === "courtyard" ? "?v=333" : ""}`);
+      const directG = await loadGLB(`scenes/${roomId}/${directFile}${roomId === "lab" || roomId === "courtyard" ? "?v=333" : roomId === "about" ? "?v=334" : ""}`);
       directG.scene.traverse(o => {
         if (!o.isMesh) return;
         const nm = o.name || '';
@@ -748,7 +756,7 @@
     // About 个人档案室：兼容过渡期（Phase 6 重烘 A3 About 后三段实体展板与古铜铭牌将自动直绑）
     if (roomId === 'about') {
       let hasV24About = false;
-      bodyGrp.traverse(o => { if (/Exhibit__about-contact/i.test(o.name || '')) hasV24About = true; });
+      bodyGrp.traverse(o => { if (/Exhibit__about/i.test(o.name || '')) hasV24About = true; });
       if (!hasV24About) {
         const storyHit = new T.Mesh(new T.BoxGeometry(0.95, 1.85, 0.95), hitMat);
         storyHit.position.set(-6.40, 1.25, -26.80);
@@ -1826,9 +1834,8 @@
       { id: 'desk', label: '拱窗阅读台', position: [-4.04, 1.45, -21.03], target: [-5.73, 0.90, -19.58], fov: 48, mobileFov: 58 },
     ],
     about: [
-      { id: 'overview', label: '品牌展厅总览', position: [-2.65, 1.52, -28.00], target: [-6.85, 1.50, -28.00], fov: 56, mobileFov: 66 },
-      { id: 'portrait', label: '3D肖像与成长主墙', position: [-4.18, 1.66, -28.00], target: [-6.96, 1.82, -28.00], fov: 48, mobileFov: 58 },
-      { id: 'contact', label: '边柜联系信函', position: [-4.95, 1.30, -28.00], target: [-6.54, 0.88, -28.00], fov: 44, mobileFov: 54 },
+      { id: 'overview', label: '品牌展厅总览', position: [-2.65, 1.58, -28.00], target: [-6.85, 1.66, -28.00], fov: 56, mobileFov: 66 },
+      { id: 'poster', label: 'AI 成长经历海报', position: [-4.22, 2.08, -28.00], target: [-6.98, 2.12, -28.00], fov: 44, mobileFov: 58 },
     ],
   };
 

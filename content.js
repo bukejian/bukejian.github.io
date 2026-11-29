@@ -891,9 +891,10 @@
       ],
       tags: ['AI 产品实践', '产品判断', '原型实验', '人机协作体验', 'Vibe Coding'],
       timeline: [
-        { date: '现在', title: '独立打磨 Actape、Snug for Windows 与 Lab 可交互原型', desc: '持续围绕桌面效率、引导阅读、人机边界开展原型实验与公开产品研究，打通“判断 → 原型 → 真实体验 → 迭代”闭环。', placeholder: false },
-        { date: '2025–2026', title: '系统转向 AI 应用工作流方法论与跨部门试点交付', desc: '结合真实业务现场沉淀“综合交付成本优先、原型先行、显性风控门禁”的 AI 产品协作框架，并持续拆解海内外标杆 AI 产品。', placeholder: false },
-        { date: '机构商业实践时期', title: '省广集团 · 广东新华集团 · 希扬集团一线实践', desc: '深度经历商业内容、跨部门产品推进与团队协作交付，建立对组织沟通成本、业务闭环与交付节奏的敬畏。', placeholder: false },
+        { date: '现在', title: '在做一个引导式阅读 App', desc: '继续写 AI 产品观察，电脑快一个星期没关过，一直在跑任务，把想法做成可运行、可验证的真实产品。', placeholder: false },
+        { date: '2025.10', title: '用 Cursor 做出会说话的小汤', desc: '一只能语音对话的猫咪，第一次亲手把脑海里的想法变成真正能跑起来的东西。', placeholder: false },
+        { date: '做运营时', title: '产品不好，投放也救不了', desc: '这是做运营时最无力的事，也让我想往前一步，真正走向产品定义与体验本身。', placeholder: false },
+        { date: '2025.01', title: 'DeepSeek-R1 刷屏的那个月', desc: '开始认真了解 AI，有空就写几篇文章记录观察，那时观点还比较浅，却埋下了方向的种子。', placeholder: false },
       ],
       sections: [
         {
