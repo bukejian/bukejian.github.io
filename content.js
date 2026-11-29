@@ -525,7 +525,7 @@
       title: 'Rizet Ngan',
       subtitle: 'AI Product Manager · AI 产品经理',
       summary: '在真实商业现场与独立动手制造之间保持双线并行——用清晰的产品判断定义值得做的事，再亲手把想法做成可体验的产品。',
-      cover: 'assets/rooms-v29/about-3d-portrait-hero.png',
+      cover: 'assets/rooms-v33/about-portrait-v33.png',
       tags: ['AI 产品经理', '团队协作', '独立实践'],
       date: '2026',
       status: '持续更新',

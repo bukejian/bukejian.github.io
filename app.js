@@ -14,6 +14,7 @@
   const DEMOS = window.RIZET_DEMOS;
   const canvas = document.querySelector('#view');
   const $ = s => document.querySelector(s);
+  const foley = window.RizetFoley;
   const V = (x, y, z) => new T.Vector3(x, y, z);
   const clamp = T.MathUtils.clamp;
   const lerp = T.MathUtils.lerp;
@@ -53,9 +54,13 @@
   const ENTRANCE_OPEN_ANGLE = 78 * Math.PI / 180;
   const EYE = 1.56;
   const zones = STORE.getRooms();
-  const DOOR_CARD_FAR = 9.5;
-  const DOOR_CARD_NEAR = 6.2;
-  const DOOR_CARD_TRIGGER = 9.2;
+  const DOOR_CARD_TRIGGER = 4.8;
+  const DOOR_CARD_CLOSE = 0.45;
+  const EXPLORE_CARD_NEAR = 5.2;
+  const EXPLORE_CARD_FAR = 6.2;
+  const EXPLORE_CARD_FACING = 0.35;
+  const DOOR_CARD_REVEAL_SECONDS = 0.50;
+  const DOOR_CARD_FADE_SECONDS = 0.28;
   const DOOR_CARD_WIDTH = 1.34;
   const DOOR_CARD_HEIGHT = .426;
 
@@ -128,7 +133,7 @@
   const loadGLB = url => new Promise((resolve, reject) => gltfLoader.load(url, resolve, undefined, reject));
 
   async function loadGardenLeafInstances(file) {
-    const response = await fetch(`scenes/corridor/${file}?v=332`);
+    const response = await fetch(`scenes/corridor/${file}?v=333`);
     if (!response.ok) throw new Error('Unable to load the courtyard leaf instances');
     const bytes = await response.arrayBuffer();
     const count = new DataView(bytes).getUint32(0, true);
@@ -226,8 +231,8 @@
 
   async function loadOverviewStage() {
     const [stone, shade] = await Promise.all([
-      loadGLB('scenes/overview/overview-stage-v33.glb?v=332'),
-      loadTex('scenes/overview/overview-shadow-v33.webp?v=332', true),
+      loadGLB('scenes/overview/overview-stage-v33.glb?v=333'),
+      loadTex('scenes/overview/overview-shadow-v33.webp?v=333', true),
     ]);
     const shadow = new T.Mesh(new T.PlaneGeometry(40, 43), new T.MeshBasicMaterial({
       map: shade, transparent: true, depthWrite: false, toneMapped: false, fog: false,
@@ -384,7 +389,8 @@
     map.anisotropy = maxAniso;
     const material = new T.ShaderMaterial({
       uniforms: {
-        uMap: { value: map }, uReveal: { value: 0 }, uTime: { value: 0 },
+        uMap: { value: map }, uReveal: { value: 0 },
+        uOpacity: { value: 1 }, uTime: { value: 0 },
         uMotion: { value: Number(!reduced) }, uGold: { value: new T.Color(0xe8c58e).convertSRGBToLinear() },
       },
       transparent: true, depthWrite: false, toneMapped: false,
@@ -398,12 +404,12 @@
       `,
       fragmentShader: /* glsl */`
         uniform sampler2D uMap;
-        uniform float uReveal, uTime, uMotion;
+        uniform float uReveal, uOpacity, uTime, uMotion;
         uniform vec3 uGold;
         varying vec2 vPaper;
         ${window.RizetHeroCollage.cottonNoise}
         void main() {
-          float alpha = cottonBrush(vPaper, uReveal * 1.58);
+          float alpha = uOpacity * cottonBrush(vPaper, uReveal * 1.58);
           if (alpha < 0.004) discard;
           vec3 paper = sRGBToLinear(texture2D(uMap, vPaper)).rgb;
           vec2 edge = min(vPaper, 1.0 - vPaper);
@@ -455,7 +461,7 @@
     const usesUpdatedPlants = roomId === 'lab' || roomId === 'about';
     for (const [key, entry] of Object.entries(usesEditorialExhibits ? {} : manifest.groups || {})) {
       if (roomId === 'lab' && (key === 'architecture' || key === 'furniture')) {
-        bodyGrp.add((await loadGLB(`scenes/lab/${key}-v33.glb?v=332`)).scene);
+        bodyGrp.add((await loadGLB(`scenes/lab/${key}-v33.glb?v=333`)).scene);
         continue;
       }
       const [g, tex] = await Promise.all([
@@ -469,16 +475,16 @@
     }
 
     if (usesUpdatedPlants) {
-      const plants = await loadGLB(`scenes/${roomId}/plants-v33.glb${roomId === 'about' ? '?v=332' : ''}`);
+      const plants = await loadGLB(`scenes/${roomId}/plants-v33.glb${roomId === 'about' ? '?v=333' : ''}`);
       plants.scene.traverse(o => {
         if (o.name.startsWith('LabExterior')) o.userData.overviewHide = true;
       });
       bodyGrp.add(plants.scene);
     }
     const directFile = usesEditorialExhibits ? `${roomId}-v33.glb`
-      : roomId === 'lab' ? 'direct-v33.glb' : roomId === 'about' ? 'about-v30.glb' : manifest.direct;
+      : roomId === 'lab' ? 'direct-v33.glb' : roomId === 'about' ? 'about-v33.glb' : manifest.direct;
     if (directFile) {
-      const directG = await loadGLB(`scenes/${roomId}/${directFile}${roomId === "lab" || roomId === "courtyard" ? "?v=332" : ""}`);
+      const directG = await loadGLB(`scenes/${roomId}/${directFile}${roomId === "lab" || roomId === "courtyard" ? "?v=333" : ""}`);
       directG.scene.traverse(o => {
         if (!o.isMesh) return;
         const nm = o.name || '';
@@ -890,10 +896,10 @@
   async function bootAssets() {
     const [skyTex, corManifest, doorsGltf, architecturalEnvironment, loopGltf] = await loadBootPhase(0, 35, [
       loadTex('assets/sky/mediterranean-sky-dome.jpg', true),
-      tryFetchJson('scenes/corridor/manifest-v33.json?v=332'),
-      loadGLB('scenes/entrance/entrance_doors_v33.glb?v=332'),
+      tryFetchJson('scenes/corridor/manifest-v33.json?v=333'),
+      loadGLB('scenes/entrance/entrance_doors_v33.glb?v=333'),
       loadArchitecturalEnvironment(),
-      loadGLB('scenes/corridor/loop_door_v33.glb?v=332'),
+      loadGLB('scenes/corridor/loop_door_v33.glb?v=333'),
       spacesMap.loadLayout(),
       loadOverviewStage(),
     ]);
@@ -929,7 +935,7 @@
     if (corManifest) {
       const entries = await loadBootPhase(35, 50,
         Object.entries(corManifest.groups).map(async ([key, e]) => {
-          const g = await loadGLB(`scenes/corridor/${e.file}?v=332`);
+          const g = await loadGLB(`scenes/corridor/${e.file}?v=333`);
           g.scene.traverse(o => {
             if (o.isMesh) applyArchitecturalReflections(o, architecturalEnvironment);
           });
@@ -943,7 +949,7 @@
       }
 
       const [foliage, leaves] = await loadBootPhase(50, 56, [
-        loadGLB(`scenes/corridor/${corManifest.foliage}?v=332`),
+        loadGLB(`scenes/corridor/${corManifest.foliage}?v=333`),
         loadGardenLeafInstances(corManifest.leafInstances),
       ]);
       unitBody.add(foliage.scene, leaves);
@@ -964,7 +970,7 @@
     const doorTemplates = {};
     await loadBootPhase(80, 88,
       zones.map(async z => {
-        const g = await loadGLB(`scenes/doors/door_${z.id}_v33.glb?v=332`);
+        const g = await loadGLB(`scenes/doors/door_${z.id}_v33.glb?v=333`);
         g.scene.traverse(o => {
           if (!o.isMesh) return;
           const nm = o.name || '';
@@ -1108,6 +1114,7 @@
     loader.setAttribute('aria-busy', 'false');
     if (!loader.classList.contains('done')) {
       if (!reduced) loader.classList.add('is-tearing');
+      foley.play('tear');
       loader.classList.add('done');
     }
     handleHashRoute(true);
@@ -1348,16 +1355,17 @@
 
     // Explore 漫游进某房间时，顶部 #roomBar 同步允许查看本室全部内容
     if (isExp) {
-      const zId = exploreCtrl.currentZoneId;
-      const inNamedRoom = zId && zId !== 'corridor';
-      $('#roomBar').hidden = !inNamedRoom;
-      if (inNamedRoom) {
-        const st = STORE.getRoom(zId);
-        if (st) {
-          room = { station: st, z: nearestWorldZ(st.z, exploreCtrl.feetPos.z) };
-          document.body.dataset.room = st.id;
+      const station = STORE.getRoom(exploreCtrl.currentZoneId);
+      $('#roomBar').hidden = !station;
+      if (station) {
+        const z = nearestWorldZ(station.z, exploreCtrl.feetPos.z);
+        if (room?.station !== station || room.z !== z || !room.position || !room.target || room.fov !== camera.fov) {
+          room = { station, z, position: pos.clone(), target: look.clone(), fov: camera.fov };
         }
+        document.body.dataset.room = station.id;
       } else {
+        room = null;
+        activeDoorTarget = null;
         delete document.body.dataset.room;
       }
     }
@@ -1661,6 +1669,7 @@
 
   function enterFromDoorstep(enterExploreAfter = doorstepExploreAfter || navMode === 'explore', initialKey = null) {
     if (mode !== 'doorstep' || transition) return;
+    foley.play('wood');
     highlightEntrance(false);
     doorstepExploreAfter = false;
     hasEnteredCorridor = true;
@@ -2081,6 +2090,7 @@
     doorFocus.doorKey = `${station.id}@${worldZ.toFixed(2)}`;
 
     activeDoorTarget = { roomId: station.id, worldZ, entering: true, leaving: false, progress: 0 };
+    if (!paperArrival) foley.play('wood');
 
     const doorwayMid = wasOverview
       ? V(station.side < 0 ? 1.8 : 4.2, 6.2, worldZ + 3.2)
@@ -2329,6 +2339,7 @@
     btn.addEventListener('blur', () => setCalloutHover(null));
     btn.addEventListener('click', () => {
       dismissOverviewGuide();
+      foley.play('index');
       showOverviewPreview(z.id);
     });
     calloutHost.append(btn);
@@ -2340,6 +2351,7 @@
     mobBtn.innerHTML = `<strong>${z.num} ${z.label}</strong><span>${z.zh}</span>`;
     mobBtn.addEventListener('click', () => {
       dismissOverviewGuide();
+      foley.play('index');
       showOverviewPreview(z.id);
     });
     mobileOverviewBar.append(mobBtn);
@@ -2887,7 +2899,10 @@
     return choice;
   }
 
-  function updateDoors(dt) {
+  const cardForward = V(0, 0, 0);
+  const cardToDoor = V(0, 0, 0);
+
+  function updateDoors(dt, now) {
     const isGuided = mode === 'guided' && !transition;
     const isOverview = mode === 'overview';
     const isExplore = mode === 'explore' && !transition;
@@ -2895,31 +2910,63 @@
     const showCards = !isOverlayBlocking3D() && (isGuided || Boolean(doorPause)
       || (isExplore && exploreCtrl.currentZoneId === 'corridor'));
 
+    if (isExplore && showCards) cardForward.subVectors(look, pos).normalize();
     for (const seg of pool) {
       for (const door of seg.doors) {
         const d = door.userData;
         const worldZ = d.stationZ + seg.group.position.z;
         const ahead = pos.z - worldZ;
-        const distToDoor = Math.hypot(pos.x - (d.side < 0 ? -2.06 : 2.06), pos.z - worldZ);
+        const doorX = d.side * 2.06;
+        const floorDistance = Math.hypot(pos.x - doorX, ahead);
+        cardToDoor.set(doorX - pos.x, 1.49 - pos.y, -ahead);
+        const distToDoor = cardToDoor.length();
+        const facing = isExplore && showCards && distToDoor > 0
+          ? cardForward.dot(cardToDoor) / distToDoor
+          : 0;
         const isHovered = hoveredDoorId === d.doorId
           && (hoveredDoorWorldZ === null || Math.abs(worldZ - hoveredDoorWorldZ) < 3.0)
-          && distToDoor < 10.5;
+          && floorDistance < 10.5;
         const doorKeyNow = `${d.doorId}@${worldZ.toFixed(2)}`;
         const isFocused = doorFocus.doorKey === doorKeyNow;
         const activeCard = showCards && seg.group.visible
           && (!doorPause || isFocused) && d.label !== doorPreviewPlaque;
         const uniforms = d.label.material.uniforms;
-        const enteringCard = ahead > 0 && ahead <= DOOR_CARD_TRIGGER;
-        const holdingCard = ahead > 0 && ahead < DOOR_CARD_FAR && d.cardReveal > 0;
-        if (activeCard && (enteringCard || holdingCard)) {
-          const distanceReveal = 1 - smoothstep(DOOR_CARD_NEAR, DOOR_CARD_TRIGGER, ahead);
-          d.cardReveal = reduced ? 1 : Math.min(1, Math.max(distanceReveal, (d.cardReveal || 0) + dt / .55));
-        } else {
-          d.cardReveal = activeCard && !reduced ? Math.max(0, (d.cardReveal || 0) - dt / .24) : 0;
+        if (d.cardDoorKey !== doorKeyNow || !activeCard) {
+          d.cardDoorKey = doorKeyNow;
+          d.cardShown = false;
+          d.cardStart = undefined;
+          d.cardReveal = 0;
+          d.cardOpacity = 1;
+          uniforms.uTime.value = 0;
+        }
+        const inRevealRange = isExplore
+          ? facing > EXPLORE_CARD_FACING && distToDoor <= (d.cardShown ? EXPLORE_CARD_FAR : EXPLORE_CARD_NEAR)
+          : ahead > DOOR_CARD_CLOSE && ahead <= DOOR_CARD_TRIGGER + 1e-6;
+        const showCard = activeCard && inRevealRange;
+        if (showCard !== d.cardShown) {
+          d.cardShown = showCard;
+          d.cardStart = now;
+          if (showCard && d.cardOpacity === 0) {
+            d.cardReveal = 0;
+            d.cardOpacity = 1;
+          }
+          d.cardStartReveal = d.cardReveal;
+          d.cardStartOpacity = d.cardOpacity;
+          if (showCard) foley.play('brush', d.doorId);
+        }
+        if (d.cardStart !== undefined) {
+          const duration = showCard ? DOOR_CARD_REVEAL_SECONDS : DOOR_CARD_FADE_SECONDS;
+          const elapsed = (now - d.cardStart) / 1000;
+          const progress = reduced ? 1 : clamp(elapsed / duration, 0, 1);
+          d.cardOpacity = lerp(d.cardStartOpacity, Number(showCard), smoothstep(0, 1, progress));
+          if (showCard) {
+            d.cardReveal = lerp(d.cardStartReveal, 1, progress);
+            uniforms.uTime.value = Math.max(0, elapsed - duration);
+          }
         }
         uniforms.uReveal.value = smoothstep(0, 1, d.cardReveal);
-        uniforms.uTime.value = d.cardReveal === 1 ? uniforms.uTime.value + dt : 0;
-        d.label.visible = d.cardReveal > .015;
+        uniforms.uOpacity.value = d.cardOpacity;
+        d.label.visible = uniforms.uReveal.value * d.cardOpacity > .015;
         const isTargetActiveDoor = Boolean(
           activeDoorTarget
           && d.doorId === activeDoorTarget.roomId
@@ -2949,13 +2996,21 @@
             targetGlow = 0;
           }
         } else if (isExplore) {
-          const crossing = Math.abs(ahead) < .96 && Math.abs(pos.x * d.side - 2.06) < 1.04;
-          const ramp = (1 - smoothstep(4.75, 6.1, distToDoor)) * smoothstep(-.25, .95, ahead);
-          targetAngle = d.openSign * (crossing ? 100 : 35 * ramp) * DEG;
+          const lateral = pos.x * d.side - 2.06;
+          const across = exploreCtrl.vel.x * d.side;
+          const toward = lateral < 0 ? across : -across;
+          const projectedAhead = ahead + exploreCtrl.vel.z * Math.abs(lateral) / Math.max(toward, .01);
+          const approaching = toward > .25 && Math.abs(lateral) < 1.8
+            && Math.abs(ahead) < 1.3 && Math.abs(projectedAhead) < .87;
+          const inThreshold = Math.abs(lateral) < .37 && Math.abs(ahead) < .94;
+          const crossing = approaching || (inThreshold && Boolean(d.exploreCrossing));
+          if (crossing && !d.exploreCrossing) foley.play('wood');
+          d.exploreCrossing = crossing;
+          targetAngle = d.openSign * (crossing ? 100 : 0) * DEG;
           d.isOpen = crossing && Math.abs(d.angle) > 54 * DEG;
-          targetGlow = isHovered ? .23 : .12 * ramp;
+          targetGlow = isHovered ? .23 : crossing ? .12 : 0;
         } else if (isGuided) {
-          const ramp = (1 - smoothstep(4.8, 6.2, distToDoor)) * smoothstep(-.20, 1.05, ahead);
+          const ramp = (1 - smoothstep(4.8, 6.2, floorDistance)) * smoothstep(0.45, 1.85, ahead);
           const open = doorPause ? Number(isFocused) : ramp;
           targetAngle = d.openSign * 35 * DEG * open;
           targetGlow = isHovered || (isFocused && doorPause) ? .22 : .13 * ramp;
@@ -2964,9 +3019,15 @@
           targetAngle = d.openSign * 35 * DEG;
         }
 
-        const dampSpeed = (isTargetActiveDoor && activeDoorTarget?.entering) ? 11.5 : 7.2;
+        if (!isExplore) d.exploreCrossing = false;
+        const dampSpeed = !targetAngle ? 9.0 : (isTargetActiveDoor && activeDoorTarget?.entering) ? 11.5 : 7.2;
         const damp = reduced ? 1 : 1 - Math.exp(-dt * dampSpeed);
         d.angle = lerp(d.angle, targetAngle, damp);
+        if (isGuided && !doorPause && ahead <= DOOR_CARD_CLOSE) {
+          // A fast wheel gesture can cross the last 45 cm before damping settles.
+          const angleLimit = 35 * DEG * smoothstep(0, DOOR_CARD_CLOSE, ahead);
+          d.angle = clamp(d.angle, -angleLimit, angleLimit);
+        }
         if (!targetAngle && Math.abs(d.angle) < .15 * DEG) d.angle = 0;
         d.hoverGlow = lerp(d.hoverGlow || 0, targetGlow, damp);
         d.handlePress = lerp(d.handlePress || 0, targetHandlePress, reduced ? 1 : 1 - Math.exp(-dt * 14));
@@ -2995,6 +3056,7 @@
       if (!walking || Math.abs(pos.x) > 1.95 || Math.abs(distance) >= 5.5) {
         loop.approachSide = 0;
       } else if (!loop.approachSide) {
+        foley.play('wood');
         loop.approachSide = Math.sign(distance) || 1;
       }
       const open = loop.approachSide && distance * loop.approachSide > -3.5;
@@ -3043,6 +3105,7 @@
     hideRoomWelcome(true);
     collapseIsland(true);
     spacesMap.open(...spacesPosition());
+    foley.play('tear');
     if (preselectRoomId) spacesMap.selectRoom(preselectRoomId);
     syncExploreUI();
   }
@@ -3120,7 +3183,12 @@
       look: look.clone(),
       fov: camera.fov,
       offset: viewOffsetWeight,
-      room: room ? { ...room, position: room.position.clone(), target: room.target.clone() } : null,
+      room: room ? {
+        ...room,
+        position: (room.position ?? pos).clone(),
+        target: (room.target ?? look).clone(),
+        fov: room.fov ?? camera.fov,
+      } : null,
       roomDragYaw,
       roomDragPitch,
       exploreState: mode === 'explore' ? {
@@ -3138,10 +3206,14 @@
     document.body.dataset.navMode = navMode;
     p = snap.p ?? p;
     targetP = snap.targetP ?? targetP;
-    setModeUI(snap.mode, snap.room?.station || null);
-    room = snap.room;
-    activeDoorTarget = snap.room
-      ? { roomId: snap.room.station.id, worldZ: snap.room.z, entering: false, leaving: false, progress: 1 }
+    room = snap.room ? {
+      ...snap.room,
+      position: (snap.room.position ?? snap.pos ?? pos).clone(),
+      target: (snap.room.target ?? snap.look ?? look).clone(),
+      fov: snap.room.fov ?? snap.fov ?? camera.fov,
+    } : null;
+    activeDoorTarget = snap.mode === 'room' && room
+      ? { roomId: room.station.id, worldZ: room.z, entering: false, leaving: false, progress: 1 }
       : null;
     roomLookYawOffset = roomTargetYawOffset = 0;
     roomLookPitchOffset = roomTargetPitchOffset = 0;
@@ -3153,11 +3225,13 @@
       syncSegments(snap.exploreState.feetPos.z, false);
       exploreCtrl.enterAt(snap.pos, snap.look, snap.exploreState.zoneId, { autoStarted: true });
       exploreCtrl.feetPos.copy(snap.exploreState.feetPos);
+      exploreCtrl.currentZoneId = snap.exploreState.zoneId;
       exploreCtrl.yaw = exploreCtrl.targetYaw = snap.exploreState.yaw;
       exploreCtrl.pitch = exploreCtrl.targetPitch = snap.exploreState.pitch;
       exploreCtrl._syncCameraOutput(0);
     }
 
+    setModeUI(snap.mode, room?.station || null);
     const targetOffset = snap.offset ?? (snap.mode === 'overview' && !isCompactOverview() ? 1 : 0);
     if (instant || snap.mode === 'explore' || (pos.distanceTo(snap.pos) < 0.04 && look.distanceTo(snap.look) < 0.04)) {
       pos.copy(snap.pos);
@@ -3206,6 +3280,7 @@
   function renderObjectTagNow(exhibitId, exhibitObj, clientX, clientY) {
     const bind = STORE.getObjectBinding(exhibitId);
     if (!bind || !bind.content || isOverlayBlocking3D()) return hideObjectTag(true);
+    if (!bind.openDrawerRoom) foley.play('touch');
     hoveredExhibit = exhibitId;
     hoveredExhibitObj = exhibitObj || hoveredExhibitObj;
     const c = bind.content;
@@ -3681,6 +3756,7 @@
   function openRoomDrawer(roomId) {
     const r = STORE.getRoom(roomId);
     if (!r) return;
+    if (roomDrawerEl.hidden) foley.play('page');
     if (mode === 'explore') exploreCtrl.releaseLock();
     hideObjectTag(true);
     hideDoorPreview(true);
@@ -3749,8 +3825,7 @@
       const grid = document.createElement('div');
       grid.className = 'rd-featured-grid';
       const labStops = getStopsForRoom('lab') || [];
-      for (const item of shownItems) {
-        const d = STORE.getDetail(item.id) || {};
+      for (const { item, detail: d } of shownItems) {
         const demoHref = item.link || d.demoUrl || '';
         const isProject = item.type === 'project';
         const hasStop = labStops.some(st => st.id === item.id);
@@ -4324,6 +4399,7 @@
   // 集合内连续切篇：绝不重播空间动画、绝不重初始化 WebGL、绝不覆盖首次进入时的 preReadSnapshot！
   function switchReaderContent(contentId, pushHistory = true) {
     if (!contentId || contentId === activeReaderContentId) return;
+    if (!readerOverlay.hidden) foley.play('page');
     if (!reduced) {
       readerArticle.classList.add('is-switching');
       setTimeout(() => {
@@ -4354,6 +4430,7 @@
     const resolvedColId = colFallback || STORE.getDefaultCollectionForContent(targetId);
     const entry = STORE.getFullEntry(targetId, resolvedColId);
     if (!entry) return;
+    foley.play('page');
 
     if (mode === 'explore') exploreCtrl.releaseLock();
     if (fromDetail && !objectDetailEl.hidden) {
@@ -4762,7 +4839,7 @@
     } else if (c.type === 'about') {
       inner.innerHTML = `
         <div class="article-d2-hero">
-          <div class="article-d2-cover-wrap"><img class="article-d2-cover" src="assets/rooms-v28/about-portrait-hero.png" alt="${c.title}" onerror="this.src='assets/rooms-v24/about-brand-plate.png'"></div>
+          <div class="article-d2-cover-wrap"><img class="article-d2-cover" src="${STORE.resolveCover(c)}" alt="${c.title}"></div>
           <div>
             <div class="article-meta-row"><span class="article-pill">${d.role}</span></div>
             <h2 id="readerTitle" class="article-title">${c.title}</h2>
@@ -5501,7 +5578,6 @@
   window.addEventListener('resize', () => {
     renderer.setSize(innerWidth, innerHeight, false);
     camera.aspect = innerWidth / innerHeight;
-    doorPreviewSize = null;
     if (transition) {
       camera.updateProjectionMatrix();
       return;
@@ -5548,9 +5624,11 @@
       const bind = STORE.getObjectBinding(exHit.object.userData.exhibitId);
       if (bind?.content) {
         hoveredDoorId = null;
+        const label = `${bind.content.title} · 点击查看`;
+        if (!bind.openDrawerRoom && (crosshairLabel.hidden || crosshairLabel.textContent !== label)) foley.play('touch');
         interactionMgr.setHover({ kind: 'exhibit', id: exHit.object.userData.exhibitId, object: exHit.object });
         exploreCrosshair.classList.add('is-interactive');
-        crosshairLabel.textContent = `${bind.content.title} · 点击查看`;
+        crosshairLabel.textContent = label;
         crosshairLabel.hidden = false;
         return;
       }
@@ -5694,17 +5772,15 @@
         pos.copy(stepInfo.camPos);
         look.copy(stepInfo.camLook);
         camera.lookAt(look);
-        if (frameTick % 6 === 0) {
-          syncExploreUI();
-          updatePointerLockCrosshairTarget();
-        }
+        if ((room?.station.id ?? 'corridor') !== stepInfo.zoneId || frameTick % 6 === 0) syncExploreUI();
+        if (frameTick % 6 === 0) updatePointerLockCrosshairTarget();
         if (assetsReady) updateDoorFocus(dt);
       }
     }
 
     skyDome.position.set(pos.x, 0, pos.z);
     if (assetsReady) {
-      updateDoors(dt);
+      updateDoors(dt, now);
       updateLoopPortals(dt);
       updateEntrance(dt);
       if (doorFocus.state === 'PAUSED' && doorPause) {
@@ -5826,6 +5902,8 @@
         splitAmount: heroCollage.distance,
         animatedSplit: heroCollage.split,
         reveal: heroCollage.uniforms?.reveal.value,
+        eye: heroCollage.uniforms?.eye.value,
+        scarf: heroCollage.uniforms?.scarf.value,
       },
       entranceFlight: entranceArrival,
       doorstepDrift: [doorstepX, doorstepY],
@@ -5869,9 +5947,11 @@
       doors: pool.flatMap(s => s.doors.map(d => ({
         id: d.userData.doorId,
         z: d.userData.stationZ + s.group.position.z,
-        deg: Math.round(Math.abs(d.userData.angle) * 180 / Math.PI),
+        deg: Math.round(Math.abs(d.userData.angle) / DEG),
+        angle: Math.abs(d.userData.angle) / DEG,
+        ahead: pos.z - d.userData.stationZ - s.group.position.z,
         cardVisible: s.group.visible && d.userData.label.visible,
-        cardReveal: Number(d.userData.label.material.uniforms.uReveal.value.toFixed(3)),
+        cardReveal: Number((d.userData.label.material.uniforms.uReveal.value * (d.userData.cardOpacity ?? 1)).toFixed(3)),
         cardTime: d.userData.label.material.uniforms.uTime.value,
         cardHeight: d.userData.label.position.y,
       }))),
@@ -5991,6 +6071,12 @@
         }
       }
       return { count: rects.length, textOverlaps, heroOverlaps, lineCrossings };
+    },
+    exhibitWorldPoint: id => {
+      const mesh = activeExhibitPicks.filter(o => o.userData.exhibitId === id).sort((a, b) =>
+        a.getWorldPosition(V(0, 0, 0)).distanceToSquared(pos)
+        - b.getWorldPosition(V(0, 0, 0)).distanceToSquared(pos))[0];
+      return mesh ? new T.Box3().setFromObject(mesh).getCenter(V(0, 0, 0)).toArray() : null;
     },
     projectExhibit: (id, meshPrefix = '') => {
       const box = new T.Box3();

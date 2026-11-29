@@ -1,4 +1,4 @@
-"""Run the 3.3.2 desktop matrix, cold-load checks and H.264 walkthrough."""
+"""Run the 3.3.3 desktop matrix, cold-load checks and H.264 walkthrough."""
 import argparse
 import functools
 import json
@@ -21,7 +21,7 @@ from qa_v31_full import Screencast, gpu_name, open_map, state_is
 from qa_v32_full import pause_door, sample_frames
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "qa/v33"
+OUT = ROOT / "qa/v33/3.3.3"
 TARGETS = {
     "chrome-1920": (1920, 1080, CHROME),
     "chrome-1440": (1440, 900, CHROME),
@@ -30,7 +30,7 @@ TARGETS = {
 }
 DOORS = {"lab": -10, "courtyard": -16, "notes": -22, "about": -28}
 BASELINE = "303c389"
-POLISH_BASE = "b565838"
+POLISH_BASE = "498f544"
 WRITING_STOPS = (
     ("essay-chat-to-workbench",),
     ("essay-agent-trust", "research-vibe-coding"),
@@ -92,9 +92,27 @@ def glb_model(path):
 
 
 def verify_shipping_assets():
-    changed = subprocess.check_output(["git", "diff", "--name-only", POLISH_BASE], cwd=ROOT, encoding="utf-8")
+    changed = subprocess.check_output(["git", "diff", "--name-only", BASELINE], cwd=ROOT, encoding="utf-8")
     historical = [path for path in changed.splitlines() if path.endswith((".blend", ".glb")) and "v33" not in path]
     assert not historical, historical
+    changed = subprocess.check_output(["git", "diff", "--name-only", POLISH_BASE], cwd=ROOT, encoding="utf-8")
+    untracked = subprocess.check_output(["git", "ls-files", "--others", "--exclude-standard"], cwd=ROOT, encoding="utf-8")
+    allowed = {
+        "app.js", "content.js", "hero-collage.js", "style.css", "index.html", "sound-foley.js",
+        "scripts/qa_v33_full.py", "scripts/qa_regression_lock.py",
+        "docs/design-v33/QA-REPORT-3.3.md", "docs/design-v33/RELEASE-NOTES-3.3.md",
+        "assets/avatar-v33/host-v33-blink.png", "assets/rooms-v33/about-portrait-v33.png",
+        "assets/rooms-v33/about-story-plate.webp", "assets/rooms-v33/about-capability-plate.webp",
+        "assets/rooms-v33/about-contact-letter.webp", "scenes/about/about-v33.glb",
+    }
+    supplied_brief = "docs/design-v33/CODEX-POLISH-PLAN-3.3.3.md"
+    outside_scope = (set(changed.splitlines()) | (set(untracked.splitlines()) - {supplied_brief})) - allowed
+    assert not outside_scope, sorted(outside_scope)
+    about = glb_model("scenes/about/about-v33.glb")
+    assert [image.get("uri") for image in about["images"][:4]] == [
+        "../../assets/rooms-v33/about-story-plate.webp", "../../assets/rooms-v33/about-portrait-v33.png",
+        "../../assets/rooms-v33/about-capability-plate.webp", "../../assets/rooms-v33/about-contact-letter.webp",
+    ]
     for room in ("courtyard", "notes"):
         model = glb_model(f"scenes/doors/door_{room}_v33.glb")
         images = [image["name"] for image in model["images"]]
@@ -165,7 +183,7 @@ def first_view(browser, folder):
     browser.wait_js("__rizetQA.state().entranceDoors.angleDeg === 24")
     assert browser.ev("""[...document.querySelectorAll('script[src], link[href]:not([rel=icon]), img[src]')]
       .map(el => el.getAttribute('src') || el.getAttribute('href'))
-      .filter(url => url?.includes('?v=')).every(url => url.endsWith('?v=332'))""")
+      .filter(url => url?.includes('?v=')).every(url => url.endsWith('?v=333'))""")
     view["overviewNames"] = assert_current_names(browser, "#overviewCallouts", "02 / THINKING", "思考庭院",
                                                  "03 / RESEARCH", "产品研究室")
     assert browser.ev("""getComputedStyle(document.querySelector('.overview-sunlight')).mixBlendMode === 'soft-light'""")
@@ -185,7 +203,9 @@ def assert_current_names(browser, selector, *expected):
 
 def visit_stop(browser, room, index):
     if index:
-        browser.press(f".courtyard-guide-dot[data-room-stop='{index}']")
+        selector = f".courtyard-guide-dot[data-room-stop='{index}']"
+        browser.wait_js(f"document.querySelector({json.dumps(selector)})?.offsetWidth > 0")
+        browser.press(selector)
     browser.wait_js(f"""__rizetQA.state().room === '{room}' &&
       !__rizetQA.state().transitioning && __rizetQA.state().roomGuide.index === {index}""")
 
@@ -221,21 +241,22 @@ def corridor_cards(browser, folder):
     # Finish the one-time foyer before inspecting the Lab from its full reveal range.
     browser.ev("__rizetQA.setGuidedZ(-10.1)")
     browser.wait_js("__rizetQA.state().foyerPassedOnce")
-    browser.ev("__rizetQA.setGuidedZ(-.32)")
+    browser.ev("__rizetQA.setGuidedZ(-5.15)")
     time.sleep(.28)
     assert browser.ev(f"!{target}.cardVisible")
     capture(browser, folder, "08a-corridor-doors-far")
-    browser.ev("__rizetQA.setGuidedZ(-1.5)")
+    browser.ev("__rizetQA.setGuidedZ(-5.20)")
     browser.wait_js(f"{target}.cardReveal > .16 && {target}.cardReveal < .82")
     capture(browser, folder, "08b-corridor-card-wash")
     browser.wait_js(f"{target}.cardReveal === 1")
     assert 1.46 <= browser.ev(f"{target}.cardHeight") <= 1.52
     capture(browser, folder, "08c-corridor-card-warm")
-    browser.ev("__rizetQA.setGuidedZ(-3.8)")
+    browser.ev("__rizetQA.setGuidedZ(-5.70)")
     browser.wait_js(f"{target}.cardReveal === 1 && {target}.cardTime > 1.45")
     capture(browser, folder, "08d-corridor-card-warm-peak")
-    browser.ev("__rizetQA.setGuidedZ(-10.22)")
-    browser.wait_js(f"!{target}.cardVisible && {target}.cardReveal === 0")
+    browser.ev("__rizetQA.setGuidedZ(-10)")
+    browser.wait_js(f"!{target}.cardVisible && {target}.cardReveal === 0 && {target}.angle < 3")
+    capture(browser, folder, "08e-corridor-parallel-closed")
 
 
 def lab_door_from_inside(browser, folder):
@@ -598,6 +619,19 @@ def run_target(key):
         capture(browser, folder, "25-about-board-hover")
         visit_stop(browser, "about", 2)
         capture(browser, folder, "25-about-contact")
+        browser.press("#roomBrowse")
+        browser.wait_js("!document.querySelector('#roomDrawer').hidden")
+        time.sleep(.36)
+        capture(browser, folder, "25a-about-cotton-drawer")
+        browser.press(".rd-about-hero .rd-action-primary")
+        browser.wait_js("""(() => {
+          const image = document.querySelector('#readerArticle .article-d2-cover');
+          return image?.naturalWidth > 0 && image.currentSrc.endsWith('/about-portrait-v33.png');
+        })()""")
+        time.sleep(.36)
+        capture(browser, folder, "25b-about-portrait-reader")
+        browser.press("#readerClose")
+        browser.wait_room("about")
         arm_room_exit(browser, "about")
         browser.escape()
         state_is(browser, "guided")

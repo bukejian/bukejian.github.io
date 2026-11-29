@@ -257,10 +257,12 @@
       this.elapsed = arriving ? 0.85 * hostArrival : this.elapsed + dt;
       if (this.reduced && this.elapsed > 0.3) return;
       const t = this.elapsed;
-      if (t > this.nextBlink + 0.14) this.nextBlink = t + 3.5 + Math.random() * 1.7;
+      if (t > this.nextBlink + 0.160) this.nextBlink = t + 3.5 + Math.random() * 1.7;
       const greeting = Math.max(0, Math.min(1, (t - 0.85) / 1.38));
       this.uniforms.reveal.value = this.reduced ? 1 : Math.min(1, t / 0.85);
-      this.uniforms.eye.value = !this.reduced && t >= this.nextBlink ? 1 : 0;
+      const blinkTime = t - this.nextBlink;
+      this.uniforms.eye.value = this.reduced ? 0
+        : ramp(0, 0.065, blinkTime) * (1 - ramp(0.095, 0.160, blinkTime));
       this.uniforms.wave.value = this.reduced ? 0 : Math.sin(greeting * Math.PI * 2) * Math.sin(greeting * Math.PI) * 0.095;
       this.uniforms.scarf.value = this.reduced ? 0 : Math.sin(t * 1.47) * 0.074 + Math.sin(t * 2.13 + 0.6) * 0.007;
       this.drawPortrait();

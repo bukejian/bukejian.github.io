@@ -1,3 +1,43 @@
+# Rizet Ngan · Spatial Experience 3.3.3 验收报告
+
+基线提交 `498f544`，测试分支 `feat/spatial-experience-3.3`。测试机使用 Windows、NVIDIA GeForce RTX 3050 和 ANGLE Direct3D 11。冷启动从全新浏览器配置测量同源导航及资源的 `transferSize`。
+
+## 八组回归锁
+
+| 检查 | Chrome 1440×900 结果 |
+|---|---|
+| 1 · 零错误 | Console Error / PageError / HTTP 404 均为 0。 |
+| 2 · 冷启动与性能 | 44,246,357 B。Overview、玄关、长廊、About 与 Explore 为 60.00–60.01 FPS，最高 P95 16.80 ms。 |
+| 3 · Overview 命名 | 01–04 实际显示 LAB & WORKS、THINKING、RESEARCH、ABOUT。 [全景与声音开关](../../qa/v33/3.3.3/regression-lock/01-overview-sound-toggle.jpg) |
+| 4 · 南门与玄关 | 南门入廊通过。人物四角透明，围巾摆动时裤线抽样逐像素一致。眨眼覆盖合眼、闭眼停留和睁眼，包络设计为 160 ms，浏览器采样跨度 149.9 ms。 [玄关](../../qa/v33/3.3.3/regression-lock/03a-welcome.jpg) · [睁眼](../../qa/v33/3.3.3/regression-lock/02-host-eye-open.png) · [闭眼](../../qa/v33/3.3.3/regression-lock/03-host-eye-closed.png) |
+| 5 · 长廊与循环门 | 4.81 m 保持隐藏，4.80 m 独立显影 500.0 ms。快速滚动平行帧门角 0.0°，Explore 擦身门角 0.0°。Explore 从门后转向可触发，转身或退远均收起。室内无门卡，`∞` 自动开合与穿越通过。 [显影](../../qa/v33/3.3.3/regression-lock/04-door-watercolor-4.8m.jpg) · [铜边](../../qa/v33/3.3.3/regression-lock/05-door-brass-breath.jpg) · [平行门缝](../../qa/v33/3.3.3/regression-lock/06-door-parallel-closed.jpg) · [Explore 反向接近](../../qa/v33/3.3.3/regression-lock/07-explore-door-from-behind.jpg) |
+| 6 · Guided 四室 | 展品、悬停按钮、抽屉共 12 次阅读器往返。封面成功加载，四室末站防误触通过。 |
+| 7 · Explore 四室 | 实际步行进出四室。鼠标展品、悬停按钮、抽屉与原生 Pointer Lock 准星共 16 次往返，房间状态回廊后清空。两种模式最大位置偏移 0.00000 m。About 路由均使用同一张预置肖像。 [Lab](../../qa/v33/3.3.3/regression-lock/10-explore-lab-reader.jpg) · [Thinking](../../qa/v33/3.3.3/regression-lock/10-explore-courtyard-reader.jpg) · [Research](../../qa/v33/3.3.3/regression-lock/10-explore-notes-reader.jpg) · [About](../../qa/v33/3.3.3/regression-lock/10-explore-about-reader.jpg) |
+| 8 · 声音与静音 | 有效交互后 Web Audio 运行。静音时无新音源节点，重载保留设置，减少动态效果开启时仍可恢复音效。 |
+
+[回归锁运行数据](../../qa/v33/3.3.3/regression-lock/metrics.json) · [About 棉纸抽屉](../../qa/v33/3.3.3/regression-lock/08-about-cotton-drawer.jpg) · [About 阅读器封面](../../qa/v33/3.3.3/regression-lock/09-about-portrait.jpg)
+
+首次有效点击、触摸或按键可解锁声音。单独滚动不会激活音频，解锁前遇到的预载撕纸保持静音。 [HTML 用户激活规范](https://html.spec.whatwg.org/multipage/interaction.html#tracking-user-activation)
+
+## 四视口回归
+
+| 浏览器与视口 | 冷启动传输 | 场景 FPS | 最高 P95 | Console Error / PageError / HTTP 404 | 原生 Pointer Lock | 证据 |
+|---|---:|---:|---:|---|---|---|
+| Chrome 1920×1080 | 44,246,357 B | 59.99–60.00 | 16.80 ms | 0 / 0 / 0 | 成功 | [数据](../../qa/v33/3.3.3/chrome-1920/metrics.json) |
+| Chrome 1440×900 | 44,246,357 B | 59.99–60.01 | 16.80 ms | 0 / 0 / 0 | 成功 | [数据](../../qa/v33/3.3.3/chrome-1440/metrics.json) |
+| Chrome 1280×720 | 44,246,357 B | 59.99–60.01 | 16.80 ms | 0 / 0 / 0 | 成功 | [数据](../../qa/v33/3.3.3/chrome-1280/metrics.json) |
+| Edge 1440×900 | 44,246,357 B | 59.99–60.00 | 16.80 ms | 0 / 0 / 0 | 成功 | [数据](../../qa/v33/3.3.3/edge-1440/metrics.json) |
+
+采样覆盖 Overview、玄关、Lab、长廊、Thinking、Research 和 Explore。四个视口均通过室内零门卡、双模式循环门、减弱动效、末站滚轮规则和 Explore 真实键盘跳窗。Chrome 触控模拟另以 375 px 和 320 px 验证 Overview 与长廊顶栏，声音按钮保持 44 px，窗口缩放无异常。
+
+## 实拍与资产核验
+
+逐张核对 70 张关键实拍，包括南门铭文、玄关眨眼、门卡显影与平行关门、About 三块暖纸展板、棉纸抽屉与新肖像、Explore 四室阅读和声音按钮。 [Chrome 1920](../../qa/v33/3.3.3/review-chrome-1920.jpg) · [Chrome 1440](../../qa/v33/3.3.3/review-chrome-1440.jpg) · [Chrome 1280](../../qa/v33/3.3.3/review-chrome-1280.jpg) · [Edge 1440](../../qa/v33/3.3.3/review-edge-1440.jpg) · [回归锁](../../qa/v33/3.3.3/review-regression-lock.jpg)
+
+对照 `303c389`，2.4–3.2 历史 `.blend` 和 `.glb` 变更为 0。对照 `498f544`，南入口、Overview、长廊、庭院、`about-v30.glb`、`explore.js` 和 `leaveRoom` 单段回廊曲线保持原样。两张预置 PNG 的工作区字节与纳入版本控制的版本一致。About 的三张暖纸贴图仅由独立的 `about-v33.glb` 引用，静态资源版本为 `?v=333`。
+
+在项目目录运行 `python scripts/qa_regression_lock.py` 和 `python scripts/qa_v33_full.py`。桌面走查录屏为 1440×900、30 FPS、H.264、56.5 秒。 [导览录屏](../../qa/v33/3.3.3/rizet-spatial-3.3-walkthrough.mp4) · [发布说明](RELEASE-NOTES-3.3.md)
+
 # Rizet Ngan · Spatial Experience 3.3.2 验收报告
 
 - 基线提交 `b565838`。测试分支 `feat/spatial-experience-3.3`。
