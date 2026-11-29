@@ -29,6 +29,9 @@
     const mat = new T.ShaderMaterial({
       uniforms,
       side: T.DoubleSide,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
       vertexShader: `
         varying vec2 vUv;
         void main() {
@@ -278,23 +281,21 @@
       mesh.userData.interactionKind = kind;
       mesh.userData.exhibitId = objectId;
 
-      // 自动推断局部浮起方向（靠墙展板沿法线轻浮、书本向上微抬、屏幕向上微抬）
-      let dir = liftDir ? liftDir.clone().normalize() : null;
-      if (!dir) {
-        if (kind === 'book' || kind === 'screen' || kind === 'plaque') {
-          dir = V(0, 1, 0);
-        } else {
-          // 读取网格第一个顶点法线并应用当前局部旋转
-          const nAttr = mesh.geometry?.attributes?.normal;
-          if (nAttr && nAttr.count > 0) {
-            dir = V(nAttr.getX(0), nAttr.getY(0), nAttr.getZ(0))
-              .applyQuaternion(mesh.quaternion)
-              .normalize();
-          } else {
-            dir = V(0, 0, 1);
-          }
-        }
+      mesh.updateWorldMatrix(true, false);
+      const normals = mesh.geometry.getAttribute('normal');
+      const worldNormal = V(0, 0, 0);
+      const vertexNormal = V(0, 0, 0);
+      for (let i = 0; i < (normals?.count || 0); i++) {
+        worldNormal.add(vertexNormal.fromBufferAttribute(normals, i));
       }
+      if (worldNormal.lengthSq() < 1e-6) worldNormal.set(0, 0, 1);
+      worldNormal.applyNormalMatrix(new T.Matrix3().getNormalMatrix(mesh.matrixWorld));
+      const facing = liftDir || V(0, 1, 0);
+      if (worldNormal.dot(facing) < -0.15) worldNormal.negate();
+      // Mesh positions are parent-local. Preserve one meter of world displacement under scaling.
+      const dir = mesh.parent
+        ? worldNormal.applyMatrix3(new T.Matrix3().setFromMatrix4(mesh.parent.matrixWorld).invert())
+        : worldNormal;
 
       this.items.push({
         id: objectId,
@@ -476,7 +477,7 @@
       for (const it of this.items) {
         const active = hoveredId === it.id || inspectId === it.id;
         it.reveal = lerp(it.reveal, active ? 1.0 : it.idleReveal, colorDamp);
-        const maxLift = it.kind === 'book' ? 0.048 : it.kind === 'screen' ? 0.024 : it.kind === 'plaque' ? 0.026 : 0.046;
+        const maxLift = it.kind === 'screen' ? 0.012 : it.kind === 'hanging' ? 0.018 : 0.015;
         it.lift = lerp(it.lift, active ? maxLift : 0.0, liftDamp);
         it.swayBoost = lerp(it.swayBoost, active ? 1.0 : 0.0, colorDamp);
 
@@ -490,12 +491,9 @@
         // 专属物理微动效
         it.mesh.position.copy(it.origPos).addScaledVector(it.liftDir, it.lift);
         if (!this.reduced && it.kind === 'hanging' && it.mesh.visible) {
-          const baseSway = Math.sin(this.animTime * 1.2 + it.phase) * 0.015;
-          const hoverSway = Math.sin(this.animTime * 3.1 + it.phase) * 0.028 * it.swayBoost;
+          const baseSway = Math.sin(this.animTime * 1.2 + it.phase) * 0.006;
+          const hoverSway = Math.sin(this.animTime * 3.1 + it.phase) * 0.008 * it.swayBoost;
           it.mesh.rotation.z = it.origRot.z + baseSway + hoverSway;
-          it.mesh.rotation.x = it.origRot.x + Math.cos(this.animTime * 1.5 + it.phase) * 0.014 * (0.4 + it.swayBoost);
-        } else if (!this.reduced && it.kind === 'book') {
-          it.mesh.rotation.z = lerp(it.mesh.rotation.z, it.origRot.z + (active ? -0.06 : 0), liftDamp);
         }
       }
 

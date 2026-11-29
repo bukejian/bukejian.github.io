@@ -1,0 +1,797 @@
+{
+  "corridor-writing": {
+    "source": "courtyard/courtyard-v33-master.blend",
+    "faces": 1852,
+    "review": [
+      {
+        "objects": [
+          "Arcade gallery plaster",
+          "EastArcade_16"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 315
+      },
+      {
+        "objects": [
+          "Arcade gallery plaster.001",
+          "EastArcade_16"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 315
+      },
+      {
+        "objects": [
+          "Arcade gallery plaster.001",
+          "EastArcade_22"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 315
+      },
+      {
+        "objects": [
+          "Arcade gallery plaster",
+          "Arcade gallery stone plinth"
+        ],
+        "axis": "Y",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 203
+      },
+      {
+        "objects": [
+          "Arcade gallery plaster.001",
+          "Arcade gallery stone plinth.001"
+        ],
+        "axis": "Y",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 203
+      },
+      {
+        "objects": [
+          "Arcade gallery plaster",
+          "EastArcade_10"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 132
+      },
+      {
+        "objects": [
+          "Flagstone_7_2",
+          "Flagstone_7_3"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.023,
+        "projectedOverlapCm2": 190
+      },
+      {
+        "objects": [
+          "Flagstone_25_2",
+          "Flagstone_25_3"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.028,
+        "projectedOverlapCm2": 190
+      },
+      {
+        "objects": [
+          "Flagstone_11_2",
+          "Flagstone_11_3"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.074,
+        "projectedOverlapCm2": 190
+      },
+      {
+        "objects": [
+          "Flagstone_5_2",
+          "Flagstone_5_3"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.125,
+        "projectedOverlapCm2": 190
+      },
+      {
+        "objects": [
+          "Flagstone_29_2",
+          "Flagstone_29_3"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.142,
+        "projectedOverlapCm2": 190
+      },
+      {
+        "objects": [
+          "Flagstone_27_2",
+          "Flagstone_27_3"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.163,
+        "projectedOverlapCm2": 190
+      },
+      {
+        "objects": [
+          "Flagstone_13_2",
+          "Flagstone_13_3"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.167,
+        "projectedOverlapCm2": 190
+      },
+      {
+        "objects": [
+          "Flagstone_17_2",
+          "Flagstone_17_3"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.245,
+        "projectedOverlapCm2": 190
+      },
+      {
+        "objects": [
+          "Flagstone_21_2",
+          "Flagstone_21_3"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.286,
+        "projectedOverlapCm2": 190
+      },
+      {
+        "objects": [
+          "Flagstone_9_2",
+          "Flagstone_9_3"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.413,
+        "projectedOverlapCm2": 190
+      },
+      {
+        "objects": [
+          "Flagstone_1_2",
+          "Flagstone_1_3"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.459,
+        "projectedOverlapCm2": 190
+      },
+      {
+        "objects": [
+          "Flagstone_31_2",
+          "Flagstone_31_3"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.663,
+        "projectedOverlapCm2": 190
+      },
+      {
+        "objects": [
+          "Flagstone_19_2",
+          "Flagstone_19_3"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.704,
+        "projectedOverlapCm2": 190
+      },
+      {
+        "objects": [
+          "Flagstone_15_2",
+          "Flagstone_15_3"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.855,
+        "projectedOverlapCm2": 190
+      },
+      {
+        "objects": [
+          "Flagstone_35_2",
+          "Flagstone_35_3"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.958,
+        "projectedOverlapCm2": 190
+      },
+      {
+        "objects": [
+          "Flagstone_33_2",
+          "Flagstone_33_3"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 1.048,
+        "projectedOverlapCm2": 190
+      },
+      {
+        "objects": [
+          "Flagstone_23_2",
+          "Flagstone_23_3"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 1.17,
+        "projectedOverlapCm2": 190
+      },
+      {
+        "objects": [
+          "Flagstone_3_2",
+          "Flagstone_3_3"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 1.703,
+        "projectedOverlapCm2": 190
+      }
+    ]
+  },
+  "loop-portal": {
+    "source": "corridor/loop-door-v33-master.blend",
+    "faces": 23,
+    "review": []
+  },
+  "entrance": {
+    "source": "entrance/entrance-v33-master.blend",
+    "faces": 28,
+    "review": [
+      {
+        "objects": [
+          "Honed limestone arch",
+          "Set-back walnut frame"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 46
+      }
+    ]
+  },
+  "lab": {
+    "source": "lab/lab-v33-master.blend",
+    "faces": 772,
+    "review": [
+      {
+        "objects": [
+          "LabSouthWall_EastPier",
+          "LabSouthWall_Head"
+        ],
+        "axis": "Y",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 1376
+      },
+      {
+        "objects": [
+          "LabSouthWall_EastPier",
+          "LabSouthWall_Sill"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 1359
+      },
+      {
+        "objects": [
+          "DualArchDivide_EastPier",
+          "LabEastSolidWall"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 189
+      },
+      {
+        "objects": [
+          "LabSouthWall_Head",
+          "LabWestWall_Head"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 182
+      },
+      {
+        "objects": [
+          "LabSouthWall_Sill",
+          "LabWestWall_Sill"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 171
+      },
+      {
+        "objects": [
+          "WNorthWall",
+          "WWestWall"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 171
+      },
+      {
+        "objects": [
+          "LabEastSolidWall",
+          "LabSouthWall_EastPier"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 143
+      },
+      {
+        "objects": [
+          "DualArchDivide_WestPier",
+          "WWestWall"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 135
+      },
+      {
+        "objects": [
+          "LabEastSolidWall",
+          "LabSouthWall_Head"
+        ],
+        "axis": "Z",
+        "front": true,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 114
+      },
+      {
+        "objects": [
+          "LabEastSolidWall",
+          "LabSouthWall_Sill"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 110
+      },
+      {
+        "objects": [
+          "DualArchDivide_WestPier",
+          "LabWestWall_Solid"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 108
+      },
+      {
+        "objects": [
+          "Frame_Exhibit__actape",
+          "Inlay_Exhibit__actape"
+        ],
+        "axis": "X",
+        "front": true,
+        "gapMm": 1.0,
+        "projectedOverlapCm2": 19032
+      },
+      {
+        "objects": [
+          "Frame_Exhibit__ai-workflow-delivery",
+          "Inlay_Exhibit__ai-workflow-delivery"
+        ],
+        "axis": "X",
+        "front": true,
+        "gapMm": 1.0,
+        "projectedOverlapCm2": 19032
+      },
+      {
+        "objects": [
+          "Frame_Exhibit__snug",
+          "Inlay_Exhibit__snug"
+        ],
+        "axis": "X",
+        "front": true,
+        "gapMm": 1.0,
+        "projectedOverlapCm2": 19032
+      },
+      {
+        "objects": [
+          "ArchThresholdStone",
+          "NFloor_2_0"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 1.0,
+        "projectedOverlapCm2": 1330
+      },
+      {
+        "objects": [
+          "ArchThresholdStone",
+          "NFloor_3_0"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 1.0,
+        "projectedOverlapCm2": 1330
+      },
+      {
+        "objects": [
+          "ArchThresholdStone",
+          "NFloor_1_0"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 1.0,
+        "projectedOverlapCm2": 1239
+      },
+      {
+        "objects": [
+          "ArchThresholdStone",
+          "NFloor_4_0"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 1.0,
+        "projectedOverlapCm2": 328
+      },
+      {
+        "objects": [
+          "ArchThresholdStone",
+          "LabTile_4_6"
+        ],
+        "axis": "Z",
+        "front": true,
+        "gapMm": 2.251,
+        "projectedOverlapCm2": 321
+      },
+      {
+        "objects": [
+          "Exhibit__actape",
+          "Inlay_Exhibit__actape"
+        ],
+        "axis": "X",
+        "front": true,
+        "gapMm": 3.0,
+        "projectedOverlapCm2": 18480
+      },
+      {
+        "objects": [
+          "Exhibit__ai-workflow-delivery",
+          "Inlay_Exhibit__ai-workflow-delivery"
+        ],
+        "axis": "X",
+        "front": true,
+        "gapMm": 3.0,
+        "projectedOverlapCm2": 18480
+      },
+      {
+        "objects": [
+          "Exhibit__snug",
+          "Inlay_Exhibit__snug"
+        ],
+        "axis": "X",
+        "front": true,
+        "gapMm": 3.0,
+        "projectedOverlapCm2": 18480
+      }
+    ]
+  },
+  "notes": {
+    "source": "notes/notes-v32-master.blend",
+    "faces": 558,
+    "review": [
+      {
+        "objects": [
+          "NNorthWall",
+          "NWestWall"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 171
+      },
+      {
+        "objects": [
+          "Door rail",
+          "Door stile"
+        ],
+        "axis": "X",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 16
+      },
+      {
+        "objects": [
+          "Door rail",
+          "Door stile.001"
+        ],
+        "axis": "X",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 16
+      },
+      {
+        "objects": [
+          "Door rail.001",
+          "Door stile"
+        ],
+        "axis": "X",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 16
+      },
+      {
+        "objects": [
+          "Door rail.001",
+          "Door stile.001"
+        ],
+        "axis": "X",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 16
+      },
+      {
+        "objects": [
+          "Door rail.002",
+          "Door stile.002"
+        ],
+        "axis": "X",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 16
+      },
+      {
+        "objects": [
+          "Door rail.002",
+          "Door stile.003"
+        ],
+        "axis": "X",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 16
+      },
+      {
+        "objects": [
+          "Door rail.003",
+          "Door stile.002"
+        ],
+        "axis": "X",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 16
+      },
+      {
+        "objects": [
+          "Door rail.003",
+          "Door stile.003"
+        ],
+        "axis": "X",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 16
+      },
+      {
+        "objects": [
+          "Door rail.004",
+          "Door stile.004"
+        ],
+        "axis": "X",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 16
+      },
+      {
+        "objects": [
+          "Door rail.004",
+          "Door stile.005"
+        ],
+        "axis": "X",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 16
+      },
+      {
+        "objects": [
+          "Door rail.005",
+          "Door stile.004"
+        ],
+        "axis": "X",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 16
+      },
+      {
+        "objects": [
+          "Door rail.005",
+          "Door stile.005"
+        ],
+        "axis": "X",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 16
+      },
+      {
+        "objects": [
+          "Door rail.006",
+          "Door stile.006"
+        ],
+        "axis": "X",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 16
+      },
+      {
+        "objects": [
+          "Door rail.006",
+          "Door stile.007"
+        ],
+        "axis": "X",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 16
+      },
+      {
+        "objects": [
+          "Door rail.007",
+          "Door stile.006"
+        ],
+        "axis": "X",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 16
+      },
+      {
+        "objects": [
+          "Door rail.007",
+          "Door stile.007"
+        ],
+        "axis": "X",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 16
+      },
+      {
+        "objects": [
+          "Door rail.008",
+          "Door stile.008"
+        ],
+        "axis": "X",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 16
+      },
+      {
+        "objects": [
+          "Door rail.008",
+          "Door stile.009"
+        ],
+        "axis": "X",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 16
+      },
+      {
+        "objects": [
+          "Door rail.009",
+          "Door stile.008"
+        ],
+        "axis": "X",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 16
+      },
+      {
+        "objects": [
+          "Door rail.009",
+          "Door stile.009"
+        ],
+        "axis": "X",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 16
+      },
+      {
+        "objects": [
+          "Door rail.010",
+          "Door stile.010"
+        ],
+        "axis": "X",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 16
+      },
+      {
+        "objects": [
+          "Door rail.010",
+          "Door stile.011"
+        ],
+        "axis": "X",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 16
+      },
+      {
+        "objects": [
+          "Door rail.011",
+          "Door stile.010"
+        ],
+        "axis": "X",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 16
+      },
+      {
+        "objects": [
+          "Door rail.011",
+          "Door stile.011"
+        ],
+        "axis": "X",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 16
+      }
+    ]
+  },
+  "about": {
+    "source": "about/about-v30-master.blend",
+    "faces": 261,
+    "review": [
+      {
+        "objects": [
+          "ANorthWall",
+          "AWestWall"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 171
+      },
+      {
+        "objects": [
+          "ASouthWall",
+          "AWestWall"
+        ],
+        "axis": "Z",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 171
+      }
+    ]
+  },
+  "lab-door": {
+    "source": "doors/door_lab_v33.glb",
+    "faces": 224,
+    "review": []
+  },
+  "courtyard-door": {
+    "source": "doors/door_courtyard_v33.glb",
+    "faces": 224,
+    "review": []
+  },
+  "notes-door": {
+    "source": "doors/door_notes_v33.glb",
+    "faces": 224,
+    "review": []
+  },
+  "about-door": {
+    "source": "doors/door_about_v33.glb",
+    "faces": 224,
+    "review": []
+  }
+}

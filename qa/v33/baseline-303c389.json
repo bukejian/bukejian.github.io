@@ -1,0 +1,391 @@
+{
+  "commit": "303c389",
+  "transferBytes": 102141071,
+  "assets": [
+    {
+      "path": "/scenes/corridor/foliage-v32.glb",
+      "transferSize": 39068872,
+      "encodedBodySize": 39068572
+    },
+    {
+      "path": "/scenes/entrance/entrance_doors_v32.glb",
+      "transferSize": 12476648,
+      "encodedBodySize": 12476348
+    },
+    {
+      "path": "/scenes/notes/notes-v32.glb",
+      "transferSize": 4947688,
+      "encodedBodySize": 4947388
+    },
+    {
+      "path": "/scenes/courtyard/courtyard-v32.glb",
+      "transferSize": 4935168,
+      "encodedBodySize": 4934868
+    },
+    {
+      "path": "/scenes/lab/plants-v32.glb",
+      "transferSize": 4254164,
+      "encodedBodySize": 4253864
+    },
+    {
+      "path": "/scenes/corridor/floor-v32.glb",
+      "transferSize": 3295508,
+      "encodedBodySize": 3295208
+    },
+    {
+      "path": "/scenes/corridor/props-v32.glb",
+      "transferSize": 2429376,
+      "encodedBodySize": 2429076
+    },
+    {
+      "path": "/scenes/doors/door_courtyard_v32.glb",
+      "transferSize": 2317716,
+      "encodedBodySize": 2317416
+    },
+    {
+      "path": "/scenes/doors/door_lab_v32.glb",
+      "transferSize": 2277240,
+      "encodedBodySize": 2276940
+    },
+    {
+      "path": "/scenes/doors/door_about_v32.glb",
+      "transferSize": 2264520,
+      "encodedBodySize": 2264220
+    },
+    {
+      "path": "/scenes/doors/door_notes_v32.glb",
+      "transferSize": 2263700,
+      "encodedBodySize": 2263400
+    },
+    {
+      "path": "/scenes/entrance/wall_signage.glb",
+      "transferSize": 2239556,
+      "encodedBodySize": 2239256
+    },
+    {
+      "path": "/scenes/corridor/walls-v32.glb",
+      "transferSize": 2102364,
+      "encodedBodySize": 2102064
+    },
+    {
+      "path": "/scenes/lab/direct.glb",
+      "transferSize": 1849240,
+      "encodedBodySize": 1848940
+    },
+    {
+      "path": "/assets/materials-v32/courtyard/courtyard_1k.hdr",
+      "transferSize": 1717091,
+      "encodedBodySize": 1716791
+    },
+    {
+      "path": "/scenes/about/plants-v32.glb",
+      "transferSize": 1541248,
+      "encodedBodySize": 1540948
+    },
+    {
+      "path": "/scenes/lab/furniture-v32.glb",
+      "transferSize": 1181948,
+      "encodedBodySize": 1181648
+    },
+    {
+      "path": "/assets/map-v31/spaces-map-center.png",
+      "transferSize": 1136171,
+      "encodedBodySize": 1135871
+    },
+    {
+      "path": "/scenes/corridor/roof-v32.glb",
+      "transferSize": 881060,
+      "encodedBodySize": 880760
+    },
+    {
+      "path": "/assets/sky/mediterranean-sky-dome.jpg",
+      "transferSize": 857623,
+      "encodedBodySize": 857323
+    },
+    {
+      "path": "/scenes/lab/furniture.jpg",
+      "transferSize": 667406,
+      "encodedBodySize": 667106
+    },
+    {
+      "path": "/scenes/lab/architecture.jpg",
+      "transferSize": 648479,
+      "encodedBodySize": 648179
+    },
+    {
+      "path": "/assets/map-v31/spaces-card-right.png",
+      "transferSize": 641473,
+      "encodedBodySize": 641173
+    },
+    {
+      "path": "/assets/map-v31/spaces-card-left.png",
+      "transferSize": 641200,
+      "encodedBodySize": 640900
+    },
+    {
+      "path": "/vendor/three-r128.min.js",
+      "transferSize": 603751,
+      "encodedBodySize": 603451
+    },
+    {
+      "path": "/scenes/about/about-v30.glb",
+      "transferSize": 590144,
+      "encodedBodySize": 589844
+    },
+    {
+      "path": "/scenes/lab/architecture.glb",
+      "transferSize": 589388,
+      "encodedBodySize": 589088
+    },
+    {
+      "path": "/scenes/about/furniture.jpg",
+      "transferSize": 456473,
+      "encodedBodySize": 456173
+    },
+    {
+      "path": "/assets/avatar-v30/host-v30-sketch.png",
+      "transferSize": 433092,
+      "encodedBodySize": 432792
+    },
+    {
+      "path": "/scenes/about/architecture.jpg",
+      "transferSize": 369409,
+      "encodedBodySize": 369109
+    },
+    {
+      "path": "/assets/avatar-v30/host-v30-master.png",
+      "transferSize": 359272,
+      "encodedBodySize": 358972
+    },
+    {
+      "path": "/assets/fonts/NotoSansCJKsc-Interface.woff2",
+      "transferSize": 354072,
+      "encodedBodySize": 353772
+    },
+    {
+      "path": "/app.js?v=32",
+      "transferSize": 233503,
+      "encodedBodySize": 233203
+    },
+    {
+      "path": "/scenes/about/furniture-v32.glb",
+      "transferSize": 210376,
+      "encodedBodySize": 210076
+    },
+    {
+      "path": "/assets/doors/v29-lab.jpg",
+      "transferSize": 192303,
+      "encodedBodySize": 192003
+    },
+    {
+      "path": "/scenes/about/architecture.glb",
+      "transferSize": 171340,
+      "encodedBodySize": 171040
+    },
+    {
+      "path": "/style.css?v=32",
+      "transferSize": 112466,
+      "encodedBodySize": 112166
+    },
+    {
+      "path": "/scenes/lab/roof.jpg",
+      "transferSize": 108553,
+      "encodedBodySize": 108253
+    },
+    {
+      "path": "/vendor/GLTFLoader-r128.js",
+      "transferSize": 100479,
+      "encodedBodySize": 100179
+    },
+    {
+      "path": "/assets/fonts/InstrumentSans-Variable.woff2",
+      "transferSize": 89084,
+      "encodedBodySize": 88784
+    },
+    {
+      "path": "/content.js?v=32",
+      "transferSize": 87005,
+      "encodedBodySize": 86705
+    },
+    {
+      "path": "/scenes/lab/roof.glb",
+      "transferSize": 78104,
+      "encodedBodySize": 77804
+    },
+    {
+      "path": "/assets/fonts/InstrumentSerif-Italic.ttf",
+      "transferSize": 71892,
+      "encodedBodySize": 71592
+    },
+    {
+      "path": "/assets/fonts/InstrumentSerif-Regular.ttf",
+      "transferSize": 70312,
+      "encodedBodySize": 70012
+    },
+    {
+      "path": "/scenes/about/roof.jpg",
+      "transferSize": 64718,
+      "encodedBodySize": 64418
+    },
+    {
+      "path": "/interaction.js?v=32",
+      "transferSize": 22865,
+      "encodedBodySize": 22565
+    },
+    {
+      "path": "/explore.js?v=32",
+      "transferSize": 22496,
+      "encodedBodySize": 22196
+    },
+    {
+      "path": "/",
+      "transferSize": 22460,
+      "encodedBodySize": 22160
+    },
+    {
+      "path": "/scenes/about/roof.glb",
+      "transferSize": 17988,
+      "encodedBodySize": 17688
+    },
+    {
+      "path": "/demos.js",
+      "transferSize": 14075,
+      "encodedBodySize": 13775
+    },
+    {
+      "path": "/vendor/RGBELoader-r128.js",
+      "transferSize": 12872,
+      "encodedBodySize": 12572
+    },
+    {
+      "path": "/hero-collage.js?v=32",
+      "transferSize": 9328,
+      "encodedBodySize": 9028
+    },
+    {
+      "path": "/spaces-map.js?v=32",
+      "transferSize": 8819,
+      "encodedBodySize": 8519
+    },
+    {
+      "path": "/assets/avatar-v30/host-v30-blink.png",
+      "transferSize": 3967,
+      "encodedBodySize": 3667
+    },
+    {
+      "path": "/assets/map-v30/vignette-lab-painted.svg",
+      "transferSize": 1925,
+      "encodedBodySize": 1625
+    },
+    {
+      "path": "/assets/map-v30/vignette-about-painted.svg",
+      "transferSize": 1644,
+      "encodedBodySize": 1344
+    },
+    {
+      "path": "/assets/map-v30/vignette-courtyard-painted.svg",
+      "transferSize": 1594,
+      "encodedBodySize": 1294
+    },
+    {
+      "path": "/assets/avatar-v30/host-v30-rig.json",
+      "transferSize": 1545,
+      "encodedBodySize": 1245
+    },
+    {
+      "path": "/assets/map-v30/vignette-notes-painted.svg",
+      "transferSize": 1442,
+      "encodedBodySize": 1142
+    },
+    {
+      "path": "/assets/collage-v30/deco-arcade-sketch.svg",
+      "transferSize": 1278,
+      "encodedBodySize": 978
+    },
+    {
+      "path": "/assets/map-v30/vignette-lab-sketch.svg",
+      "transferSize": 1274,
+      "encodedBodySize": 974
+    },
+    {
+      "path": "/assets/map-v31/tear-layout.json",
+      "transferSize": 1266,
+      "encodedBodySize": 966
+    },
+    {
+      "path": "/assets/map-v30/vignette-about-sketch.svg",
+      "transferSize": 1060,
+      "encodedBodySize": 760
+    },
+    {
+      "path": "/assets/collage-v30/deco-books.svg",
+      "transferSize": 1014,
+      "encodedBodySize": 714
+    },
+    {
+      "path": "/assets/map-v30/vignette-courtyard-sketch.svg",
+      "transferSize": 1006,
+      "encodedBodySize": 706
+    },
+    {
+      "path": "/assets/collage-v30/deco-paper-plane.svg",
+      "transferSize": 961,
+      "encodedBodySize": 661
+    },
+    {
+      "path": "/assets/map-v30/vignette-notes-sketch.svg",
+      "transferSize": 955,
+      "encodedBodySize": 655
+    },
+    {
+      "path": "/scenes/lab/manifest.json",
+      "transferSize": 927,
+      "encodedBodySize": 627
+    },
+    {
+      "path": "/assets/map-v30/map-pin.svg",
+      "transferSize": 922,
+      "encodedBodySize": 622
+    },
+    {
+      "path": "/scenes/about/manifest.json",
+      "transferSize": 906,
+      "encodedBodySize": 606
+    },
+    {
+      "path": "/scenes/notes/manifest.json",
+      "transferSize": 887,
+      "encodedBodySize": 587
+    },
+    {
+      "path": "/assets/map-v30/map-infinity-doors.svg",
+      "transferSize": 834,
+      "encodedBodySize": 534
+    },
+    {
+      "path": "/assets/collage-v30/deco-pencil.svg",
+      "transferSize": 792,
+      "encodedBodySize": 492
+    },
+    {
+      "path": "/scenes/courtyard/manifest.json",
+      "transferSize": 785,
+      "encodedBodySize": 485
+    },
+    {
+      "path": "/assets/collage-v30/deco-sparkles.svg",
+      "transferSize": 756,
+      "encodedBodySize": 456
+    },
+    {
+      "path": "/assets/collage-v30/deco-underline-blue.svg",
+      "transferSize": 619,
+      "encodedBodySize": 319
+    },
+    {
+      "path": "/scenes/corridor/manifest-v32.json",
+      "transferSize": 614,
+      "encodedBodySize": 314
+    }
+  ]
+}

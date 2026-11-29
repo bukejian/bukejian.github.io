@@ -84,7 +84,7 @@
     }
 
     async loadLayout() {
-      const response = await fetch('assets/map-v31/tear-layout.json');
+      const response = await fetch('assets/map-v33/tear-layout.json');
       if (!response.ok) throw new Error('Unable to load the Spaces tear layout');
       const { centerMap, leftCard, rightCard, seamFormula } = await response.json();
       this.sides = seamFormula.roomSideMapping;

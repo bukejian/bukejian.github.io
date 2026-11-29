@@ -60,14 +60,13 @@
   // Garden 对应西侧整段实墙（z ∈ [-19, -13] 无西房）
   WALL_COLLIDERS.push({ minX: -2.42, maxX: -1.96, minZ: -19.05, maxZ: -12.95, kind: 'wall' });
 
-  // 东侧拱栏矮墙（除 Garden z ∈ [-17.25, -14.75] 宽敞入口外均可靠阻挡）
+  // 东侧拱栏矮墙与 Writing 门框之间保留 1.91m 的门扇通道。
   for (const rz of [-4, -10, -22, -28]) {
     WALL_COLLIDERS.push({ minX: 1.96, maxX: 2.52, minZ: rz - 3.05, maxZ: rz + 3.05, kind: 'wall' });
   }
-  WALL_COLLIDERS.push({ minX: 1.96, maxX: 2.52, minZ: -19.05, maxZ: -17.25, kind: 'wall' });
-  WALL_COLLIDERS.push({ minX: 1.96, maxX: 2.52, minZ: -14.75, maxZ: -12.95, kind: 'wall' });
-  // The writing gallery has a 1.32 m opening aligned with the corridor door.
-  WALL_COLLIDERS.push({ minX: 2.38, maxX: 2.64, minZ: -21.98, maxZ: -16.30, kind: 'wall' });
+  WALL_COLLIDERS.push({ minX: 1.96, maxX: 2.52, minZ: -19.05, maxZ: -16.955, kind: 'wall' });
+  WALL_COLLIDERS.push({ minX: 1.96, maxX: 2.52, minZ: -15.045, maxZ: -12.95, kind: 'wall' });
+  WALL_COLLIDERS.push({ minX: 2.38, maxX: 2.64, minZ: -21.98, maxZ: -17.02, kind: 'wall' });
   WALL_COLLIDERS.push({ minX: 2.38, maxX: 2.64, minZ: -14.98, maxZ: -12.50, kind: 'wall' });
   WALL_COLLIDERS.push({ minX: 11.30, maxX: 11.80, minZ: -31.0, maxZ: -1.0, kind: 'wall' });
 

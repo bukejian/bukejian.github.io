@@ -9,8 +9,10 @@
     }
   `;
   const fragment = /* glsl */`
-    uniform sampler2D master;
+    uniform sampler2D body;
+    uniform sampler2D scarfPaint;
     uniform sampler2D sketch;
+    uniform sampler2D scarfSketch;
     uniform sampler2D blink;
     uniform vec2 elbow;
     uniform vec2 hand;
@@ -42,20 +44,31 @@
       float a = angle * weight, c = cos(a), s = sin(a);
       return pivot + mat2(c, s, -s, c) * p / metric;
     }
+    vec2 scarfSample(vec2 uv) {
+      vec2 metric = vec2(aspect, 1.0);
+      vec2 p = (uv - scarfPivot) * metric;
+      vec2 axis = (fringe - scarfPivot) * metric;
+      float along = clamp(dot(p, axis) / dot(axis, axis), 0.0, 1.0);
+      float flex = smoothstep(0.08, 1.0, along);
+      float a = scarf * flex * (0.90 + 0.10 * sin(along * 5.0));
+      float c = cos(a), s = sin(a);
+      return scarfPivot + mat2(c, s, -s, c) * p / metric;
+    }
+    vec4 over(vec4 top, vec4 bottom) {
+      return top + bottom * (1.0 - top.a);
+    }
     void main() {
-      vec2 p = bend(vPaper, elbow, hand, wave, 0.066);
-      p = bend(p, scarfPivot, fringe, scarf, 0.053);
-      vec2 uv = vec2(p.x, 1.0 - p.y);
-      vec4 ink = texture2D(sketch, uv);
-      vec4 paint = texture2D(master, uv);
-      vec4 lid = texture2D(blink, uv);
-      float diagonal = 0.52 * p.x + 0.48 * (1.0 - p.y);
-      float texture = 0.20 * noise(p * vec2(30.0, 9.0)) + 0.07 * noise(p * vec2(90.0, 31.0));
-      float brush = smoothstep(-0.035, 0.035, reveal * 1.45 - 0.24 - diagonal - texture);
-      paint.rgb = mix(paint.rgb, lid.rgb, lid.a * eye);
-      if (paint.a < 0.01) discard;
-      vec3 col = mix(ink.rgb, paint.rgb, brush);
-      gl_FragColor = vec4(col * paint.a, paint.a);
+      vec2 pBody = bend(vPaper, elbow, hand, wave, 0.066);
+      vec2 pScarf = scarfSample(vPaper);
+      vec2 bodyUv = vec2(pBody.x, 1.0 - pBody.y);
+      vec2 scarfUv = vec2(pScarf.x, 1.0 - pScarf.y);
+      float diagonal = 0.52 * vPaper.x + 0.48 * (1.0 - vPaper.y);
+      float grainOffset = 0.20 * noise(vPaper * vec2(30.0, 9.0)) + 0.07 * noise(vPaper * vec2(90.0, 31.0));
+      float brush = smoothstep(-0.035, 0.035, reveal * 1.45 - 0.24 - diagonal - grainOffset);
+      vec4 paint = over(texture2D(blink, bodyUv) * eye, texture2D(body, bodyUv));
+      vec4 bodyLayer = mix(texture2D(sketch, bodyUv), paint, brush);
+      vec4 scarfLayer = mix(texture2D(scarfSketch, scarfUv), texture2D(scarfPaint, scarfUv), brush);
+      gl_FragColor = over(scarfLayer, bodyLayer);
     }
   `;
 
@@ -74,14 +87,18 @@
       this.ready = false;
     }
 
-    async load() {
-      const response = await fetch('assets/avatar-v30/host-v30-rig.json');
+    async load(sharedRenderer) {
+      const response = await fetch('assets/avatar-v33/host-v33-rig.json');
       if (!response.ok) throw new Error('Unable to load the welcome portrait rig');
       const rig = await response.json();
       const T = window.THREE;
       const loader = new T.TextureLoader();
-      const [master, sketch, blink] = await Promise.all(
-        [rig.master, rig.sketch, rig.blink].map(path => loader.loadAsync(path))
+      const [body, scarfPaint, sketch, scarfSketch, blink] = await Promise.all(
+        [rig.body, rig.scarf, rig.sketch, rig.scarfSketch, rig.blink].map(async path => {
+          const texture = await loader.loadAsync(path);
+          texture.premultiplyAlpha = true;
+          return texture;
+        })
       );
       this.rig = rig;
       const points = rig.anchorsNormalized;
@@ -92,17 +109,21 @@
       this.layoutSpeech();
       window.addEventListener('resize', () => this.layoutSpeech());
 
-      this.renderer = new T.WebGLRenderer({
-        canvas: this.canvas, alpha: true, premultipliedAlpha: true,
-        antialias: true, powerPreference: 'high-performance',
-      });
-      this.renderer.setClearColor(0x000000, 0);
-      this.renderer.setSize(rig.size.width, rig.size.height, false);
+      this.renderer = sharedRenderer;
+      this.canvas.width = rig.size.width;
+      this.canvas.height = rig.size.height;
+      this.compositor = this.canvas.getContext('2d');
+      this.drawSize = new T.Vector2();
+      this.viewport = new T.Vector4();
+      this.scissor = new T.Vector4();
+      this.clearColor = new T.Color();
       this.scene = new T.Scene();
       this.camera = new T.Camera();
       this.uniforms = {
-        master: { value: master },
+        body: { value: body },
+        scarfPaint: { value: scarfPaint },
         sketch: { value: sketch },
+        scarfSketch: { value: scarfSketch },
         blink: { value: blink },
         elbow: { value: points.welcomeElbowPivot },
         hand: { value: points.welcomeHandTip },
@@ -159,6 +180,35 @@
       this.speech.style.setProperty('--speech-anchor-y', height * speechBubbleTarget.y + 'px');
     }
 
+    drawPortrait() {
+      const renderer = this.renderer;
+      if (renderer.getContext().isContextLost()) return;
+      const clearAlpha = renderer.getClearAlpha();
+      const scissorEnabled = renderer.getScissorTest();
+      const dpr = renderer.getPixelRatio();
+      renderer.getDrawingBufferSize(this.drawSize);
+      renderer.getClearColor(this.clearColor);
+      renderer.getViewport(this.viewport);
+      renderer.getScissor(this.scissor);
+      const h = Math.min(this.canvas.height, this.drawSize.y);
+      const w = Math.round(h * this.rig.size.width / this.rig.size.height);
+      renderer.setViewport(0, 0, w / dpr, h / dpr);
+      renderer.setScissor(0, 0, w / dpr, h / dpr);
+      renderer.setScissorTest(true);
+      renderer.setClearColor(0, 0);
+      try {
+        renderer.render(this.scene, this.camera);
+        this.compositor.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        this.compositor.drawImage(renderer.domElement, 0, this.drawSize.y - h, w, h,
+                                  0, 0, this.canvas.width, this.canvas.height);
+      } finally {
+        renderer.setClearColor(this.clearColor, clearAlpha);
+        renderer.setViewport(this.viewport);
+        renderer.setScissor(this.scissor);
+        renderer.setScissorTest(scissorEnabled);
+      }
+    }
+
     reset() {
       this.elapsed = 0;
       this.nextBlink = 3.5 + Math.random() * 1.7;
@@ -204,9 +254,8 @@
       this.uniforms.reveal.value = this.reduced ? 1 : Math.min(1, t / 0.85);
       this.uniforms.eye.value = !this.reduced && t >= this.nextBlink ? 1 : 0;
       this.uniforms.wave.value = this.reduced ? 0 : Math.sin(greeting * Math.PI * 2) * Math.sin(greeting * Math.PI) * 0.095;
-      this.uniforms.scarf.value = this.reduced ? 0 : Math.sin(t * 1.47) * 0.028;
-      this.host.style.setProperty('--breathing', this.reduced ? 1 : 1 + Math.sin(t * Math.PI * 2 / 4.2) * 0.0035);
-      if (!this.renderer.getContext().isContextLost()) this.renderer.render(this.scene, this.camera);
+      this.uniforms.scarf.value = this.reduced ? 0 : Math.sin(t * 1.47) * 0.074 + Math.sin(t * 2.13 + 0.6) * 0.007;
+      this.drawPortrait();
     }
   }
 
