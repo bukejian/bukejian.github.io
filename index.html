@@ -4,28 +4,29 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Rizet Ngan — AI Product Manager</title>
-  <meta name="description" content="Rizet Ngan 的 AI 产品经理个人品牌空间：AI 产品实践、产品判断、经营思考、产品拆解与深度文章。">
+  <meta name="description" content="Rizet Ngan 的 AI 产品经理个人品牌空间：AI 产品实践、产品判断、经营思考、AI 产品研究与深度文章。">
   <link rel="icon" href="data:,">
-  <link rel="preload" href="assets/fonts/InstrumentSerif-Regular.ttf?v=331" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="assets/fonts/InstrumentSerif-Italic.ttf?v=331" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="assets/collage-v30/deco-checkbox.svg?v=331" as="image" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=331">
+  <link rel="preload" href="assets/fonts/InstrumentSerif-Regular.ttf?v=332" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/fonts/InstrumentSerif-Italic.ttf?v=332" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/collage-v30/deco-checkbox.svg?v=332" as="image" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=332">
 </head>
 <body data-mode="overview" data-nav-mode="guided">
   <div class="overview-studio" aria-hidden="true">
     <div class="overview-tree-shadow"></div>
   </div>
   <canvas id="view" aria-label="Rizet Ngan AI 产品经理个人三维空间" tabindex="0"></canvas>
+  <div class="overview-sunlight" aria-hidden="true"></div>
 
 
   <section id="heroCollageStage" class="hero-collage" aria-label="迎宾玄关" inert hidden>
     <div class="collage-title">
-      <img class="collage-deco collage-plane" src="assets/collage-v30/deco-paper-plane.svg?v=331" alt="">
-      <img class="collage-deco collage-sparkles" src="assets/collage-v30/deco-sparkles.svg?v=331" alt="">
-      <img class="collage-deco collage-books" src="assets/collage-v30/deco-books.svg?v=331" alt="">
+      <img class="collage-deco collage-plane" src="assets/collage-v30/deco-paper-plane.svg?v=332" alt="">
+      <img class="collage-deco collage-sparkles" src="assets/collage-v30/deco-sparkles.svg?v=332" alt="">
+      <img class="collage-deco collage-books" src="assets/collage-v30/deco-books.svg?v=332" alt="">
       <p class="collage-kicker">A Personal<br>AI Product Lab</p>
       <h1><span>Rizet</span> <span>Ngan</span></h1>
-      <img class="collage-deco collage-underline" src="assets/collage-v30/deco-underline-blue.svg?v=331" alt="">
+      <img class="collage-deco collage-underline" src="assets/collage-v30/deco-underline-blue.svg?v=332" alt="">
       <p class="collage-role">AI PRODUCT MANAGER</p>
       <p class="collage-positioning">AI 产品实践 · 产品判断 · 经营思考</p>
     </div>
@@ -40,11 +41,11 @@
       <ul>
         <li><button type="button" data-room="lab">AI 产品实践</button></li>
         <li><button type="button" data-room="courtyard">产品方法与思考</button></li>
-        <li><button type="button" data-room="notes">学习与记录</button></li>
+        <li><button type="button" data-room="notes">AI 产品研究</button></li>
         <li><button type="button" data-room="about">关于我</button></li>
       </ul>
-      <img class="collage-deco collage-pencil" src="assets/collage-v30/deco-pencil.svg?v=331" alt="">
-      <img class="collage-deco collage-arcade" src="assets/collage-v30/deco-arcade-sketch.svg?v=331" alt="">
+      <img class="collage-deco collage-pencil" src="assets/collage-v30/deco-pencil.svg?v=332" alt="">
+      <img class="collage-deco collage-arcade" src="assets/collage-v30/deco-arcade-sketch.svg?v=332" alt="">
     </div>
   </section>
   <svg class="paper-clip-paths" width="0" height="0" aria-hidden="true">
@@ -121,10 +122,10 @@
   <!-- 全景点击房间图纸标签后的轻量空间预览卡（明确操作后再穿门入室） -->
   <div id="overviewRoomPreview" class="overview-room-preview" role="region" aria-label="空间预览" hidden>
     <div class="orp-head">
-      <span id="orpCode" class="orp-code">01 / LAB</span>
+      <span id="orpCode" class="orp-code">01 / LAB &amp; WORKS</span>
       <button id="orpClose" class="orp-close" type="button" aria-label="关闭空间预览">×</button>
     </div>
-    <h3 id="orpTitle" class="orp-title">Lab · 实验工坊</h3>
+    <h3 id="orpTitle" class="orp-title">Lab &amp; Works · 造物工坊</h3>
     <p id="orpDesc" class="orp-desc"></p>
     <div class="orp-actions">
       <button id="orpEnter" class="orp-enter-btn" type="button">进入空间</button>
@@ -146,15 +147,17 @@
     <span id="dpCode" class="dp-code"></span>
     <h3 id="dpTitle" class="dp-title"></h3>
     <p id="dpDesc" class="dp-desc"></p>
-    <button id="dpEnterBtn" class="dp-enter-btn" type="button">进入空间 <span aria-hidden="true">→</span></button>
-    <button id="dpBackBtn" class="dp-back-btn" type="button">返回长廊 · Esc</button>
+    <div class="dp-actions">
+      <button id="dpEnterBtn" class="dp-enter-btn" type="button">进入空间 <span aria-hidden="true">→</span></button>
+      <button id="dpBackBtn" class="dp-back-btn" type="button">返回长廊 · Esc</button>
+    </div>
   </aside>
 
   <!-- 2.6 轻量级房间入场欢迎（出版物式短暂标题，不遮挡主要展品、不阻断任何交互） -->
   <div id="roomWelcome" class="room-welcome" aria-live="polite" hidden>
-    <span id="rwCode" class="rw-code">01 / LAB</span>
-    <strong id="rwTitle" class="rw-title">Lab · 实验工坊</strong>
-    <span id="rwSub" class="rw-sub">AI Experiments</span>
+    <span id="rwCode" class="rw-code">01 / LAB &amp; WORKS</span>
+    <strong id="rwTitle" class="rw-title">Lab &amp; Works · 造物工坊</strong>
+    <span id="rwSub" class="rw-sub">Products &amp; Experiments</span>
   </div>
 
   <!-- 2.8 四房间通用空间视点刻度导航（Guided Room 下滚轮/点选切换；Explore 时隐藏；保留原 id 兼容既有探针） -->
@@ -220,7 +223,7 @@
       <header class="room-drawer-header">
         <div>
           <span id="roomDrawerCode" class="rd-code">02 / WORK</span>
-          <h2 id="roomDrawerTitle" class="rd-title">Work · 产品实践</h2>
+          <h2 id="roomDrawerTitle" class="rd-title">Lab &amp; Works · 造物工坊</h2>
           <p id="roomDrawerDesc" class="rd-desc"></p>
         </div>
         <button id="roomDrawerClose" class="reader-close" type="button" aria-label="关闭本室内容列表">关闭<span class="esc-hint"> · Esc</span></button>
@@ -239,10 +242,10 @@
         </header>
         <div id="spacesPlanCanvas" class="spaces-paper-plan">
           <button class="spaces-map-north" type="button" data-waypoint="corridor" aria-label="直达无限长廊">
-            <img src="assets/map-v30/map-infinity-doors.svg?v=331" alt="">
+            <img src="assets/map-v30/map-infinity-doors.svg?v=332" alt="">
           </button>
           <button class="spaces-map-south" type="button" data-waypoint="entrance">玄关</button>
-          <img id="spacesPositionPin" class="spaces-pin" src="assets/map-v30/map-pin.svg?v=331" alt="">
+          <img id="spacesPositionPin" class="spaces-pin" src="assets/map-v30/map-pin.svg?v=332" alt="">
         </div>
         <footer class="spaces-paper-actions">
           <button type="button" data-waypoint="overview">返回 Overview 建筑全景沙盘</button>
@@ -268,7 +271,7 @@
     <div class="demo-shell">
       <div class="demo-topbar">
         <div class="demo-topbar-meta">
-          <span class="demo-topbar-badge">Lab · 在线交互原型</span>
+          <span class="demo-topbar-badge">Lab &amp; Works · 在线交互原型</span>
           <strong id="demoOverlayTitle" class="demo-topbar-title"></strong>
         </div>
         <div class="demo-topbar-actions">
@@ -286,12 +289,12 @@
     </div>
   </div>
 
-  <!-- 底部空间导航：Lab & Works / Writing / Notes / About / Corridor -->
+  <!-- 底部空间导航：Lab & Works / Thinking / Research / About / Corridor -->
   <nav id="island" class="island" aria-label="底部六段式空间导航" hidden>
     <div id="islandPreview" class="island-preview" aria-hidden="true">
-      <img id="islandPreviewImg" class="island-preview-thumb" src="assets/doors/v29-lab.jpg?v=331" alt="">
+      <img id="islandPreviewImg" class="island-preview-thumb" src="assets/doors/v29-lab.jpg?v=332" alt="">
       <div class="island-preview-meta">
-        <strong id="islandPreviewTitle">Lab · 实验工坊</strong>
+        <strong id="islandPreviewTitle">Lab &amp; Works · 造物工坊</strong>
         <span id="islandPreviewDesc">AI 原型、在线 Demo、交互实验与 Vibe Coding 实践</span>
       </div>
     </div>
@@ -380,14 +383,14 @@
     <button id="fallbackOpenIndex" type="button">按空间浏览全部内容</button>
   </div>
 
-  <script src="vendor/three-r128.min.js?v=331"></script>
-  <script src="vendor/GLTFLoader-r128.js?v=331"></script>
-  <script src="content.js?v=331"></script>
-  <script src="demos.js?v=331"></script>
-  <script src="interaction.js?v=331"></script>
-  <script src="explore.js?v=331"></script>
-  <script src="spaces-map.js?v=331"></script>
-  <script src="hero-collage.js?v=331"></script>
-  <script src="app.js?v=331"></script>
+  <script src="vendor/three-r128.min.js?v=332"></script>
+  <script src="vendor/GLTFLoader-r128.js?v=332"></script>
+  <script src="content.js?v=332"></script>
+  <script src="demos.js?v=332"></script>
+  <script src="interaction.js?v=332"></script>
+  <script src="explore.js?v=332"></script>
+  <script src="spaces-map.js?v=332"></script>
+  <script src="hero-collage.js?v=332"></script>
+  <script src="app.js?v=332"></script>
 </body>
 </html>

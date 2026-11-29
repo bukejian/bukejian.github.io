@@ -7,6 +7,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import bpy
+from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENES = {
@@ -21,6 +22,29 @@ SCENES = {
 DETAILS = re.compile(r"plinth|skirt|kick|jamb|threshold|landing|sill|floor|flagstone|tile|frame|door|"
                      r"mortar|paving|wall|infill|arcade|exhibit|plate|dado|rebate|trim|arch", re.I)
 MIN_GAP_METERS = .003
+# The model's vertical Z coordinate is Y in the runtime. Interior tile tops are Y=0.
+FOUNDATION_HEIGHTS = {
+    "entrance": {"Solid east terrace riser": -.179},
+    "lab": {"LabSouthWall_Sill": -.179, "LabWestWall_Sill": -.179,
+            "LabSouthWall_EastPier": -.179, "LabWestWall_Solid": -.179},
+    "corridor-writing": {"WestWall": -.10, "EastArcade": -.10, "PierBase": -.10, "LowParapet": -.10,
+                         "GardenTerraceWalk": -.179, "Promenade lime mortar": -.12,
+                         "Arcade gallery plaster": -.10, "Arcade gallery stone plinth": -.10,
+                         "Stone reading plinth": -.08, "DistantTerraWall": -.179, "DistantPavilionArch": -.10},
+    "notes": {"Side skirting": .002, "Back skirting": .002, "NWestWall": .002, "NNorthWall": .002},
+    "about": {"AWestWall": .002, "ASouthWall": .002, "ANorthWall": .002},
+}
+
+
+def foundation_contact(scene):
+    result = {}
+    for prefix, maximum in FOUNDATION_HEIGHTS.get(scene, {}).items():
+        objects = [obj for obj in bpy.context.scene.objects if obj.type == "MESH" and obj.name.startswith(prefix)]
+        assert objects, f"{scene}: missing foundation '{prefix}'"
+        bottom = max(min((obj.matrix_world @ Vector(corner)).z for corner in obj.bound_box) for obj in objects)
+        assert bottom <= maximum, f"{scene}: {prefix} base is at {bottom:.3f}m, expected at most {maximum:.3f}m"
+        result[prefix] = {"highestFootY": round(bottom, 4), "maxFootY": maximum, "meshes": len(objects)}
+    return result
 
 
 def faces_by_axis(path):
@@ -93,6 +117,9 @@ def main():
         faces = faces_by_axis(path)
         potential = candidates(faces)
         report[scene] = {"source": relative, "faces": sum(map(len, faces.values())), "review": potential}
+        contacts = foundation_contact(scene)
+        if contacts:
+            report[scene]["foundationContact"] = contacts
         print(f"{scene}: {report[scene]['faces']} faces, {len(potential)} candidates", flush=True)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

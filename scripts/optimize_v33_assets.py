@@ -143,11 +143,20 @@ def map_paper():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--overview", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--overview", action="store_true")
+    mode.add_argument("--asset", action="append", help="Optimize only this current scene GLB, relative to scenes/")
     choices = parser.parse_args()
     if choices.overview:
         target = ROOT / "scenes/overview/overview-stage-v33.glb"
         optimize(target, target)
+        return
+    if choices.asset:
+        for name in choices.asset:
+            target = (ROOT / "scenes" / name).resolve()
+            if not target.is_relative_to(ROOT / "scenes") or not target.name.endswith("v33.glb"):
+                parser.error(f"Expected a current v33 GLB inside scenes: {name}")
+            optimize(target, target)
         return
     targets = [
         ("corridor/roof-v32.glb", "corridor/roof-v33.glb"),

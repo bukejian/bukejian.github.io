@@ -75,6 +75,37 @@ def revise_promenade(scene):
             obj.location.z += .005
 
 
+# Blender Z is the web scene's vertical Y.
+def seat_architecture(objects):
+    footings = ("WestWall", "EastArcade", "LowParapet", "DistantPavilionArch",
+                "PierBase", "WestPlinth", "Arcade gallery plaster", "Arcade gallery stone plinth",
+                "Stone reading plinth", "Promenade lime mortar", "GardenTerraceWalk")
+    bpy.context.view_layer.update()
+    for obj in objects:
+        if matches(obj, "ParapetCap"):
+            obj.location.z += .1425
+        elif matches(obj, *footings, "DistantTerraWall"):
+            base_cutoff = .053 if matches(obj, "Stone reading plinth") else .023
+            if matches(obj, "GardenTerraceWalk", "Promenade lime mortar"):
+                base_cutoff = obj.location.z - obj.dimensions.z * .27
+            to_local = obj.matrix_world.inverted()
+            for vertex in obj.data.vertices:
+                point = obj.matrix_world @ vertex.co
+                if point.z < base_cutoff:
+                    point.z = max(-.18, point.z - .12)
+                elif matches(obj, "LowParapet"):
+                    point.z += .1425
+                vertex.co = to_local @ point
+        if matches(obj, "GardenLawn"):
+            # Trim the east face in world space to preserve the original UV scale.
+            to_local = obj.matrix_world.inverted()
+            for vertex in obj.data.vertices:
+                point = obj.matrix_world @ vertex.co
+                point.x = min(point.x, 14.32)
+                vertex.co = to_local @ point
+            planar_uv(obj, 2.6)
+
+
 def write_leaf_instances(objects, path):
     """Store the orthogonal axes of the source blade in glTF coordinates for Three.js instancing."""
     positions, colors = array("f"), bytearray()
@@ -114,6 +145,7 @@ def main():
     revise_promenade(scene)
     new_portal = fitted_portal()
     objects = [o for o in scene.objects if o.type == "MESH"]
+    seat_architecture(objects)
     floor = [o for o in objects if matches(o, "MortarBed", "Flagstone", "GardenTerraceWalk",
                                           "DryPath", "DryEdging", "GardenLawn", "DryCourtyardGravel",
                                           "Pebble planting bed")]

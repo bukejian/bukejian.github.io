@@ -7,52 +7,52 @@
     "overview": {
       "fps": 60,
       "p50Ms": 16.7,
-      "p95Ms": 16.7,
-      "p99Ms": 16.8,
-      "maxMs": 16.8,
-      "drawCalls": 239,
-      "triangles": 644104
-    },
-    "foyer": {
-      "fps": 60.01,
-      "p50Ms": 16.7,
       "p95Ms": 16.8,
       "p99Ms": 16.8,
       "maxMs": 16.8,
-      "drawCalls": 506,
-      "triangles": 1190560
+      "drawCalls": 239,
+      "triangles": 644436
+    },
+    "foyer": {
+      "fps": 60,
+      "p50Ms": 16.7,
+      "p95Ms": 16.7,
+      "p99Ms": 16.8,
+      "maxMs": 16.8,
+      "drawCalls": 507,
+      "triangles": 1190670
     },
     "lab": {
       "fps": 60,
       "p50Ms": 16.7,
-      "p95Ms": 16.8,
+      "p95Ms": 16.7,
       "p99Ms": 16.8,
-      "maxMs": 16.9,
-      "drawCalls": 35,
-      "triangles": 610090
+      "maxMs": 16.8,
+      "drawCalls": 42,
+      "triangles": 718682
     },
     "corridor": {
       "fps": 60,
       "p50Ms": 16.7,
+      "p95Ms": 16.7,
+      "p99Ms": 16.8,
+      "maxMs": 16.8,
+      "drawCalls": 416,
+      "triangles": 1313442
+    },
+    "writing": {
+      "fps": 59.99,
+      "p50Ms": 16.7,
       "p95Ms": 16.8,
       "p99Ms": 16.8,
       "maxMs": 16.8,
-      "drawCalls": 415,
-      "triangles": 1313440
-    },
-    "writing": {
-      "fps": 60,
-      "p50Ms": 16.7,
-      "p95Ms": 16.7,
-      "p99Ms": 16.8,
-      "maxMs": 16.9,
       "drawCalls": 108,
       "triangles": 885530
     },
     "notes": {
-      "fps": 60.01,
+      "fps": 60,
       "p50Ms": 16.7,
-      "p95Ms": 16.7,
+      "p95Ms": 16.8,
       "p99Ms": 16.8,
       "maxMs": 16.8,
       "drawCalls": 53,
@@ -68,25 +68,25 @@
       "triangles": 1374574
     }
   },
-  "loaderSamplePercent": 38,
-  "bootMs": 2342,
-  "warmupMs": 1126,
-  "firstVisibleMs": 3387,
-  "firstScreenTransferBytes": 44440371,
-  "firstScreenEncodedBytes": 44415171,
+  "loaderSamplePercent": 35,
+  "bootMs": 2394,
+  "warmupMs": 1121,
+  "firstVisibleMs": 3465,
+  "firstScreenTransferBytes": 43741397,
+  "firstScreenEncodedBytes": 43716497,
   "firstScreenAssets": [
     {
-      "path": "/scenes/entrance/entrance_doors_v33.glb?v=331",
-      "transferSize": 8516832,
-      "encodedBodySize": 8516532
+      "path": "/scenes/entrance/entrance_doors_v33.glb?v=332",
+      "transferSize": 8527872,
+      "encodedBodySize": 8527572
     },
     {
-      "path": "/scenes/lab/direct-v33.glb",
+      "path": "/scenes/lab/direct-v33.glb?v=332",
       "transferSize": 3231288,
       "encodedBodySize": 3230988
     },
     {
-      "path": "/scenes/corridor/foliage-instances-v33.bin",
+      "path": "/scenes/corridor/foliage-instances-v33.bin?v=332",
       "transferSize": 2843809,
       "encodedBodySize": 2843509
     },
@@ -96,9 +96,9 @@
       "encodedBodySize": 2741788
     },
     {
-      "path": "/scenes/corridor/foliage-v33.glb",
-      "transferSize": 2673460,
-      "encodedBodySize": 2673160
+      "path": "/scenes/corridor/foliage-v33.glb?v=332",
+      "transferSize": 2673640,
+      "encodedBodySize": 2673340
     },
     {
       "path": "/scenes/notes/notes-v33.glb",
@@ -106,7 +106,7 @@
       "encodedBodySize": 2387716
     },
     {
-      "path": "/scenes/about/plants-v33.glb?v=331",
+      "path": "/scenes/about/plants-v33.glb?v=332",
       "transferSize": 2306712,
       "encodedBodySize": 2306412
     },
@@ -116,24 +116,24 @@
       "encodedBodySize": 1739101
     },
     {
-      "path": "/scenes/corridor/floor-v33.glb",
-      "transferSize": 1376256,
-      "encodedBodySize": 1375956
+      "path": "/scenes/courtyard/courtyard-v33.glb?v=332",
+      "transferSize": 1367620,
+      "encodedBodySize": 1367320
     },
     {
-      "path": "/scenes/courtyard/courtyard-v33.glb",
-      "transferSize": 1369756,
-      "encodedBodySize": 1369456
+      "path": "/scenes/corridor/floor-v33.glb?v=332",
+      "transferSize": 1308864,
+      "encodedBodySize": 1308564
     },
     {
-      "path": "/scenes/corridor/props-v33.glb",
+      "path": "/scenes/corridor/props-v33.glb?v=332",
       "transferSize": 1253716,
       "encodedBodySize": 1253416
     },
     {
-      "path": "/scenes/doors/door_courtyard_v33.glb",
-      "transferSize": 891792,
-      "encodedBodySize": 891492
+      "path": "/scenes/doors/door_courtyard_v33.glb?v=332",
+      "transferSize": 899824,
+      "encodedBodySize": 899524
     },
     {
       "path": "/assets/sky/mediterranean-sky-dome.jpg",
@@ -141,37 +141,32 @@
       "encodedBodySize": 857323
     },
     {
-      "path": "/scenes/doors/door_lab_v33.glb",
+      "path": "/scenes/doors/door_notes_v33.glb?v=332",
+      "transferSize": 853680,
+      "encodedBodySize": 853380
+    },
+    {
+      "path": "/scenes/doors/door_lab_v33.glb?v=332",
       "transferSize": 848988,
       "encodedBodySize": 848688
     },
     {
-      "path": "/scenes/doors/door_about_v33.glb",
+      "path": "/scenes/doors/door_about_v33.glb?v=332",
       "transferSize": 841516,
       "encodedBodySize": 841216
     },
     {
-      "path": "/scenes/doors/door_notes_v33.glb",
-      "transferSize": 836852,
-      "encodedBodySize": 836552
+      "path": "/scenes/lab/furniture-v33.glb?v=332",
+      "transferSize": 822540,
+      "encodedBodySize": 822240
     },
     {
-      "path": "/scenes/lab/furniture-v33.glb",
-      "transferSize": 822544,
-      "encodedBodySize": 822244
+      "path": "/scenes/corridor/walls-v33.glb?v=332",
+      "transferSize": 774168,
+      "encodedBodySize": 773868
     },
     {
-      "path": "/scenes/corridor/walls-v33.glb",
-      "transferSize": 761748,
-      "encodedBodySize": 761448
-    },
-    {
-      "path": "/scenes/lab/architecture.jpg",
-      "transferSize": 648479,
-      "encodedBodySize": 648179
-    },
-    {
-      "path": "/vendor/three-r128.min.js?v=331",
+      "path": "/vendor/three-r128.min.js?v=332",
       "transferSize": 603751,
       "encodedBodySize": 603451
     },
@@ -181,19 +176,19 @@
       "encodedBodySize": 589844
     },
     {
-      "path": "/scenes/lab/architecture.glb",
-      "transferSize": 589388,
-      "encodedBodySize": 589088
+      "path": "/scenes/lab/architecture-v33.glb?v=332",
+      "transferSize": 585132,
+      "encodedBodySize": 584832
     },
     {
-      "path": "/scenes/corridor/loop_door_v33.glb?v=331",
+      "path": "/scenes/corridor/loop_door_v33.glb?v=332",
       "transferSize": 554308,
       "encodedBodySize": 554008
     },
     {
-      "path": "/scenes/overview/overview-stage-v33.glb?v=331",
-      "transferSize": 507128,
-      "encodedBodySize": 506828
+      "path": "/scenes/overview/overview-stage-v33.glb?v=332",
+      "transferSize": 468576,
+      "encodedBodySize": 468276
     },
     {
       "path": "/scenes/about/furniture.jpg",
@@ -221,14 +216,14 @@
       "encodedBodySize": 353772
     },
     {
-      "path": "/scenes/corridor/roof-v33.glb",
+      "path": "/scenes/corridor/roof-v33.glb?v=332",
       "transferSize": 311428,
       "encodedBodySize": 311128
     },
     {
-      "path": "/app.js?v=331",
-      "transferSize": 245083,
-      "encodedBodySize": 244783
+      "path": "/app.js?v=332",
+      "transferSize": 253527,
+      "encodedBodySize": 253227
     },
     {
       "path": "/scenes/about/furniture-v32.glb",
@@ -236,7 +231,7 @@
       "encodedBodySize": 210076
     },
     {
-      "path": "/assets/doors/v29-lab.jpg?v=331",
+      "path": "/assets/doors/v29-lab.jpg?v=332",
       "transferSize": 192303,
       "encodedBodySize": 192003
     },
@@ -251,9 +246,9 @@
       "encodedBodySize": 145128
     },
     {
-      "path": "/style.css?v=331",
-      "transferSize": 119367,
-      "encodedBodySize": 119067
+      "path": "/style.css?v=332",
+      "transferSize": 120231,
+      "encodedBodySize": 119931
     },
     {
       "path": "/scenes/lab/roof.jpg",
@@ -261,7 +256,7 @@
       "encodedBodySize": 108253
     },
     {
-      "path": "/vendor/GLTFLoader-r128.js?v=331",
+      "path": "/vendor/GLTFLoader-r128.js?v=332",
       "transferSize": 100479,
       "encodedBodySize": 100179
     },
@@ -276,9 +271,9 @@
       "encodedBodySize": 88558
     },
     {
-      "path": "/content.js?v=331",
-      "transferSize": 87005,
-      "encodedBodySize": 86705
+      "path": "/content.js?v=332",
+      "transferSize": 88408,
+      "encodedBodySize": 88108
     },
     {
       "path": "/assets/map-v33/spaces-card-right.webp",
@@ -291,12 +286,12 @@
       "encodedBodySize": 77804
     },
     {
-      "path": "/assets/fonts/InstrumentSerif-Italic.ttf?v=331",
+      "path": "/assets/fonts/InstrumentSerif-Italic.ttf?v=332",
       "transferSize": 71892,
       "encodedBodySize": 71592
     },
     {
-      "path": "/assets/fonts/InstrumentSerif-Regular.ttf?v=331",
+      "path": "/assets/fonts/InstrumentSerif-Regular.ttf?v=332",
       "transferSize": 70312,
       "encodedBodySize": 70012
     },
@@ -306,9 +301,9 @@
       "encodedBodySize": 70012
     },
     {
-      "path": "/scenes/overview/overview-shadow-v33.webp?v=331",
-      "transferSize": 68092,
-      "encodedBodySize": 67792
+      "path": "/scenes/overview/overview-shadow-v33.webp?v=332",
+      "transferSize": 69110,
+      "encodedBodySize": 68810
     },
     {
       "path": "/scenes/about/roof.jpg",
@@ -321,7 +316,7 @@
       "encodedBodySize": 40808
     },
     {
-      "path": "/assets/overview-v33/olive-shadow-v33.webp?v=331",
+      "path": "/assets/overview-v33/olive-shadow-v33.webp?v=332",
       "transferSize": 38098,
       "encodedBodySize": 37798
     },
@@ -331,19 +326,19 @@
       "encodedBodySize": 35800
     },
     {
-      "path": "/interaction.js?v=331",
-      "transferSize": 23331,
-      "encodedBodySize": 23031
+      "path": "/explore.js?v=332",
+      "transferSize": 23968,
+      "encodedBodySize": 23668
     },
     {
       "path": "/",
-      "transferSize": 23239,
-      "encodedBodySize": 22939
+      "transferSize": 23840,
+      "encodedBodySize": 23540
     },
     {
-      "path": "/explore.js?v=331",
-      "transferSize": 22973,
-      "encodedBodySize": 22673
+      "path": "/interaction.js?v=332",
+      "transferSize": 23331,
+      "encodedBodySize": 23031
     },
     {
       "path": "/scenes/about/roof.glb",
@@ -351,12 +346,12 @@
       "encodedBodySize": 17688
     },
     {
-      "path": "/demos.js?v=331",
+      "path": "/demos.js?v=332",
       "transferSize": 14075,
       "encodedBodySize": 13775
     },
     {
-      "path": "/hero-collage.js?v=331",
+      "path": "/hero-collage.js?v=332",
       "transferSize": 12017,
       "encodedBodySize": 11717
     },
@@ -366,9 +361,9 @@
       "encodedBodySize": 10026
     },
     {
-      "path": "/spaces-map.js?v=331",
-      "transferSize": 9008,
-      "encodedBodySize": 8708
+      "path": "/spaces-map.js?v=332",
+      "transferSize": 9028,
+      "encodedBodySize": 8728
     },
     {
       "path": "/assets/avatar-v33/host-v33-blink.png",
@@ -401,7 +396,7 @@
       "encodedBodySize": 1142
     },
     {
-      "path": "/assets/collage-v30/deco-arcade-sketch.svg?v=331",
+      "path": "/assets/collage-v30/deco-arcade-sketch.svg?v=332",
       "transferSize": 1278,
       "encodedBodySize": 978
     },
@@ -421,7 +416,7 @@
       "encodedBodySize": 760
     },
     {
-      "path": "/assets/collage-v30/deco-books.svg?v=331",
+      "path": "/assets/collage-v30/deco-books.svg?v=332",
       "transferSize": 1014,
       "encodedBodySize": 714
     },
@@ -431,7 +426,7 @@
       "encodedBodySize": 706
     },
     {
-      "path": "/assets/collage-v30/deco-paper-plane.svg?v=331",
+      "path": "/assets/collage-v30/deco-paper-plane.svg?v=332",
       "transferSize": 961,
       "encodedBodySize": 661
     },
@@ -446,7 +441,7 @@
       "encodedBodySize": 627
     },
     {
-      "path": "/assets/map-v30/map-pin.svg?v=331",
+      "path": "/assets/map-v30/map-pin.svg?v=332",
       "transferSize": 922,
       "encodedBodySize": 622
     },
@@ -461,12 +456,12 @@
       "encodedBodySize": 587
     },
     {
-      "path": "/assets/map-v30/map-infinity-doors.svg?v=331",
+      "path": "/assets/map-v30/map-infinity-doors.svg?v=332",
       "transferSize": 834,
       "encodedBodySize": 534
     },
     {
-      "path": "/assets/collage-v30/deco-pencil.svg?v=331",
+      "path": "/assets/collage-v30/deco-pencil.svg?v=332",
       "transferSize": 792,
       "encodedBodySize": 492
     },
@@ -476,90 +471,146 @@
       "encodedBodySize": 485
     },
     {
-      "path": "/assets/collage-v30/deco-sparkles.svg?v=331",
+      "path": "/assets/collage-v30/deco-sparkles.svg?v=332",
       "transferSize": 756,
       "encodedBodySize": 456
     },
     {
-      "path": "/assets/collage-v30/deco-checkbox.svg?v=331",
+      "path": "/assets/collage-v30/deco-checkbox.svg?v=332",
       "transferSize": 706,
       "encodedBodySize": 406
     },
     {
-      "path": "/scenes/corridor/manifest-v33.json",
+      "path": "/scenes/corridor/manifest-v33.json?v=332",
       "transferSize": 663,
       "encodedBodySize": 363
     },
     {
-      "path": "/assets/collage-v30/deco-underline-blue.svg?v=331",
+      "path": "/assets/collage-v30/deco-underline-blue.svg?v=332",
       "transferSize": 619,
       "encodedBodySize": 319
     }
   ],
+  "overviewNames": "01 / LAB & WORKS 造物工坊 Products & Experiments 01 02 / THINKING 思考庭院 Essays & Reflections 02 03 / RESEARCH 产品研究室 AI Product Teardowns & Reviews 03 04 / ABOUT 关于我 Story & Growth 04",
   "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 (0x00002584) Direct3D11 vs_5_0 ps_5_0, D3D11)",
   "doorCards": {
     "lab": {
-      "left": 554.1968573743212,
-      "top": 517.2919882310409,
-      "width": 327.3919553093717,
-      "height": 194,
-      "right": 881.5888126836929,
-      "bottom": 711.2919882310409
+      "left": 560.2850509946126,
+      "top": 390.23002657281666,
+      "width": 315.55262750439783,
+      "height": 118,
+      "right": 875.8376784990104,
+      "bottom": 508.23002657281666
     },
     "courtyard": {
-      "left": 558.4142854567483,
-      "top": 517.29501726979,
-      "width": 327.39294349977285,
-      "height": 194,
-      "right": 885.8072289565212,
-      "bottom": 711.29501726979
+      "left": 564.1651123690438,
+      "top": 390.2303322897097,
+      "width": 315.5534968041211,
+      "height": 118,
+      "right": 879.7186091731649,
+      "bottom": 508.2303322897097
     },
     "notes": {
-      "left": 554.1964594129229,
-      "top": 526.292283227472,
-      "width": 327.3920515969155,
-      "height": 176,
-      "right": 881.5885110098384,
-      "bottom": 702.292283227472
+      "left": 560.2866408703574,
+      "top": 390.2298937754391,
+      "width": 315.5522496279856,
+      "height": 118,
+      "right": 875.838890498343,
+      "bottom": 508.2298937754391
     },
     "about": {
-      "left": 554.1974588086038,
-      "top": 526.2915424052233,
-      "width": 327.39180977100796,
-      "height": 176,
-      "right": 881.5892685796117,
-      "bottom": 702.2915424052233
+      "left": 560.2850509946127,
+      "top": 390.23002657281666,
+      "width": 315.5526275043976,
+      "height": 118,
+      "right": 875.8376784990103,
+      "bottom": 508.23002657281666
     }
   },
   "labHover": "workflow-sandbox",
-  "writingHover": [
-    [
-      "essay-chat-to-workbench"
-    ],
-    [
-      "essay-agent-trust",
-      "research-vibe-coding"
-    ],
-    [
-      "thought-04",
-      "thought-05",
-      "thought-06"
-    ],
-    [
-      "thought-01",
-      "thought-02",
-      "thought-03"
-    ]
+  "labBoard": "workflow-sandbox",
+  "labCaseWall": [
+    "actape",
+    "snug",
+    "ai-workflow-delivery"
   ],
+  "writingHover": {
+    "hover": [
+      [
+        "essay-chat-to-workbench"
+      ],
+      [
+        "essay-agent-trust",
+        "research-vibe-coding"
+      ],
+      [
+        "thought-04",
+        "thought-05",
+        "thought-06"
+      ],
+      [
+        "thought-01",
+        "thought-02",
+        "thought-03"
+      ]
+    ],
+    "exit": {
+      "durationS": 1.4499000000000015,
+      "frames": 88,
+      "archZ": [
+        -15.81983600800883,
+        -15.79123145655418,
+        -15.754383891130647
+      ],
+      "peakFrameTurnDeg": 2.2594709968047453
+    }
+  },
   "notesHover": "note-ima-breakdown",
   "aboutHover": "about-timeline",
-  "guidedPastLoopZ": -35.083298639956084,
+  "guidedPastLoopZ": -35.08299353505547,
   "exploreCrossing": {
     "fromZ": -25.98,
-    "toZ": -35.03196704512366,
+    "toZ": -35.20455364237796,
     "nativePointerLock": true
   },
+  "exploreWindowJump": {
+    "active": true,
+    "pointerLocked": false,
+    "pendingPointerLock": false,
+    "pointerLockFailed": false,
+    "userExitedLock": false,
+    "hasStarted": false,
+    "isDraggingLook": false,
+    "feetPos": [
+      5.289675969886318,
+      0,
+      -10.620115827498688
+    ],
+    "vel": [
+      0.6289008395613725,
+      0,
+      -7.135484200908705e-07
+    ],
+    "grounded": true,
+    "running": false,
+    "yaw": -1.5707963267948966,
+    "pitch": -0.24,
+    "zoneId": "courtyard"
+  },
+  "exploreSillStanding": [
+    2.012836385165052,
+    0.8,
+    -10.620115883810813
+  ],
   "reducedMotion": true,
   "errors": [],
-  "notFound": []
+  "notFound": [],
+  "hostContextRestarts": [
+    [
+      [
+        "console.error",
+        "ASSET_BOOT_ERROR Error: The welcome portrait WebGL context could not be restored\n    at http://127.0.0.1:64693/hero-collage.js?v=332:168:22"
+      ]
+    ]
+  ]
 }

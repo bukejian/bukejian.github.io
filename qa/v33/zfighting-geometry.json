@@ -6,6 +6,66 @@
       {
         "objects": [
           "Arcade gallery plaster",
+          "Arcade gallery stone plinth"
+        ],
+        "axis": "Y",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 360
+      },
+      {
+        "objects": [
+          "Arcade gallery plaster.001",
+          "Arcade gallery stone plinth.001"
+        ],
+        "axis": "Y",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 360
+      },
+      {
+        "objects": [
+          "EastArcade_4",
+          "MortarBed"
+        ],
+        "axis": "Y",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 355
+      },
+      {
+        "objects": [
+          "EastArcade_28",
+          "MortarBed"
+        ],
+        "axis": "Y",
+        "front": true,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 355
+      },
+      {
+        "objects": [
+          "MortarBed",
+          "WestWall_FoyerSolid"
+        ],
+        "axis": "Y",
+        "front": false,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 333
+      },
+      {
+        "objects": [
+          "MortarBed",
+          "WestWall_about"
+        ],
+        "axis": "Y",
+        "front": true,
+        "gapMm": 0.0,
+        "projectedOverlapCm2": 326
+      },
+      {
+        "objects": [
+          "Arcade gallery plaster",
           "EastArcade_16"
         ],
         "axis": "Z",
@@ -32,26 +92,6 @@
         "front": false,
         "gapMm": 0.0,
         "projectedOverlapCm2": 315
-      },
-      {
-        "objects": [
-          "Arcade gallery plaster",
-          "Arcade gallery stone plinth"
-        ],
-        "axis": "Y",
-        "front": false,
-        "gapMm": 0.0,
-        "projectedOverlapCm2": 203
-      },
-      {
-        "objects": [
-          "Arcade gallery plaster.001",
-          "Arcade gallery stone plinth.001"
-        ],
-        "axis": "Y",
-        "front": false,
-        "gapMm": 0.0,
-        "projectedOverlapCm2": 203
       },
       {
         "objects": [
@@ -243,16 +283,73 @@
         "gapMm": 1.703,
         "projectedOverlapCm2": 190
       }
-    ]
+    ],
+    "foundationContact": {
+      "WestWall": {
+        "highestFootY": -0.12,
+        "maxFootY": -0.1,
+        "meshes": 5
+      },
+      "EastArcade": {
+        "highestFootY": -0.12,
+        "maxFootY": -0.1,
+        "meshes": 5
+      },
+      "PierBase": {
+        "highestFootY": -0.12,
+        "maxFootY": -0.1,
+        "meshes": 10
+      },
+      "LowParapet": {
+        "highestFootY": -0.12,
+        "maxFootY": -0.1,
+        "meshes": 4
+      },
+      "GardenTerraceWalk": {
+        "highestFootY": -0.18,
+        "maxFootY": -0.179,
+        "meshes": 1
+      },
+      "Promenade lime mortar": {
+        "highestFootY": -0.1315,
+        "maxFootY": -0.12,
+        "meshes": 1
+      },
+      "Arcade gallery plaster": {
+        "highestFootY": -0.12,
+        "maxFootY": -0.1,
+        "meshes": 2
+      },
+      "Arcade gallery stone plinth": {
+        "highestFootY": -0.1195,
+        "maxFootY": -0.1,
+        "meshes": 2
+      },
+      "Stone reading plinth": {
+        "highestFootY": -0.0855,
+        "maxFootY": -0.08,
+        "meshes": 2
+      },
+      "DistantTerraWall": {
+        "highestFootY": -0.18,
+        "maxFootY": -0.179,
+        "meshes": 1
+      },
+      "DistantPavilionArch": {
+        "highestFootY": -0.12,
+        "maxFootY": -0.1,
+        "meshes": 3
+      }
+    }
   },
   "loop-portal": {
     "source": "corridor/loop-door-v33-master.blend",
-    "faces": 23,
+    "faces": 31,
     "review": []
   },
   "entrance": {
     "source": "entrance/entrance-v33-master.blend",
-    "faces": 28,
+    "faces": 36,
     "review": [
       {
         "objects": [
@@ -264,7 +361,14 @@
         "gapMm": 0.0,
         "projectedOverlapCm2": 46
       }
-    ]
+    ],
+    "foundationContact": {
+      "Solid east terrace riser": {
+        "highestFootY": -0.18,
+        "maxFootY": -0.179,
+        "meshes": 1
+      }
+    }
   },
   "lab": {
     "source": "lab/lab-v33-master.blend",
@@ -312,8 +416,8 @@
       },
       {
         "objects": [
-          "LabSouthWall_Sill",
-          "LabWestWall_Sill"
+          "WNorthWall",
+          "WWestWall"
         ],
         "axis": "Z",
         "front": false,
@@ -322,8 +426,8 @@
       },
       {
         "objects": [
-          "WNorthWall",
-          "WWestWall"
+          "LabSouthWall_Sill",
+          "LabWestWall_Sill"
         ],
         "axis": "Z",
         "front": false,
@@ -336,7 +440,7 @@
           "LabSouthWall_EastPier"
         ],
         "axis": "Z",
-        "front": false,
+        "front": true,
         "gapMm": 0.0,
         "projectedOverlapCm2": 143
       },
@@ -346,7 +450,7 @@
           "WWestWall"
         ],
         "axis": "Z",
-        "front": false,
+        "front": true,
         "gapMm": 0.0,
         "projectedOverlapCm2": 135
       },
@@ -362,21 +466,11 @@
       },
       {
         "objects": [
-          "LabEastSolidWall",
-          "LabSouthWall_Sill"
-        ],
-        "axis": "Z",
-        "front": false,
-        "gapMm": 0.0,
-        "projectedOverlapCm2": 110
-      },
-      {
-        "objects": [
           "DualArchDivide_WestPier",
           "LabWestWall_Solid"
         ],
         "axis": "Z",
-        "front": false,
+        "front": true,
         "gapMm": 0.0,
         "projectedOverlapCm2": 108
       },
@@ -490,7 +584,29 @@
         "gapMm": 3.0,
         "projectedOverlapCm2": 18480
       }
-    ]
+    ],
+    "foundationContact": {
+      "LabSouthWall_Sill": {
+        "highestFootY": -0.18,
+        "maxFootY": -0.179,
+        "meshes": 1
+      },
+      "LabWestWall_Sill": {
+        "highestFootY": -0.18,
+        "maxFootY": -0.179,
+        "meshes": 1
+      },
+      "LabSouthWall_EastPier": {
+        "highestFootY": -0.18,
+        "maxFootY": -0.179,
+        "meshes": 1
+      },
+      "LabWestWall_Solid": {
+        "highestFootY": -0.18,
+        "maxFootY": -0.179,
+        "meshes": 1
+      }
+    }
   },
   "notes": {
     "source": "notes/notes-v32-master.blend",
@@ -746,7 +862,29 @@
         "gapMm": 0.0,
         "projectedOverlapCm2": 16
       }
-    ]
+    ],
+    "foundationContact": {
+      "Side skirting": {
+        "highestFootY": 0.0,
+        "maxFootY": 0.002,
+        "meshes": 2
+      },
+      "Back skirting": {
+        "highestFootY": 0.0,
+        "maxFootY": 0.002,
+        "meshes": 1
+      },
+      "NWestWall": {
+        "highestFootY": 0.0,
+        "maxFootY": 0.002,
+        "meshes": 1
+      },
+      "NNorthWall": {
+        "highestFootY": 0.0,
+        "maxFootY": 0.002,
+        "meshes": 1
+      }
+    }
   },
   "about": {
     "source": "about/about-v30-master.blend",
@@ -772,7 +910,24 @@
         "gapMm": 0.0,
         "projectedOverlapCm2": 171
       }
-    ]
+    ],
+    "foundationContact": {
+      "AWestWall": {
+        "highestFootY": 0.0,
+        "maxFootY": 0.002,
+        "meshes": 1
+      },
+      "ASouthWall": {
+        "highestFootY": 0.0,
+        "maxFootY": 0.002,
+        "meshes": 1
+      },
+      "ANorthWall": {
+        "highestFootY": 0.0,
+        "maxFootY": 0.002,
+        "meshes": 1
+      }
+    }
   },
   "lab-door": {
     "source": "doors/door_lab_v33.glb",

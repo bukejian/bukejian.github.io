@@ -39,7 +39,7 @@
         button.innerHTML =
           '<span class="spaces-vignette"><img src="' + source + '-sketch.svg" alt="">' +
           '<img class="spaces-vignette-color" src="' + source + '-painted.svg" alt=""></span>' +
-          '<span class="spaces-map-label">' + room.num + ' ' + room.label + '</span>';
+          '<span class="spaces-map-label">' + room.num + ' / ' + room.code + ' · ' + room.zh + '</span>';
         button.style.setProperty('--room-y', locations[room.id][1] + '%');
         button.addEventListener('pointerenter', () => this.selectRoom(room.id));
         button.addEventListener('pointerleave', () => this.deferClosePreview());

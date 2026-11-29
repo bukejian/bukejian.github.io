@@ -5,6 +5,7 @@ from math import pi
 from random import Random
 
 import bpy
+from mathutils import Vector
 
 from build_lab_studio import make_image_mat
 from build_v24_rooms import box, cyl, lathed_pot
@@ -83,6 +84,17 @@ def main():
         direct_names.add(pane.name)
     for obj in shelf_objects():
         obj["v33_dressing"] = True
+    # Extend the original load-bearing walls through the stone paving; the
+    # window ledges, openings and guided floor level keep their original heights.
+    for obj in scene.objects:
+        if obj.name.startswith(("LabSouthWall_Sill", "LabSouthWall_EastPier", "LabWestWall_Sill",
+                                "LabWestWall_Solid", "WWestWall", "WNorthWall")):
+            to_local = obj.matrix_world.inverted()
+            for vertex in obj.data.vertices:
+                point = obj.matrix_world @ vertex.co
+                if point.z < .04:
+                    point -= Vector((0, 0, .18))
+                    vertex.co = to_local @ point
     objects = [obj for obj in scene.objects if obj.type == "MESH"]
     direct = [o for o in objects if o.name in direct_names]
     architecture = [o for o in objects if o.name.startswith(ARCHITECTURE)]
@@ -92,6 +104,9 @@ def main():
     scene.cycles.samples = 30
     baked = apply_bake(*bake_appearance(scene, "LabFurnitureBaked33", furniture, 2048))
     export_glb(LAB / "furniture-v33.glb", [baked])
+    # The 2.9 shell stays available to historical versions.
+    shell = apply_bake(*bake_appearance(scene, "LabArchitectureBaked332", architecture, 2048))
+    export_glb(LAB / "architecture-v33.glb", [shell])
     export_glb(LAB / "direct-v33.glb", direct)
 
 

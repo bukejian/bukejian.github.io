@@ -232,6 +232,10 @@ def main():
     planar_uv(bpy.data.objects["Limestone façade"], .86)
     stone_nodes = bpy.data.materials["Warm limestone · honed"].node_tree.nodes
     next(node for node in stone_nodes if node.type == "NORMAL_MAP").inputs["Strength"].default_value = .28
+    # Close the walk's exposed south edge. Its back overlaps the terrace slab at Y=1.
+    facade.append(planar_uv(box("Solid east terrace riser", (3.75, .808, -.095),
+                                (2.20, .404, .170),
+                                bpy.data.materials["Warm limestone · honed"], .005), .82))
     clay = bpy.data.materials["Weathered earthenware"]
     nodes, links = clay.node_tree.nodes, clay.node_tree.links
     ramp = next(node for node in nodes if node.type == "VALTORGB").color_ramp

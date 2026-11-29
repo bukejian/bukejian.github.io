@@ -114,12 +114,22 @@ canvas#view {
   pointer-events: none;
   opacity: 0;
   background:
-    radial-gradient(ellipse at 15% 51%, #fbf7ee 14%, #fbf7eec9 32%, transparent 66%),
-    linear-gradient(134deg, transparent 8%, #fff3da99 23%, transparent 42%),
-    linear-gradient(116deg, #fbf7ee 18%, #f5ece0 48%, #ebddcb 72%, #dfceb8 100%);
+    radial-gradient(ellipse at 7% 52%, #fcf2dfc7 8%, #f6e8d175 35%, transparent 60%),
+    linear-gradient(122deg, #ebd3b6 3%, #eedfc9 48%, #d3b99a 100%);
   transition: opacity .45s var(--ease-soft);
 }
 body[data-mode="overview"] .overview-studio { opacity: 1; }
+.overview-sunlight {
+  display: none;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  opacity: .20;
+  background: linear-gradient(36deg, transparent 14%, #fff3cc 28%, #ffdf9d 41%,
+    transparent 53%, #eebc83 67%, transparent 78%);
+}
+body[data-mode="overview"] .overview-sunlight { display: block; }
 .overview-studio::before {
   position: absolute;
   inset: 0;
@@ -128,14 +138,25 @@ body[data-mode="overview"] .overview-studio { opacity: 1; }
   opacity: .11;
   mix-blend-mode: multiply;
 }
+.overview-studio::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(36deg,
+    transparent 17%, #fff3d68f 25%, #fff8e4ed 30%, #ffecc54d 35%, transparent 40%,
+    transparent 42%, #fff4dcb0 46%, #fff8e6eb 50%, #ffecc64f 55%, transparent 60%,
+    transparent 64%, #fff3d87a 68%, #fff9e8dc 72%, #ffeecc46 77%, transparent 82%);
+  mask-image: linear-gradient(126deg, #000 20%, #000c 50%, transparent 82%);
+}
 .overview-tree-shadow {
   position: absolute;
+  z-index: 1;
   top: -3%;
   right: -2%;
   width: min(38vw, 750px);
   height: 59vh;
   opacity: .31;
-  background: url("assets/overview-v33/olive-shadow-v33.webp?v=331") right top / 100% auto no-repeat;
+  background: url("assets/overview-v33/olive-shadow-v33.webp?v=332") right top / 100% auto no-repeat;
   mask-image: radial-gradient(ellipse at 89% 28%, #000 30%, transparent 83%);
   animation: studio-breeze 18s ease-in-out infinite alternate;
 }
@@ -3241,26 +3262,27 @@ body.demo-open .island {
   position: fixed;
   z-index: 12;
   width: clamp(215px, 16vw, 288px);
-  padding: 17px 20px 16px;
+  padding: 10px 14px;
   color: #332820;
   background: #f0e3cc url("assets/collage-v30/cotton-paper-base.png") center / 390px;
   border: 1px solid #8a6f4b70;
   box-shadow: 0 3px 8px #24160c36;
   opacity: 0;
-  transform: translate(-50%, calc(-50% + 5px));
-  transition: opacity 0.22s ease, transform 0.30s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate(-50%, -50%);
+  transition: opacity .2s var(--ease-soft);
   pointer-events: none;
   cursor: pointer;
 }
 .door-preview.is-visible {
   opacity: 1;
-  transform: translate(-50%, -50%);
+  transition-duration: 0s;
   pointer-events: auto;
 }
 .dp-code { font: 650 11px/1.3 var(--font-sans-en); letter-spacing: 0.105em; color: #79593e; }
-.dp-title { margin: 4px 0 6px; font: 600 23px/1.25 var(--font-zh); }
-.dp-desc { margin: 0 0 12px; font: 400 12px/1.5 var(--font-zh); color: #544234; }
-.dp-enter-btn { padding: 4px 0 0; font: 600 12px/1.4 var(--font-zh); }
+.dp-title { margin: 1px 0 3px; font: 600 19px/1.25 var(--font-zh); }
+.dp-desc { margin: 0 0 6px; font: 400 12px/1.45 var(--font-zh); color: #544234; }
+.dp-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; }
+.dp-enter-btn { padding: 2px 0; font: 600 12px/1.4 var(--font-zh); }
 .dp-enter-btn span { display: inline-block; margin-inline-start: 4px; transition: transform 0.24s ease; }
 .door-preview:is(:hover, :focus-within) .dp-enter-btn { text-decoration: underline; text-underline-offset: 4px; }
 .door-preview:is(:hover, :focus-within) .dp-enter-btn span { transform: translateX(4px); }
@@ -3282,6 +3304,12 @@ body.demo-open .island {
   border: 1px solid rgba(142, 113, 95, 0.28);
   backdrop-filter: blur(12px);
   box-shadow: 0 8px 24px rgba(32, 35, 33, 0.10);
+}
+
+.courtyard-guide-nav.is-below-case-wall {
+  top: auto;
+  bottom: clamp(68px, 9vh, 96px);
+  transform: none;
 }
 
 .courtyard-guide-nav[hidden] {
@@ -4762,13 +4790,12 @@ body:has(#heroCollageStage:not([hidden])) #view { filter: brightness(1.1) sepia(
   transition: opacity .24s var(--ease-soft), transform .24s var(--ease-soft);
 }
 .has-used-wheel .room-wheel-hint { animation: none; }
-.has-used-wheel .room-wheel-label { opacity: 0; transform: translateX(5px); visibility: hidden; transition-delay: 0s, 0s, .24s; transition-property: opacity, transform, visibility; }
+.has-used-wheel:not(.is-return-armed) .room-wheel-label { opacity: 0; transform: translateX(5px); visibility: hidden; transition-delay: 0s, 0s, .24s; transition-property: opacity, transform, visibility; }
 @keyframes wheelHintBreathe { 0%, 100% { opacity: .77; } 50% { opacity: 1; } }
 
 #doorPreview { cursor: default; }
 .dp-back-btn {
-  display: block;
-  margin-top: 9px;
+  padding: 2px 0;
   color: #6b5848;
   font: 400 11px/1.4 var(--font-zh);
 }

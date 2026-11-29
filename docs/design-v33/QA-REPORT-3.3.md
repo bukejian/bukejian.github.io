@@ -1,41 +1,39 @@
-# Rizet Ngan · Spatial Experience 3.3.1 验收报告
+# Rizet Ngan · Spatial Experience 3.3.2 验收报告
 
-施工基线为 `a575741`。在 Windows、Intel Core i5-12400F、NVIDIA GeForce RTX 3050 上测试，Chrome 和 Edge 均使用 ANGLE Direct3D 11。离线材质由 Blender 5.2.4 LTS 的 Cycles OptiX 烘焙。
+- 基线提交 `b565838`。测试分支 `feat/spatial-experience-3.3`。
+- 测试机为 Windows、Intel Core i5-12400F、NVIDIA GeForce RTX 3050。Chrome 与 Edge 均确认使用 ANGLE Direct3D 11。
+- Blender 5.2.4 LTS 通过 Cycles OptiX 烘焙南入口、Lab 墙基与家具、长廊、庭院和 Overview 台座。 [施工规范](CODEX-POLISH-PLAN-3.3.2.md) · [实机反馈对照](reference/polish-332/)
 
 ## 四视口回归
 
-| 浏览器与视口 | 冷启动传输 | 各场景 FPS | 最高 P95 帧耗时 | Console Error / Runtime Exception / 404 | 原生 Pointer Lock |
-|---|---:|---:|---:|---:|---|
-| Chrome 1920×1080 | 44.44 MB | 60.00 | 16.80 ms | 0 / 0 / 0 | 成功 |
-| Chrome 1440×900 | 44.44 MB | 60.00–60.01 | 16.80 ms | 0 / 0 / 0 | 成功 |
-| Chrome 1280×720 | 44.44 MB | 59.99–60.00 | 16.80 ms | 0 / 0 / 0 | 成功 |
-| Edge 1440×900 | 44.44 MB | 60.00–60.01 | 16.80 ms | 0 / 0 / 0 | 成功 |
+| 浏览器与视口 | 冷启动传输 | 场景 FPS | 最高 P95 帧耗时 | Console Error / Runtime Exception / 404 | 原生 Pointer Lock |
+|---|---:|---:|---:|---|---|
+| Chrome 1920×1080 | 43,741,397 B | 60.00–60.01 | 16.80 ms | 0 / 0 / 0 | 成功 |
+| Chrome 1440×900 | 43,741,397 B | 59.99–60.01 | 16.80 ms | 0 / 0 / 0 | 成功 |
+| Chrome 1280×720 | 43,741,397 B | 59.99–60.01 | 16.80 ms | 0 / 0 / 0 | 成功 |
+| Edge 1440×900 | 43,741,397 B | 59.99–60.00 | 16.80 ms | 0 / 0 / 0 | 成功 |
 
-每个视口采样 Overview、玄关、Lab、长廊、Writing、Notes 和 Explore。FPS 与帧时间取各场景独立的约 1.15 秒样本。冷启动从浏览器 Resource Timing 读取同源导航及资源的 `transferSize`，1 MB = 1,000,000 字节。3.3 同口径为 42.87 MB，本轮距离 45 MB 上限还有 0.56 MB。
+从独立浏览器配置冷启动，通过 Resource Timing 汇总首屏同源导航及资源的 `transferSize`。场景帧率分别采样 Overview、玄关、Lab、长廊、思考庭院、产品研究室和 Explore。四个视口均通过减少动态效果、循环门通行、四室首末站滚轮以及 Explore 键盘跳跃验收。 [Chrome 1920](../../qa/v33/chrome-1920/metrics.json) · [Chrome 1440](../../qa/v33/chrome-1440/metrics.json) · [Chrome 1280](../../qa/v33/chrome-1280/metrics.json) · [Edge 1440](../../qa/v33/edge-1440/metrics.json)
 
-首轮连续测试中，Chrome 1440×900 有一次宿主 ANGLE 上下文丢失。修正共享 WebGL 画布的恢复监听后重新跑完两个 Chrome 视口，表格采用修正后的结果。四个最终记录均无需重启。Chrome 1440×900 另用实际鼠标和键盘事件核对拖动视角、锁定、移动、快跑、跳跃和 Esc 释放。
+Edge 1440×900 1 次冷启动时遇到 ANGLE 上下文丢失。重启后跑完全部用例。表格使用完成的验收数据，首次错误保留在对应 metrics.json 的 hostContextRestarts。
 
-## 针对性审片
+## S1–S8 实拍
 
-逐张检查四视口共 180 张实拍。南门与 Overview 对照各自美术目标，长廊门卡、房间内侧门和 Explore 对照四张返工反馈图。小图审查布局，关键帧放大核对纹理、文字与遮挡。 [施工规范](CODEX-POLISH-PLAN-3.3.1.md) · [实机反馈](reference/polish-331/) · [南门目标](../design-v32/reference/01-entrance/02-target-reference.png) · [Overview 目标](reference/overview/03_Overview_High_Fidelity_Target_16x10.png)
+逐张核对四视口共 220 张浏览器实拍。门画、墙脚、草坪边缘、导航遮挡和碰撞状态另看原尺寸关键帧。
 
-| 项目 | 审片结果与证据 |
+| 项目 | 验收与证据 |
 |---|---|
-| 南门与 `∞` 循环门 | 南门停驻 26°、悬停 34°，Overview 为 24°。两座门的凹槽阴影和木纹随扇转动，黄铜护板与把手随视角产生反射。南门灯罩有完整亮面与墙晕，拱圈去除长竖纹，陶盆呈浅米灰，叶冠带银绿亮面。复看闭合、开启与通过下一周期。 [南门](../../qa/v33/chrome-1920/05-south-entrance.jpg) · [悬停](../../qa/v33/chrome-1920/06-entrance-hover.jpg) · [循环门近景](../../qa/v33/chrome-1440/26a-loop-brass-walnut.jpg) · [循环门开启](../../qa/v33/chrome-1440/26-loop-auto-open.jpg) · [About 盆栽](../../qa/v33/chrome-1440/25-about-plants.jpg) |
-| Overview | 左前铺面有连续拼缝，Lab 与 Notes 之间保留开敞石地，剖切顶的浅色轮廓连续。底座接触阴影随建筑移动，右上树影保持在标题区以外。四视口引线无交叉、四张标签无重叠。 [1440×900](../../qa/v33/chrome-1440/03-overview.jpg) · [1920×1080](../../qa/v33/chrome-1920/03-overview.jpg) · [视差](../../qa/v33/chrome-1440/04-overview-parallax.jpg) |
-| 长廊门卡 | 距门超过 5.5 米及走过后，卡片隐藏。靠近可见从左下斜向显影，完整后铜边起伏。四扇门停驻时由决策卡接管，连续画面无双卡。Lab 室内侧开、合两态均无卡片，Explore 位于 Lab 时也核对到门卡为隐藏。 [远距](../../qa/v33/chrome-1440/08a-corridor-doors-far.jpg) · [显影](../../qa/v33/chrome-1440/08b-corridor-card-wash.jpg) · [铜边亮相](../../qa/v33/chrome-1440/08d-corridor-card-warm-peak.jpg) · [停驻](../../qa/v33/chrome-1440/16-writing-door-card.jpg) · [室内开门](../../qa/v33/chrome-1440/10a-lab-inside-clean-door.jpg) · [室内关门](../../qa/v33/chrome-1440/10b-lab-inside-closed-door.jpg) |
-| Writing 四站 | 三张长文与两组各三张思考卡均可悬停。审片中发现并修正阅读台贴图左右镜像，首站盆栽留在展板文字下方。第 4 站保留南阅读台正视，最后一次滚动转身对准拱门回廊。实际点击思考卡进入阅读器，关闭后回到同一站。 [南展板](../../qa/v33/chrome-1440/17-writing-stop-1.jpg) · [西墙双联](../../qa/v33/chrome-1440/17-writing-stop-2.jpg) · [北阅读台](../../qa/v33/chrome-1440/17-writing-stop-3.jpg) · [南阅读台](../../qa/v33/chrome-1440/17-writing-stop-4.jpg) · [阅读器](../../qa/v33/chrome-1440/18a-writing-lectern-reader.jpg) |
-| Explore | 解锁提示位于导航岛上方，按钮有暖金下划线。锁定提示在右下，两个状态均通过无底色、无边框、无玻璃模糊及 3.6 秒周期检查。减少动态效果下保持静止。 [未锁定](../../qa/v33/chrome-1440/27-explore-unlocked-hint.jpg) · [已锁定](../../qa/v33/chrome-1440/28-explore-locked-badge.jpg) · [穿过循环门](../../qa/v33/chrome-1440/29-explore-past-loop.jpg) |
-
-## 资产与保护核验
-
-- 两座门均验证到各自的 `DoorLeafL_Baked`、`DoorLeafR_Baked`，各为 1024×1024 WebP，绑定到对应门轴，使用 `KHR_materials_unlit`。黄铜材质保留独立颜色、粗糙度、法线贴图及 0.82 金属度，由浏览器加载现有 PMREM。
-- Overview 的 `OverviewPlinthBaked331` 和 `OverviewSectionsBaked331` 图集均为 2048×2048 WebP，共 142,562 字节，比 3.3 单张图集增加 66,642 字节。连同几何和透明投影，Overview 专属资产共 574,620 字节。
-- 静态环境反射及离线投影继续沿用 GLB 和 WebP 路径。Overview 暖阳与半球补光在场景模式切换时恢复到室内参数。渲染使用 `NoToneMapping`，全局实时 ShadowMap 关闭。
-- `index.html` 的静态资源参数统一为 `?v=331`。与 `a575741` 比较，2.4–3.2 历史 `.blend`、`.glb` 和参考资产变更均为 0。
+| S1 全站命名 | Overview、玄关、两扇门画及门卡、底栏、地图、抽屉和阅读器核对通过。两张 820×1440 无字源图按原尺寸叠加新标题，以质量 100 输出 JPEG，门扇双面引用新贴图。原房间 ID 和深链继续可用。 [玄关](../../qa/v33/chrome-1440/07-welcome-scarf-a.jpg) · [Thinking 门画](../../qa/v33/chrome-1440/16-writing-door-card.jpg) · [Research 门画](../../qa/v33/chrome-1440/19a-research-door-art.jpg) · [Spaces 02](../../qa/v33/chrome-1440/23a-spaces-thinking.jpg) · [Spaces 03](../../qa/v33/chrome-1440/23-spaces-map.jpg) · [抽屉](../../qa/v33/chrome-1440/22-notes-drawer.jpg) · [阅读器](../../qa/v33/chrome-1440/23-notes-reader.jpg) |
+| S2 建筑底脚 | 南入口窗下墙基与东走道实心石阶下探至 Y = −0.18 m。检查 23 组共 49 个墙基、石阶、拱脚、展墙或踢脚网格。Research 和 About 已与地板贴合。红框两处在门前与 Overview 可见面均封实。 [南门](../../qa/v33/chrome-1440/05-south-entrance.jpg) · [庭院展墙](../../qa/v33/chrome-1440/17-writing-stop-2.jpg) · [几何检查](../../qa/v33/zfighting-geometry.json) |
+| S3 Overview | 新版地面东界 X = 14.32 m，草坪落在 X = 14.43 m 的展示台内，南端东半段铺面自然收口。35° 主光在石台侧面和地面烘出暖棕长影，背景的三条斜向窗光清晰可见，标题与左下提示避开模型。曝光与暖光层随模式切换。 [1440×900](../../qa/v33/chrome-1440/03-overview.jpg) · [1920×1080](../../qa/v33/chrome-1920/03-overview.jpg) · [目标图](reference/overview/03_Overview_High_Fidelity_Target_16x10.png) |
+| S4 长廊门卡 | 1.49 m 高度。9.62 m 处保持隐藏，8.5 m 原地停留完成显影，6.2 m 处完整显示和暖铜呼吸。停驻时仅显示同锚点的决策卡。通过门后消退，室内开合两态与室内 Explore 均无门卡。 [显影](../../qa/v33/chrome-1440/08b-corridor-card-wash.jpg) · [远距全卡](../../qa/v33/chrome-1440/08c-corridor-card-warm.jpg) · [6.2 m 全卡](../../qa/v33/chrome-1440/08d-corridor-card-warm-peak.jpg) · [交互卡](../../qa/v33/chrome-1440/09-lab-door-card.jpg) · [室内](../../qa/v33/chrome-1440/10b-lab-inside-closed-door.jpg) |
+| S5 滚动缓冲与回廊 | 首末站第一次越界停住，冷静期内同向滚动仍留在原站。庭院末站再次滚动后通过拱门，连续记录 88–88 帧，实测 1.45–1.45 秒，最高相邻帧转向 2.26°，回廊落定后无追加位移。位移为单段三次贝塞尔，使用两端加速度归零的时间参数。 [末站提示](../../qa/v33/chrome-1440/18b-thinking-return-buffer.jpg) · [通过拱门](../../qa/v33/chrome-1440/18c-thinking-return-arch.jpg) |
+| S6 Lab 四站 | 首站保留双开间圆拱和转角窗。第二站的手稿、电脑和手机同框，第三站可读 Agent Trust Matrix 和书架陈列。第四站导航移到板面下缘，三块展板均可悬停，第三块可点击打开实案详情。 [全景](../../qa/v33/chrome-1440/10-lab-stop-1.jpg) · [工作台](../../qa/v33/chrome-1440/11-lab-stop-2.jpg) · [实验展墙](../../qa/v33/chrome-1440/12-lab-stop-3.jpg) · [三联展板](../../qa/v33/chrome-1440/13-lab-stop-4.jpg) · [第三块悬停](../../qa/v33/chrome-1440/14a-lab-case-three-hover.jpg) |
+| S7 Explore | 真实键盘助跑起跳，通过东拱窗时可见矮墙边缘。四视口落地 X = 5.05–5.31 m、Y = 0，区域切换为 `courtyard`。返回途中可站在 Y = 0.80 m 的墙顶，再跳回 `corridor`。拱脚低净空与实心柱脚通过独立步进验证。 [东拱窗](../../qa/v33/chrome-1440/30a-explore-east-arch.jpg) · [跃越](../../qa/v33/chrome-1440/30b-explore-jump-over-sill.jpg) · [落地](../../qa/v33/chrome-1440/30c-explore-landed-courtyard.jpg) · [墙顶停驻](../../qa/v33/chrome-1440/30d-explore-standing-on-sill.jpg) · [回廊](../../qa/v33/chrome-1440/30e-explore-back-in-corridor.jpg) |
+| S8 资产与交付 | `index.html` 静态资源版本为 `?v=332`。本轮历史 2.4–3.2 `.blend` / `.glb` 与参考资产变更为 0。渲染继续使用 `NoToneMapping`、烘焙光照与离线投影。 [发布说明](RELEASE-NOTES-3.3.md) |
 
 ## 复跑与录屏
 
-使用 `python scripts/qa_v33_full.py` 运行四视口回归并录屏。`--target chrome-1440 --no-video` 仅运行指定视口，`--video-only` 仅录屏。原始浏览器指标包含逐场景帧时间、资源明细及浏览器事件。 [1920 Chrome](../../qa/v33/chrome-1920/metrics.json) · [1440 Chrome](../../qa/v33/chrome-1440/metrics.json) · [1280 Chrome](../../qa/v33/chrome-1280/metrics.json) · [1440 Edge](../../qa/v33/edge-1440/metrics.json)
+在项目目录运行 `python scripts/qa_v33_full.py`。可用 `--target chrome-1440 --no-video` 单视口复跑，或用 `--video-only` 只录屏。底脚和几何检查使用配置了 Blender 5.2.4 的 Python 执行 `scripts/audit_zfighting_v33.py`。
 
-录屏为 43.93 秒、1440×900、30 FPS 的 H.264，覆盖 Overview、南门停驻与悬停、玄关、长廊卡片显影、Writing 四站、循环门和 Explore 两态。 [H.264 录屏](../../qa/v33/rizet-spatial-3.3-walkthrough.mp4)
+导览录屏为 56.17 秒，1440×900、30 FPS、H.264。包含冷启动、Overview、南门和玄关、门卡、Lab 四站、庭院回廊、Research 地图与抽屉、循环门及 Explore 跳窗落地。 [观看 H.264 录屏](../../qa/v33/rizet-spatial-3.3-walkthrough.mp4)

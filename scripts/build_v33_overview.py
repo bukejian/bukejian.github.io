@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 from build_v24_rooms import box, srgb_to_linear
+from build_v31_common import mesh
 from build_v32_common import (
     ROOT, apply_bake, bake_appearance, export_glb, planar_uv, start_scene, sun, surface, texture_set,
 )
@@ -18,8 +19,23 @@ OUT = ROOT / "scenes/overview"
 DECOR = ROOT / "assets/overview-v33"
 SHADOW_CENTER = (7.0, 15.8)
 SHADOW_SIZE = (40.0, 43.0)
-PLINTH_CENTER = (3.09, 14.06)
-PLINTH_SIZE = (22.68, 34.44)
+PLINTH_OUTLINE = ((-8.25, -3.16), (5.94, -3.16), (5.94, .94),
+                  (14.43, .94), (14.43, 31.28), (-8.25, 31.28))
+
+
+def plinth_profile(name, center_z, depth, material, inset, bevel):
+    outline = [(x + dx * inset, y + dy * inset) for (x, y), (dx, dy) in
+               zip(PLINTH_OUTLINE, ((1, 1), (-1, 1), (-1, 1), (-1, 1), (-1, -1), (1, -1)))]
+    n = len(outline)
+    vertices = [(x, y, z) for z in (center_z - depth / 2, center_z + depth / 2) for x, y in outline]
+    faces = [tuple(reversed(range(n))), tuple(range(n, 2 * n))]
+    faces.extend((i, (i + 1) % n, (i + 1) % n + n, i + n) for i in range(n))
+    obj = mesh(name, vertices, faces, material)
+    edge = obj.modifiers.new("Honed arris", "BEVEL")
+    edge.width, edge.segments = bevel, 2
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.modifier_apply(modifier=edge.name)
+    return planar_uv(obj, 1.35)
 
 
 def append_geometry(scene, path, ignore=()):
@@ -78,13 +94,11 @@ def exhibition_furniture():
     def part(name, center, dimensions, material, scale=1.35, bevel=.003):
         return planar_uv(box(name, center, dimensions, material, bevel), scale)
 
-    x, y = PLINTH_CENTER
-    w, h = PLINTH_SIZE
     plinth = [
-        part("Limestone top of display plinth", (x, y, -.145), (w, h, .17), deck, bevel=.011),
-        part("Sandstone profile of display plinth", (x, y, -.499), (w - .054, h - .06, .536), band, bevel=.010),
-        part("Walnut shadow joint", (x, y, -.797), (w - .15, h - .16, .062), seam),
-        part("Lowest limestone edge", (x, y, -.854), (w - .08, h - .09, .054), band, bevel=.008),
+        plinth_profile("Limestone top of display plinth", -.145, .17, deck, 0, .011),
+        plinth_profile("Sandstone profile of display plinth", -.499, .536, band, .027, .010),
+        plinth_profile("Walnut shadow joint", -.797, .062, seam, .075, .003),
+        plinth_profile("Lowest limestone edge", -.854, .054, band, .040, .008),
     ]
     walls = [
         part("West mineral plaster facing", (-7.37, 16, 1.81), (.11, 30.20, 3.62), plaster),
@@ -164,9 +178,12 @@ def capture_shadow(scene, folder):
     distance_from_edge = np.minimum.reduce((wrap_y, alpha.shape[0] - wrap_y - 1, wrap_x, alpha.shape[1] - wrap_x - 1))
     floor_x = x + ((wrap_x + .5) / alpha.shape[1] - .5) * w
     floor_y = y - ((wrap_y + .5) / alpha.shape[0] - .5) * h
-    edge_x = np.maximum(0, abs(floor_x - PLINTH_CENTER[0]) - PLINTH_SIZE[0] / 2 + .05)
-    edge_y = np.maximum(0, abs(floor_y - PLINTH_CENTER[1]) - PLINTH_SIZE[1] / 2 + .05)
-    contact = .37 * np.exp(-np.hypot(edge_x, edge_y) / .27)
+    distances = []
+    for (ax, ay), (bx, by) in zip(PLINTH_OUTLINE, (*PLINTH_OUTLINE[1:], PLINTH_OUTLINE[0])):
+        dx, dy = bx - ax, by - ay
+        t = np.clip(((floor_x - ax) * dx + (floor_y - ay) * dy) / (dx * dx + dy * dy), 0, 1)
+        distances.append(np.hypot(floor_x - ax - dx * t, floor_y - ay - dy * t))
+    contact = .37 * np.exp(-np.minimum.reduce(distances) / .27)
     alpha = 1 - (1 - .67 * alpha ** .95) * (1 - contact)
     alpha *= np.clip(distance_from_edge / 56, 0, 1)
     alpha = Image.fromarray(np.uint8(alpha * 255)).filter(ImageFilter.GaussianBlur(2.2))
@@ -219,13 +236,14 @@ def main():
     background = world.nodes["Background"]
     world.links.remove(background.inputs["Color"].links[0])
     background.inputs["Color"].default_value = (.81, .70, .56, 1)
-    background.inputs["Strength"].default_value = .61
-    scene.view_settings.exposure = .38
-    sun((-23, 24, 14.8), (0, 16, 0), energy=2.75, color=(1.0, .80, .64), angle=5.2)
-    area("Warm front fill", (13, 3, 13), (0, 17, 0), 22, 18, 1610, (1.0, .89, .74))
+    background.inputs["Strength"].default_value = .47
+    scene.view_settings.exposure = .27
+    # Relative diffuse illuminance on the horizontal deck, including the soft fill.
+    sun((-23, 24, 17.05), (0, 16, 0), energy=3.35, color=(1.0, .81, .65), angle=4.3)
+    area("Warm front fill", (13, 3, 13), (0, 17, 0), 22, 18, 930, (1.0, .90, .76))
     scene.cycles.samples = 40
-    atlases = [bake_appearance(scene, "OverviewPlinthBaked331", plinth, 2048),
-               bake_appearance(scene, "OverviewSectionsBaked331", sections, 2048)]
+    atlases = [bake_appearance(scene, "OverviewPlinthBaked332", plinth, 2048),
+               bake_appearance(scene, "OverviewSectionsBaked332", sections, 2048)]
     # Keep a physical receiver light setup in the shadow render, independent of the baked appearance texture.
     with TemporaryDirectory(prefix="rizet-overview-33-") as folder:
         capture_shadow(scene, Path(folder))

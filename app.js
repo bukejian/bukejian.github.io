@@ -53,8 +53,11 @@
   const ENTRANCE_OPEN_ANGLE = 78 * Math.PI / 180;
   const EYE = 1.56;
   const zones = STORE.getRooms();
-  const DOOR_CARD_FAR = 5.5;
-  const DOOR_CARD_NEAR = 3.2;
+  const DOOR_CARD_FAR = 9.5;
+  const DOOR_CARD_NEAR = 6.2;
+  const DOOR_CARD_TRIGGER = 9.2;
+  const DOOR_CARD_WIDTH = 1.34;
+  const DOOR_CARD_HEIGHT = .426;
 
   /* ==================== 1. WebGL 渲染器与基础光照 ==================== */
   let renderer;
@@ -125,7 +128,7 @@
   const loadGLB = url => new Promise((resolve, reject) => gltfLoader.load(url, resolve, undefined, reject));
 
   async function loadGardenLeafInstances(file) {
-    const response = await fetch(`scenes/corridor/${file}`);
+    const response = await fetch(`scenes/corridor/${file}?v=332`);
     if (!response.ok) throw new Error('Unable to load the courtyard leaf instances');
     const bytes = await response.arrayBuffer();
     const count = new DataView(bytes).getUint32(0, true);
@@ -223,8 +226,8 @@
 
   async function loadOverviewStage() {
     const [stone, shade] = await Promise.all([
-      loadGLB('scenes/overview/overview-stage-v33.glb?v=331'),
-      loadTex('scenes/overview/overview-shadow-v33.webp?v=331', true),
+      loadGLB('scenes/overview/overview-stage-v33.glb?v=332'),
+      loadTex('scenes/overview/overview-shadow-v33.webp?v=332', true),
     ]);
     const shadow = new T.Mesh(new T.PlaneGeometry(40, 43), new T.MeshBasicMaterial({
       map: shade, transparent: true, depthWrite: false, toneMapped: false, fog: false,
@@ -421,8 +424,8 @@
       `,
     });
     const side = -zone.side;
-    const plaque = new T.Mesh(new T.PlaneGeometry(1.40, .445), material);
-    plaque.position.set(.95, .73, side * .037);
+    const plaque = new T.Mesh(new T.PlaneGeometry(DOOR_CARD_WIDTH, DOOR_CARD_HEIGHT), material);
+    plaque.position.set(.95, 1.49, side * .046);
     plaque.rotation.y = side === 1 ? 0 : Math.PI;
     plaque.name = 'DoorEditorialLabel';
     plaque.visible = false;
@@ -451,8 +454,8 @@
     const usesEditorialExhibits = roomId === 'notes' || roomId === 'courtyard';
     const usesUpdatedPlants = roomId === 'lab' || roomId === 'about';
     for (const [key, entry] of Object.entries(usesEditorialExhibits ? {} : manifest.groups || {})) {
-      if (roomId === 'lab' && key === 'furniture') {
-        bodyGrp.add((await loadGLB('scenes/lab/furniture-v33.glb')).scene);
+      if (roomId === 'lab' && (key === 'architecture' || key === 'furniture')) {
+        bodyGrp.add((await loadGLB(`scenes/lab/${key}-v33.glb?v=332`)).scene);
         continue;
       }
       const [g, tex] = await Promise.all([
@@ -466,7 +469,7 @@
     }
 
     if (usesUpdatedPlants) {
-      const plants = await loadGLB(`scenes/${roomId}/plants-v33.glb${roomId === 'about' ? '?v=331' : ''}`);
+      const plants = await loadGLB(`scenes/${roomId}/plants-v33.glb${roomId === 'about' ? '?v=332' : ''}`);
       plants.scene.traverse(o => {
         if (o.name.startsWith('LabExterior')) o.userData.overviewHide = true;
       });
@@ -475,7 +478,7 @@
     const directFile = usesEditorialExhibits ? `${roomId}-v33.glb`
       : roomId === 'lab' ? 'direct-v33.glb' : roomId === 'about' ? 'about-v30.glb' : manifest.direct;
     if (directFile) {
-      const directG = await loadGLB(`scenes/${roomId}/${directFile}`);
+      const directG = await loadGLB(`scenes/${roomId}/${directFile}${roomId === "lab" || roomId === "courtyard" ? "?v=332" : ""}`);
       directG.scene.traverse(o => {
         if (!o.isMesh) return;
         const nm = o.name || '';
@@ -887,10 +890,10 @@
   async function bootAssets() {
     const [skyTex, corManifest, doorsGltf, architecturalEnvironment, loopGltf] = await loadBootPhase(0, 35, [
       loadTex('assets/sky/mediterranean-sky-dome.jpg', true),
-      tryFetchJson('scenes/corridor/manifest-v33.json'),
-      loadGLB('scenes/entrance/entrance_doors_v33.glb?v=331'),
+      tryFetchJson('scenes/corridor/manifest-v33.json?v=332'),
+      loadGLB('scenes/entrance/entrance_doors_v33.glb?v=332'),
       loadArchitecturalEnvironment(),
-      loadGLB('scenes/corridor/loop_door_v33.glb?v=331'),
+      loadGLB('scenes/corridor/loop_door_v33.glb?v=332'),
       spacesMap.loadLayout(),
       loadOverviewStage(),
     ]);
@@ -926,7 +929,7 @@
     if (corManifest) {
       const entries = await loadBootPhase(35, 50,
         Object.entries(corManifest.groups).map(async ([key, e]) => {
-          const g = await loadGLB(`scenes/corridor/${e.file}`);
+          const g = await loadGLB(`scenes/corridor/${e.file}?v=332`);
           g.scene.traverse(o => {
             if (o.isMesh) applyArchitecturalReflections(o, architecturalEnvironment);
           });
@@ -940,7 +943,7 @@
       }
 
       const [foliage, leaves] = await loadBootPhase(50, 56, [
-        loadGLB(`scenes/corridor/${corManifest.foliage}`),
+        loadGLB(`scenes/corridor/${corManifest.foliage}?v=332`),
         loadGardenLeafInstances(corManifest.leafInstances),
       ]);
       unitBody.add(foliage.scene, leaves);
@@ -957,11 +960,11 @@
       roomManifests[roomIds[i]] = res.manifest;
     }
 
-    // 加载 4 扇 2.9 新版实体门（01 Lab & Works / 02 Writing / 03 Notes / 04 About）
+    // 加载 4 扇 2.9 新版实体门（01 Lab & Works / 02 Thinking / 03 Research / 04 About）
     const doorTemplates = {};
     await loadBootPhase(80, 88,
       zones.map(async z => {
-        const g = await loadGLB(`scenes/doors/door_${z.id}_v33.glb`);
+        const g = await loadGLB(`scenes/doors/door_${z.id}_v33.glb?v=332`);
         g.scene.traverse(o => {
           if (!o.isMesh) return;
           const nm = o.name || '';
@@ -1575,6 +1578,7 @@
   }
 
   function setModeUI(newMode, activeRoom = null) {
+    if (newMode !== 'room' || activeRoom?.id !== lastGuideNavRoomId) clearRoomGuideScroll();
     if (newMode !== 'guided') doorPause = null;
     if ((mode === 'overview') !== (newMode === 'overview')) setOverviewLighting(newMode === 'overview');
     mode = newMode;
@@ -1802,14 +1806,14 @@
   const ROOM_GUIDED_STOPS = {
     lab: [
       { id: 'overview', label: '空间全览与转角清窗', position: [-2.68, 1.56, -10.35], target: [-5.75, 1.45, -7.64], fov: 62, mobileFov: 69 },
-      { id: 'guided-reading', label: '主工作台与核心产品作品', position: [-3.30, 1.48, -6.10], target: [-5.60, 1.15, -3.90], fov: 54, mobileFov: 64 },
-      { id: 'workflow-sandbox', label: '书架陈列与实验样本', position: [-3.82, 1.52, -4.15], target: [-6.80, 1.53, -4.72], fov: 51, mobileFov: 59 },
-      { id: 'ai-workflow-delivery', label: '墙面方法论与实践展板', position: [-4.03, 1.62, -10.11], target: [-6.88, 1.72, -10.05], fov: 53, mobileFov: 61 },
+      { id: 'guided-reading', label: '主工作台与原型手稿', position: [-3.89, 1.62, -5.51], target: [-5.13, 1.14, -3.92], fov: 55, mobileFov: 68 },
+      { id: 'workflow-sandbox', label: '实验展墙与书架陈列', position: [-4.57, 1.72, -4.72], target: [-6.92, 1.94, -4.98], fov: 55, mobileFov: 66 },
+      { id: 'ai-workflow-delivery', label: '实践案例墙', position: [-4.40, 1.64, -10.03], target: [-6.97, 1.72, -10.04], fov: 59, mobileFov: 70 },
     ],
     courtyard: COURTYARD_GUIDED_STOPS,
     notes: [
       { id: 'overview', label: '阅览室总览', position: [-2.51, 1.64, -22.27], target: [-6.69, 1.64, -21.71], fov: 54, mobileFov: 66 },
-      { id: 'shelf', label: '产品拆解杂志墙', position: [-3.48, 1.63, -22.02], target: [-6.76, 1.62, -22.00], fov: 54, mobileFov: 60 },
+      { id: 'shelf', label: '产品研究书墙', position: [-3.48, 1.63, -22.02], target: [-6.76, 1.62, -22.00], fov: 54, mobileFov: 60 },
       { id: 'desk', label: '拱窗阅读台', position: [-4.04, 1.45, -21.03], target: [-5.73, 0.90, -19.58], fov: 48, mobileFov: 58 },
     ],
     about: [
@@ -1821,6 +1825,15 @@
 
   let roomGuideWheelTimer = 0;
   let roomGuideWheelDelta = 0;
+  let roomBoundary = null;
+  const ROOM_EXIT_COOLDOWN = 650;
+  const ROOM_WHEEL_GAP = 150;
+
+  function clearRoomGuideScroll() {
+    clearTimeout(roomGuideWheelTimer);
+    roomGuideWheelDelta = 0;
+    roomBoundary = null;
+  }
 
   function getStopsForRoom(roomId) {
     return ROOM_GUIDED_STOPS[roomId] || null;
@@ -1897,12 +1910,17 @@
       const wheel = document.createElement('span');
       wheel.className = 'room-wheel-hint';
       wheel.innerHTML = '<span aria-hidden="true">↕</span><span class="room-wheel-label">滚轮切换</span>';
-      wheel.setAttribute('aria-label', '滚轮切换视点');
+      wheel.querySelector('.room-wheel-label').setAttribute('aria-live', 'polite');
       nav.append(wheel);
     }
 
     nav.classList.toggle('has-used-wheel', usedRoomGuideWheel);
+    nav.classList.toggle('is-return-armed', Boolean(roomBoundary));
+    const wheelLabel = nav.querySelector('.room-wheel-label');
+    const wheelCopy = roomBoundary ? (roomBoundary.direction > 0 ? '继续下滑返回长廊' : '继续上滑返回长廊') : '滚轮切换';
+    if (wheelLabel.textContent !== wheelCopy) wheelLabel.textContent = wheelCopy;
     const activeIndex = room.guideIndex ?? 0;
+    nav.classList.toggle('is-below-case-wall', rid === 'lab' && stops[activeIndex].id === 'ai-workflow-delivery');
     nav.querySelectorAll('.courtyard-guide-dot').forEach(button => {
       const active = Number(button.dataset.roomStop ?? button.dataset.courtyardStop) === activeIndex;
       button.classList.toggle('is-active', active);
@@ -1917,6 +1935,7 @@
     const nextIndex = clamp(Math.round(index), 0, stops.length - 1);
     if (nextIndex === (room.guideIndex ?? 0)) return true;
 
+    clearRoomGuideScroll();
     const dest = roomStopPose(room.station, room.z, nextIndex);
     const fromPos = pos.clone();
     const fromLook = look.clone();
@@ -1979,32 +1998,42 @@
   }
 
   function queueCourtyardGuideScroll(deltaY) {
-    if (!room || mode !== 'room' || navMode !== 'guided' || transition) return;
+    if (!room || mode !== 'room' || navMode !== 'guided' || transition || Math.abs(deltaY) < 8) return;
     const stops = getStopsForRoom(room.station.id);
     if (!stops || stops.length <= 1) {
-      leaveRoom(clamp(deltaY, -1400, 1400) * 0.00024);
+      leaveRoom();
       return;
     }
-    if (Math.abs(deltaY) < 8) return;
+
+    const direction = Math.sign(deltaY);
+    const index = room.guideIndex ?? 0;
+    if (index + direction < 0 || index + direction >= stops.length) {
+      clearTimeout(roomGuideWheelTimer);
+      roomGuideWheelDelta = 0;
+      const now = performance.now();
+      if (roomBoundary?.direction !== direction) {
+        roomBoundary = { direction, armedAt: now, lastWheelAt: now };
+        syncCourtyardGuideNav();
+      } else {
+        const freshGesture = now - roomBoundary.lastWheelAt >= ROOM_WHEEL_GAP;
+        if (freshGesture && now - roomBoundary.armedAt >= ROOM_EXIT_COOLDOWN) {
+          leaveRoom();
+          return;
+        }
+        roomBoundary.lastWheelAt = now;
+      }
+      return;
+    }
+
+    roomBoundary = null;
     roomGuideWheelDelta = clamp(roomGuideWheelDelta + deltaY, -2800, 2800);
     clearTimeout(roomGuideWheelTimer);
     roomGuideWheelTimer = setTimeout(() => {
       const accumulated = roomGuideWheelDelta;
       roomGuideWheelDelta = 0;
-      if (!room || mode !== 'room' || navMode !== 'guided' || transition) return;
-      const curStops = getStopsForRoom(room.station.id);
-      if (!curStops) return;
-      const direction = accumulated > 0 ? 1 : -1;
-      const nextIndex = (room.guideIndex ?? 0) + direction;
-      if (nextIndex < 0 || nextIndex >= curStops.length) {
-        leaveRoom(clamp(accumulated, -1400, 1400) * 0.00024);
-        return;
-      }
-      if (setRoomGuideStop(nextIndex)) {
-        usedRoomGuideWheel = true;
-        $('#courtyardGuideNav').classList.add('has-used-wheel');
-      }
-    }, 150);
+      if (!room || mode !== 'room' || navMode !== 'guided' || transition || !accumulated || isOverlayBlocking3D()) return;
+      if (setRoomGuideStop((room.guideIndex ?? 0) + Math.sign(accumulated))) usedRoomGuideWheel = true;
+    }, ROOM_WHEEL_GAP);
   }
 
   function enterRoom(roomId, { enterExploreAfter = null, pushHistory = true, doorWorldZ = null, fromDoorPreview = false, showWelcome = true, paperArrival = false } = {}) {
@@ -2129,64 +2158,86 @@
     });
   }
 
-  function leaveRoom(extraDelta = 0) {
+  function roomExitControls(from, to, currentRoom) {
+    const side = currentRoom?.station.side ?? Math.sign(from.x);
+    if (!currentRoom || from.x * side < 2.46) {
+      return [from.clone().lerp(to, 1 / 3), from.clone().lerp(to, 2 / 3)];
+    }
+
+    const doorway = currentRoom.z + (side > 0 ? .22 : .10);
+    const frontLab = currentRoom.station.id === 'lab' && from.z > currentRoom.z + 3.14;
+    const first = V(frontLab ? -5.30 : lerp(from.x, side * 2.35, .56), lerp(from.y, to.y, .74),
+      lerp(from.z, doorway, .72));
+    const second = V(side * .71, to.y, doorway);
+    // Solve for the point where the cubic crosses the wall, then fit both
+    // handles so the camera passes through the middle of the real opening.
+    let near = 0;
+    let far = 1;
+    for (let i = 0; i < 14; i++) {
+      const t = (near + far) / 2;
+      if (evalCubic(from, first, second, to, t).x * side > 2.20) near = t;
+      else far = t;
+    }
+    const t = (near + far) / 2;
+    const a = 3 * (1 - t) ** 2 * t;
+    const b = 3 * (1 - t) * t ** 2;
+    const shift = (doorway - evalCubic(from, first, second, to, t).z) / (a * a + b * b);
+    first.z += shift * a;
+    second.z += shift * b;
+    return [first, second];
+  }
+
+  // A single time curve with zero velocity and acceleration at both joins.
+  function smootherstep(t) {
+    return t ** 3 * (10 - 15 * t + 6 * t * t);
+  }
+
+  function leaveRoom() {
     if (transition) return;
     if (!room && mode !== 'room' && mode !== 'explore') return;
     closeAllOverlays(true);
     hideRoomWelcome(true);
-    if (mode === 'explore') exploreCtrl.leave();
     const curRoom = room;
-    const restoreP = roomReturnP ?? p;
+    const from = pos.clone();
+    const fromLook = look.clone();
+    const returnZ = curRoom ? clamp(curvePoint(roomReturnP).z, curRoom.z - 3.6, curRoom.z + 3.6) : from.z;
+    const restoreP = progressFor(returnZ);
     const restorePos = curvePoint(restoreP);
     const restoreLook = restorePos.clone().add(V(0, 0, -14));
-    const courtyardReturn = curRoom?.station.id === 'courtyard' && mode === 'room' && curRoom.guideIndex === 3;
-    const fromPos = pos.clone();
-    const fromHeading = courtyardReturn && courtyardHeading(pos, look);
-    const archApproach = courtyardReturn && V(2.77, 1.59, curRoom.z + .12);
-    const archLook = courtyardReturn && V(.86, 1.53, curRoom.z + .20);
-    const archHeading = courtyardReturn && courtyardHeading(archApproach, archLook);
-    const doorwayMid = curRoom
-      ? V(curRoom.station.side * 0.95, 1.54, curRoom.z + 0.22)
-      : pos.clone().lerp(restorePos, 0.5);
-    const leaveCubic = curRoom
-      ? [
-          pos.clone(),
-          V(curRoom.station.side * 2.12, 1.54, curRoom.z + 0.04),
-          V(curRoom.station.side * 0.72, 1.54, curRoom.z + 0.42),
-          restorePos.clone(),
-        ]
-      : null;
+    const [first, second] = roomExitControls(from, restorePos, curRoom);
+    const [yaw, pitch] = courtyardHeading(from, fromLook);
+    const startYaw = new T.Quaternion().setFromAxisAngle(V(0, 1, 0), -yaw);
+    const corridorYaw = new T.Quaternion();
+    const heading = new T.Quaternion();
+    const tilt = new T.Quaternion();
+    const xAxis = V(1, 0, 0);
+    const forward = V(0, 0, -1);
 
+    if (mode === 'explore') exploreCtrl.leave();
     activeDoorTarget = curRoom
       ? { roomId: curRoom.station.id, worldZ: curRoom.z, entering: false, leaving: true, progress: 0 }
       : null;
 
     room = null;
     p = targetP = restoreP;
+    corridorParallaxX = corridorParallaxY = 0;
     resetDoorFocus();
     setModeUI('guided');
     clearUrlHashIfManaged();
 
     startTransition({
-      duration: courtyardReturn ? 1.26 : .84,
-      fromPos: pos,
-      midPos: doorwayMid,
-      cubicPos: leaveCubic,
-      samplePose: courtyardReturn ? (progress, cameraPos, cameraLook) => {
-        const t = smoothstep(0, 1, progress);
-        if (t < .56) {
-          const approach = t / .56;
-          cameraPos.copy(evalQuadratic(fromPos, V(4.20, 1.68, curRoom.z + .34), archApproach, approach));
-          aimCourtyardTurn(cameraPos, cameraLook, fromHeading, archHeading, smoothstep(0, .8, approach));
-        } else {
-          const exit = (t - .56) / .44;
-          cameraPos.copy(evalQuadratic(archApproach, V(.93, 1.55, curRoom.z + .24), restorePos, exit));
-          cameraLook.lerpVectors(archLook, restoreLook, smoothstep(0, 1, exit));
-        }
-      } : null,
+      duration: 1.45,
+      fromPos: from,
       toPos: restorePos,
-      fromLook: look,
+      fromLook,
       toLook: restoreLook,
+      samplePose: (progress, cameraPos, cameraLook) => {
+        cameraPos.copy(evalCubic(from, first, second, restorePos, smootherstep(progress)));
+        const turn = smootherstep(clamp((progress - .08) / .92, 0, 1));
+        const level = pitch * (1 - smootherstep(clamp(progress / .51, 0, 1)));
+        heading.copy(startYaw).slerp(corridorYaw, turn).multiply(tilt.setFromAxisAngle(xAxis, level));
+        cameraLook.copy(forward).applyQuaternion(heading).multiplyScalar(14).add(cameraPos);
+      },
       fromFov: camera.fov,
       toFov: innerWidth < 780 ? 58 : 44,
       onProgress: t => {
@@ -2196,10 +2247,6 @@
         activeDoorTarget = null;
         camState = 'GuidedCorridor';
         syncSegments(restorePos.z, false);
-        if (extraDelta) {
-          targetP += extraDelta;
-
-        }
       },
     });
   }
@@ -2477,7 +2524,7 @@
     item.addEventListener('click', () => {
       collapseIsland(true);
       if (node.id === 'corridor') {
-        if (mode === 'room' || mode === 'explore') leaveRoom(0);
+        if (mode === 'room' || mode === 'explore') leaveRoom();
         else if (mode === 'overview') enterCorridorFromOverview();
         else {
           pointerX = pointerY = 0;
@@ -2692,8 +2739,9 @@
       const point = plaque.localToWorld(V(x, y, 0)).project(camera);
       return [(point.x + 1) * innerWidth / 2, (1 - point.y) * innerHeight / 2];
     };
-    const [x, y] = project(0, 0.075);
-    const projectedWidth = Math.abs(project(0.7, 0)[0] - project(-0.7, 0)[0]);
+    const [x, y] = project(0, 0);
+    const halfWidth = DOOR_CARD_WIDTH / 2;
+    const projectedWidth = Math.abs(project(halfWidth, 0)[0] - project(-halfWidth, 0)[0]);
     clearTimeout(doorPreviewHideTimer);
     doorPreviewHideTimer = 0;
     if (doorPreviewEl.dataset.room !== zone.id) {
@@ -2858,21 +2906,20 @@
           && distToDoor < 10.5;
         const doorKeyNow = `${d.doorId}@${worldZ.toFixed(2)}`;
         const isFocused = doorFocus.doorKey === doorKeyNow;
-        const canReveal = showCards && seg.group.visible && ahead > 0 && ahead < DOOR_CARD_FAR
+        const activeCard = showCards && seg.group.visible
           && (!doorPause || isFocused) && d.label !== doorPreviewPlaque;
         const uniforms = d.label.material.uniforms;
-        if (canReveal) {
-          const target = reduced ? 1 : 1 - smoothstep(DOOR_CARD_NEAR, DOOR_CARD_FAR, ahead);
-          uniforms.uReveal.value += clamp(target - uniforms.uReveal.value, -dt / .45, dt / .45);
-          if (reduced) uniforms.uReveal.value = target;
-          if (uniforms.uReveal.value >= .995) uniforms.uTime.value += dt;
-          d.label.position.z = -d.side * (.037 + (reduced ? 0 : .012 * uniforms.uReveal.value));
-          d.label.visible = uniforms.uReveal.value > .003;
+        const enteringCard = ahead > 0 && ahead <= DOOR_CARD_TRIGGER;
+        const holdingCard = ahead > 0 && ahead < DOOR_CARD_FAR && d.cardReveal > 0;
+        if (activeCard && (enteringCard || holdingCard)) {
+          const distanceReveal = 1 - smoothstep(DOOR_CARD_NEAR, DOOR_CARD_TRIGGER, ahead);
+          d.cardReveal = reduced ? 1 : Math.min(1, Math.max(distanceReveal, (d.cardReveal || 0) + dt / .55));
         } else {
-          d.label.visible = false;
-          uniforms.uReveal.value = 0;
-          uniforms.uTime.value = 0;
+          d.cardReveal = activeCard && !reduced ? Math.max(0, (d.cardReveal || 0) - dt / .24) : 0;
         }
+        uniforms.uReveal.value = smoothstep(0, 1, d.cardReveal);
+        uniforms.uTime.value = d.cardReveal === 1 ? uniforms.uTime.value + dt : 0;
+        d.label.visible = d.cardReveal > .015;
         const isTargetActiveDoor = Boolean(
           activeDoorTarget
           && d.doorId === activeDoorTarget.roomId
@@ -3167,7 +3214,7 @@
     $('#objectTagTitle').textContent = bind.openDrawerRoom ? (bind.category.split('·')[1]?.trim() || c.title) : c.title;
     // 2.8 L2 轻量识别：保持 1 行精炼定位；Lab 实验设备额外显现「研究手稿」辅助按钮，主按钮一键体验可玩 Demo
     const subLine = bind.openDrawerRoom
-      ? (bind.openDrawerRoom === 'notes' ? '按文章、产品拆解与体验测评分类分页浏览全部内容' : '浏览全部代表项目与产品工程档案')
+      ? (bind.openDrawerRoom === 'notes' ? '浏览产品研究室的全部拆解与体验测评' : '浏览全部代表项目与产品工程档案')
       : (c.subtitle || c.summary || '').trim();
     const descEl = $('#objectTagDesc');
     if (descEl) {
@@ -4475,7 +4522,7 @@
           ${coverSrc ? `<div class="article-d2-cover-wrap"><img class="article-d2-cover${isLandscape ? ' is-landscape' : ''}" src="${coverSrc}" alt="${c.title}"></div>` : ''}
           <div>
             <div class="article-meta-row">
-              <span class="article-pill is-warm">${isGardenBrief ? 'Garden · 精选作品快览' : 'Work · 完整项目案例'}</span>
+              <span class="article-pill is-warm">${isGardenBrief ? '精选作品快览' : 'Lab & Works · 项目案例'}</span>
               <span>${d.platform || ''}</span>
               <span>·</span>
               <span>${c.date}</span>
@@ -4527,7 +4574,7 @@
       inner.innerHTML = `
         <div class="article-meta-row">
           <span class="article-pill ${c.status === '进行中' ? 'is-warm' : ''}">${c.status}</span>
-          <span>Lab 实验工坊</span>
+          <span>Lab &amp; Works · 造物工坊</span>
           <span>·</span>
           <span>${c.date}</span>
         </div>
@@ -4605,7 +4652,7 @@
           ${coverSrc ? `<div class="article-d2-cover-wrap"><img class="article-d2-cover" src="${coverSrc}" alt="${c.title}"></div>` : ''}
           <div>
             <div class="article-meta-row">
-              <span class="article-pill is-warm">Product Note · ${kindBadge}</span>
+              <span class="article-pill is-warm">${STORE.getRoom(c.roomId).label} · ${kindBadge}</span>
               ${periodText ? `<span>${periodText}</span>` : ''}
               ${!STORE.isPendingText(d.targetProduct) ? `<span>·</span><span>${d.targetProduct}</span>` : ''}
               ${!STORE.isPendingText(d.rating) ? `<span>·</span><span>${d.rating}</span>` : ''}
@@ -5000,7 +5047,7 @@
     const step = clamp(deltaY, -1400, 1400) * 0.000225;
     if (mode === 'room') {
       if (navMode === 'guided' && getStopsForRoom(room?.station.id)) queueCourtyardGuideScroll(deltaY);
-      else leaveRoom(step);
+      else leaveRoom();
       return;
     }
     dismissCorridorGuide();
@@ -5306,7 +5353,7 @@
       } else if (mode === 'doorstep') {
         returnToOverview();
       } else if (mode === 'room') {
-        leaveRoom(0);
+        leaveRoom();
       }
       return;
     }
@@ -5423,7 +5470,7 @@
   entranceCardButton.addEventListener('focus', () => highlightEntrance(true));
   entranceCardButton.addEventListener('blur', () => highlightEntrance(false));
   entranceCardButton.addEventListener('wheel', onSceneWheel, { passive: false });
-  $('#roomBack').onclick = () => leaveRoom(0);
+  $('#roomBack').onclick = () => leaveRoom();
   $('#roomBrowse').onclick = () => {
     const rid = room?.station?.id || (exploreCtrl.currentZoneId !== 'corridor' ? exploreCtrl.currentZoneId : 'lab');
     openRoomDrawer(rid);
@@ -5826,6 +5873,7 @@
         cardVisible: s.group.visible && d.userData.label.visible,
         cardReveal: Number(d.userData.label.material.uniforms.uReveal.value.toFixed(3)),
         cardTime: d.userData.label.material.uniforms.uTime.value,
+        cardHeight: d.userData.label.position.y,
       }))),
     }),
     enterCorridor: enterCorridorFromOverview,

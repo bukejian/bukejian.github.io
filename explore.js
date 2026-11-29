@@ -17,11 +17,13 @@
 
   const PERIOD = 30;
   const EYE_HEIGHT = 1.56;
+  const HEAD_HEIGHT = 1.72;
   const PLAYER_RADIUS = 0.28;
   const WALK_SPEED = 2.85;
   const RUN_SPEED = 5.15;
   const GRAVITY = -16.5;
-  const JUMP_VELOCITY = 5.35;
+  const JUMP_VELOCITY = 6.0;
+  const STEP_CLEARANCE = .08;
   const FLOOR_Y = 0.0;
 
   function mod(x, n) {
@@ -31,67 +33,76 @@
     return -1 - mod(-1 - z, PERIOD);
   }
 
-  /* ==================== 1. 建筑简化碰撞层（按 30m 周期本地坐标建模） ==================== */
-  // 静态结构墙体：支持跨无限长廊周期与四房间完整包围（门洞处留出真实开口）
-  // 2.9 四室建筑结构碰撞层：
-  // - 玄关西侧实墙（z ∈ [-7.05, -0.95] 封闭无门洞，专供 Kunsthaus Zürich 立体古铜铭牌）
-  // - 01 造物工坊为 12m 双开间（z ∈ [-13.05, -0.95]，唯一走廊门在 z=-10.0，中央 z=-7.0 隔墙开 3.1m 宽圆拱门洞 x ∈ [-6.10, -3.06] 自由穿行！）
-  // - 03 产品拆解（z=-22）与 04 关于我（z=-28）保留独立西室与门洞
-  const WALL_COLLIDERS = [];
-  // 西侧 3 扇正式走廊门洞（lab -10 / notes -22 / about -28）
-  for (const rz of [-10, -22, -28]) {
-    WALL_COLLIDERS.push({ minX: -2.42, maxX: -1.96, minZ: rz - 3.05, maxZ: rz - 0.94, kind: 'wall' });
-    WALL_COLLIDERS.push({ minX: -2.42, maxX: -1.96, minZ: rz + 0.94, maxZ: rz + 3.05, kind: 'wall' });
-    WALL_COLLIDERS.push({ minX: -7.42, maxX: -6.96, minZ: rz - 3.05, maxZ: rz + 3.05, kind: 'wall' });
-  }
-  // 01 造物工坊南半区（z ∈ [-7.05, -0.95]）：东侧为玄关整段实墙、西侧为外墙、南侧为外墙、中央 z=-7.0 仅左右两墩柱阻挡，中间 3.1m 拱道畅通！
-  WALL_COLLIDERS.push({ minX: -2.42, maxX: -1.96, minZ: -7.05, maxZ: -0.95, kind: 'wall' });
-  WALL_COLLIDERS.push({ minX: -7.42, maxX: -6.96, minZ: -7.05, maxZ: -0.95, kind: 'wall' });
-  WALL_COLLIDERS.push({ minX: -7.30, maxX: -2.10, minZ: -1.20, maxZ: -0.92, kind: 'wall' });
-  WALL_COLLIDERS.push({ minX: -7.30, maxX: -2.10, minZ: -13.08, maxZ: -12.82, kind: 'wall' });
-  // 双开间中央 z=-7.0 圆拱左右墩柱（留出 x ∈ [-6.08, -3.08] 宽敞自由穿行拱道！）
-  WALL_COLLIDERS.push({ minX: -7.30, maxX: -6.08, minZ: -7.18, maxZ: -6.82, kind: 'wall' });
-  WALL_COLLIDERS.push({ minX: -3.08, maxX: -2.10, minZ: -7.18, maxZ: -6.82, kind: 'wall' });
-  // Notes & About 南北侧墙
-  for (const rz of [-22, -28]) {
-    WALL_COLLIDERS.push({ minX: -7.30, maxX: -2.10, minZ: rz - 3.08, maxZ: rz - 2.82, kind: 'wall' });
-    WALL_COLLIDERS.push({ minX: -7.30, maxX: -2.10, minZ: rz + 2.82, maxZ: rz + 3.08, kind: 'wall' });
-  }
-  // Garden 对应西侧整段实墙（z ∈ [-19, -13] 无西房）
-  WALL_COLLIDERS.push({ minX: -2.42, maxX: -1.96, minZ: -19.05, maxZ: -12.95, kind: 'wall' });
-
-  // 东侧拱栏矮墙与 Writing 门框之间保留 1.91m 的门扇通道。
-  for (const rz of [-4, -10, -22, -28]) {
-    WALL_COLLIDERS.push({ minX: 1.96, maxX: 2.52, minZ: rz - 3.05, maxZ: rz + 3.05, kind: 'wall' });
-  }
-  WALL_COLLIDERS.push({ minX: 1.96, maxX: 2.52, minZ: -19.05, maxZ: -16.955, kind: 'wall' });
-  WALL_COLLIDERS.push({ minX: 1.96, maxX: 2.52, minZ: -15.045, maxZ: -12.95, kind: 'wall' });
-  WALL_COLLIDERS.push({ minX: 2.38, maxX: 2.64, minZ: -21.98, maxZ: -17.02, kind: 'wall' });
-  WALL_COLLIDERS.push({ minX: 2.38, maxX: 2.64, minZ: -14.98, maxZ: -12.50, kind: 'wall' });
-  WALL_COLLIDERS.push({ minX: 11.30, maxX: 11.80, minZ: -31.0, maxZ: -1.0, kind: 'wall' });
-
-  // 大型家具简化碰撞体（植物、陶罐、小装饰不做阻挡，彻底避免移动卡顿）
-  const FURNITURE_COLLIDERS = [
-    // 01 造物工坊南翼：胡桃木实验桌 & 西北书柜
-    { id: 'lab-desk', minX: -5.56, maxX: -4.20, minZ: -5.28, maxZ: -2.56, kind: 'furniture' },
-    { id: 'lab-shelf', minX: -7.02, maxX: -6.48, minZ: -6.78, maxZ: -5.68, kind: 'furniture' },
-    // 01 造物工坊北翼：中央过程档案长桌
-    { id: 'work-plinth', minX: -5.76, maxX: -4.96, minZ: -11.20, maxZ: -8.80, kind: 'furniture' },
-    // Reading stands and the adjacent mature olive tree are beside the promenade.
-    { id: 'writing-reading-south', minX: 6.58, maxX: 7.34, minZ: -15.65, maxZ: -13.43, kind: 'furniture' },
-    { id: 'writing-reading-north', minX: 6.58, maxX: 7.34, minZ: -19.64, maxZ: -17.42, kind: 'furniture' },
-    { id: 'writing-olive-trunk', minX: 4.15, maxX: 4.66, minZ: -20.42, maxZ: -19.90, kind: 'furniture' },
-    { id: 'garden-boulder-south', minX: 7.65, maxX: 9.15, minZ: -11.05, maxZ: -9.65, kind: 'furniture' },
-    { id: 'notes-table', minX: -6.37, maxX: -5.09, minZ: -19.87, maxZ: -19.29, kind: 'furniture' },
-    { id: 'notes-shelving', minX: -7.02, maxX: -6.43, minZ: -24.46, maxZ: -19.54, kind: 'furniture' },
-    // 04 关于我：深胡桃木边柜
-    { id: 'about-bench', minX: -6.80, maxX: -6.28, minZ: -29.40, maxZ: -26.60, kind: 'furniture' },
+  /* ==================== 1. 按 30m 周期布置的建筑碰撞 ==================== */
+  // Bounds follow the 3.3 Blender meshes in world meters: Blender (X, Y, Z) → Three.js (X, Z, -Y).
+  const WALL_COLLIDERS = [
+    { minX: -2.45, maxX: -1.98, minZ: -7, maxZ: -1 },
+    { minX: -2.42, maxX: -1.98, minZ: -19, maxZ: -13 },
+    { minX: -7.32, maxX: -7.04, minZ: -13, maxZ: -1.06 },
+    { minX: -7.20, maxX: -2.36, minZ: -1.21, maxZ: -.95 },
+    { minX: -7.20, maxX: -2.30, minZ: -13.04, maxZ: -12.80 },
+    // Lab's interior arch keeps its full 3.04m opening.
+    { minX: -7.20, maxX: -6.10, minZ: -7.17, maxZ: -6.83 },
+    { minX: -3.06, maxX: -2.28, minZ: -7.17, maxZ: -6.83 },
+    { minX: -7.32, maxX: -7.04, minZ: -24.95, maxZ: -19.05 },
+    { minX: -7.20, maxX: -2.31, minZ: -19.20, maxZ: -18.97 },
+    { minX: -7.32, maxX: -7.04, minZ: -30.95, maxZ: -25.05 },
+    { minX: -7.20, maxX: -2.30, minZ: -25.20, maxZ: -24.80 },
+    { minX: -7.20, maxX: -2.30, minZ: -31.04, maxZ: -30.80 },
+    // The Thinking gallery only occupies the two plaster runs beside its portal.
+    { minX: 2.385, maxX: 2.646, minZ: -21.98, maxZ: -17.02 },
+    { minX: 2.385, maxX: 2.646, minZ: -14.98, maxZ: -12.50 },
+    { minX: 11.38, maxX: 11.72, minZ: -29.80, maxZ: -2.20, maxY: 1.50 },
   ];
 
-  // 实体门动态碰撞门洞定义（2.9 四扇正式房门：lab -10 / courtyard -16 / notes -22 / about -28）
+  for (const z of [-10, -22, -28]) {
+    WALL_COLLIDERS.push({ minX: -2.42, maxX: -1.98, minZ: z - 3, maxZ: z - .95 });
+    WALL_COLLIDERS.push({ minX: -2.42, maxX: -1.98, minZ: z + .95, maxZ: z + 3 });
+  }
+
+  const EAST_ARCHES = [-4, -10, -16, -22, -28];
+  for (const z of EAST_ARCHES) {
+    const opening = z === -16 ? .955 : 1.84;
+    WALL_COLLIDERS.push({ minX: 1.96, maxX: 2.44, minZ: z - 3, maxZ: z - opening });
+    WALL_COLLIDERS.push({ minX: 1.96, maxX: 2.44, minZ: z + opening, maxZ: z + 3 });
+    if (z !== -16) {
+      WALL_COLLIDERS.push({ minX: 2.03, maxX: 2.49, minZ: z - 1.88, maxZ: z + 1.88, maxY: .80 });
+    }
+  }
+
+  // The three garden arcades have open bays between their solid pier runs.
+  for (const [z, radius] of [[-8.2, 1.08], [-16.2, 1.28], [-24, 1.05]]) {
+    WALL_COLLIDERS.push({ minX: 13.21, maxX: 13.69, minZ: z - 2.6, maxZ: z - radius });
+    WALL_COLLIDERS.push({ minX: 13.21, maxX: 13.69, minZ: z + radius, maxZ: z + 2.6 });
+  }
+
+  const FURNITURE_COLLIDERS = [
+    { minX: -5.40, maxX: -4.36, minZ: -5.26, maxZ: -2.58, maxY: .814 }, // Lab desk
+    { minX: -7.04, maxX: -6.60, minZ: -5.645, maxZ: -3.595, maxY: .804 },
+    { minX: -7.01, maxX: -6.51, minZ: -6.78, maxZ: -5.70 },
+    { minX: -5.74, maxX: -4.98, minZ: -11.19, maxZ: -8.81, maxY: .746 }, // Lab archive table
+    { minX: -4.02, maxX: -3.58, minZ: -10.96, maxZ: -9.40, maxY: .463 },
+    { minX: 6.58, maxX: 7.34, minZ: -15.65, maxZ: -13.43, maxY: 1.026 },
+    { minX: 6.58, maxX: 7.34, minZ: -19.64, maxZ: -17.42, maxY: 1.026 },
+    { minX: 7.96, maxX: 8.88, minZ: -10.77, maxZ: -9.90, maxY: .50 },
+    { minX: 4.55, maxX: 5.49, minZ: -24.20, maxZ: -23.39, maxY: .46 },
+    { minX: -6.37, maxX: -5.09, minZ: -19.86, maxZ: -19.28, maxY: .783 }, // Research desk
+    { minX: -7.05, maxX: -6.43, minZ: -24.47, maxZ: -19.53 },
+    { minX: -6.77, maxX: -6.31, minZ: -29.38, maxZ: -26.62, maxY: .739 }, // About credenza
+  ];
+
+  // Measured at trunk bases after the 3.3 grove was moved. Branches and leaves stay passable.
+  for (const [x, z, radius] of [[3.65, -4.62, .20], [5, -9.52, .20], [8.14, -23.57, .20],
+    [7.67, -25.72, .20], [3.80, -28.81, .21], [8.55, -16.99, .20]]) {
+    FURNITURE_COLLIDERS.push({ minX: x - radius, maxX: x + radius, minZ: z - radius, maxZ: z + radius });
+  }
+
+  const STATIC_COLLIDERS = [...WALL_COLLIDERS, ...FURNITURE_COLLIDERS];
+  const LANDING_SURFACES = STATIC_COLLIDERS.filter(box => Number.isFinite(box.maxY));
+
   const DOOR_GATES = [
     { id: 'lab', minX: -2.30, maxX: -2.02, minZ: -10.96, maxZ: -9.04 },
-    { id: 'courtyard', minX: 2.02, maxX: 2.30, minZ: -17.25, maxZ: -14.75 },
+    { id: 'courtyard', minX: 2.02, maxX: 2.30, minZ: -16.955, maxZ: -15.045 },
     { id: 'notes', minX: -2.30, maxX: -2.02, minZ: -22.96, maxZ: -21.04 },
     { id: 'about', minX: -2.30, maxX: -2.02, minZ: -28.96, maxZ: -27.04 },
   ];
@@ -350,14 +361,12 @@
     detectZone() {
       const x = this.feetPos.x;
       const lz = localZOf(this.feetPos.z);
-      if (x < -2.15) {
-        if (lz > -13.0) return 'lab';
-        if (lz > -25.0) return 'notes';
-        return 'about';
+      if (x < -2.15 && x >= -7.32) {
+        if (lz > -13) return 'lab';
+        if (lz <= -19 && lz > -25) return 'notes';
+        if (lz <= -25) return 'about';
       }
-      if (x > 2.15 && lz <= -8.5 && lz >= -22.5) {
-        return 'courtyard';
-      }
+      if (x > 2.49 && x < 11.72) return 'courtyard';
       return 'corridor';
     }
 
@@ -371,14 +380,8 @@
 
       // 多轮迭代推出，彻底杜绝拐角抖动与穿模
       for (let iter = 0; iter < 3; iter++) {
-        for (const box of WALL_COLLIDERS) {
-          const hit = resolveCircleAABB(rx, rz, PLAYER_RADIUS, box);
-          if (hit) {
-            rx = hit.x;
-            rz = hit.z;
-          }
-        }
-        for (const box of FURNITURE_COLLIDERS) {
+        for (const box of STATIC_COLLIDERS) {
+          if (posVec.y >= (box.maxY ?? Infinity) - STEP_CLEARANCE) continue;
           const hit = resolveCircleAABB(rx, rz, PLAYER_RADIUS, box);
           if (hit) {
             rx = hit.x;
@@ -386,7 +389,7 @@
           }
         }
         for (const gate of DOOR_GATES) {
-          if (this.isDoorPassable(gate.id, gate.minZ + 0.96 + shiftZ)) continue;
+          if (this.isDoorPassable(gate.id, (gate.minZ + gate.maxZ) / 2 + shiftZ)) continue;
           const hit = resolveCircleAABB(rx, rz, PLAYER_RADIUS, gate);
           if (hit) {
             rx = hit.x;
@@ -397,6 +400,46 @@
 
       posVec.x = rx;
       posVec.z = rz + shiftZ;
+    }
+
+    _limitCeiling() {
+      const feet = this.feetPos;
+      const x = Math.abs(feet.x);
+      if (x > 2.50 + PLAYER_RADIUS || feet.y <= FLOOR_Y) return;
+      const z = localZOf(feet.z);
+      let ceiling = 3.65;
+      if (x <= 2.34 + PLAYER_RADIUS) {
+        const beamDistance = Math.abs(mod(-z - 1.25 + .75, 1.5) - .75);
+        if (beamDistance < .12 + PLAYER_RADIUS) ceiling = 3.36;
+      }
+      if (x + PLAYER_RADIUS > 1.87 && x - PLAYER_RADIUS < 2.01) ceiling = Math.min(ceiling, 3.27);
+      if (feet.x + PLAYER_RADIUS > 1.96 && feet.x - PLAYER_RADIUS < 2.44) {
+        const arch = EAST_ARCHES.find(center => Math.abs(z - center) < 2);
+        if (arch !== undefined) {
+          const radius = arch === -16 ? .955 : 1.84;
+          const spring = arch === -16 ? 2.035 : 1.66;
+          const span = Math.min(radius, Math.abs(z - arch) + PLAYER_RADIUS);
+          ceiling = Math.min(ceiling, spring + Math.sqrt(radius * radius - span * span));
+        }
+      }
+      const limit = Math.max(FLOOR_Y, ceiling - HEAD_HEIGHT);
+      if (feet.y > limit) {
+        feet.y = limit;
+        this.vel.y = Math.min(0, this.vel.y);
+      }
+    }
+
+    _groundHeight(previousY) {
+      const { x, y, z } = this.feetPos;
+      let height = FLOOR_Y;
+      const localZ = localZOf(z);
+      for (const surface of LANDING_SURFACES) {
+        if (surface.maxY <= height || previousY < surface.maxY - STEP_CLEARANCE || y > surface.maxY) continue;
+        const dx = x - clamp(x, surface.minX, surface.maxX);
+        const dz = localZ - clamp(localZ, surface.minZ, surface.maxZ);
+        if (dx * dx + dz * dz < (PLAYER_RADIUS * .66) ** 2) height = surface.maxY;
+      }
+      return height;
     }
 
     _syncCameraOutput(dt) {
@@ -502,27 +545,28 @@
       }
       this.jumpQueued = false;
 
-      if (!this.grounded) {
-        this.vel.y += GRAVITY * stepDt;
-      }
-
       // 3. 子步推进与墙体/门/家具可靠防穿模碰撞
       const subSteps = 2;
       const subDt = stepDt / subSteps;
       for (let s = 0; s < subSteps; s++) {
+        const previousY = this.feetPos.y;
         this.feetPos.x += this.vel.x * subDt;
         this.feetPos.z += this.vel.z * subDt;
-        this.feetPos.y += this.vel.y * subDt;
+        if (!this.grounded) {
+          this.feetPos.y += this.vel.y * subDt + .5 * GRAVITY * subDt * subDt;
+          this.vel.y += GRAVITY * subDt;
+        }
 
+        this._limitCeiling();
         this._resolveCollisions(this.feetPos);
-
-        if (this.feetPos.y <= FLOOR_Y) {
+        const ground = this.vel.y <= 0 ? this._groundHeight(previousY) : FLOOR_Y;
+        this.grounded = this.vel.y <= 0 && this.feetPos.y <= ground;
+        if (this.grounded) {
           if (!this.wasGrounded && this.vel.y < -2.2) {
-            this.landDip = clamp(Math.abs(this.vel.y) * 0.0085, 0.015, 0.052);
+            this.landDip = clamp(Math.abs(this.vel.y) * .0085, .015, .052);
           }
-          this.feetPos.y = FLOOR_Y;
+          this.feetPos.y = ground;
           this.vel.y = 0;
-          this.grounded = true;
         }
         this.wasGrounded = this.grounded;
       }
