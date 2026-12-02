@@ -5006,3 +5006,698 @@ body:has(#heroCollageStage:not([hidden])) #view { filter: brightness(1.1) sepia(
   .explore-keys, .explore-gate, .doorstep-hint, .room-wheel-hint { animation: none; }
   .explore-gate button, .doorstep-hint, .room-wheel-label { transition: none; }
 }
+
+
+/* ==================== 3.5 About 个人档案双模式出版物阅读系统（仅作用于 .is-about-mode，零影响他室） ==================== */
+.reader-overlay.is-about-mode .reader-shell {
+  transition: width 0.4s var(--ease-spring), height 0.4s var(--ease-spring), transform 0.4s var(--ease-spring);
+}
+
+.reader-overlay.is-about-mode .about-pub-inner {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+/* --- D3 左侧页内五章目录 --- */
+.about-toc {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.about-toc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.about-toc-sep {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 14px 0 6px;
+  padding: 10px 8px 4px;
+  border-top: 1px solid var(--border-subtle);
+  font-family: var(--font-sans-en);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+}
+
+.about-toc-sep small {
+  font-size: 10px;
+  color: var(--bronze);
+}
+
+.about-toc-item {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 6px;
+  text-align: left;
+  cursor: pointer;
+  border-left: 2px solid transparent;
+  transition: background 0.2s var(--ease-soft), border-color 0.2s var(--ease-soft), color 0.2s var(--ease-soft);
+}
+
+.about-toc-item:hover {
+  background: rgba(142, 113, 95, 0.08);
+}
+
+.about-toc-item.is-active {
+  background: rgba(160, 77, 62, 0.08);
+  border-left-color: var(--terra);
+}
+
+.about-toc-num {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  line-height: 1.25;
+  color: var(--ink-muted);
+}
+
+.about-toc-item.is-active .about-toc-num {
+  color: var(--terra);
+}
+
+.about-toc-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.about-toc-main strong {
+  font-family: var(--font-sans-en);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.about-toc-item.is-active .about-toc-main strong {
+  color: var(--terra);
+}
+
+.about-toc-main small {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- D3 开篇人物特辑 Header --- */
+.about-profile-hero {
+  display: grid;
+  grid-template-columns: 186px minmax(0, 1fr);
+  gap: 30px;
+  align-items: start;
+  padding-bottom: 36px;
+  margin-bottom: 36px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.about-profile-portrait .article-d2-cover-wrap {
+  border-radius: 5px;
+  border: 1.5px solid var(--bronze-soft);
+  box-shadow: 0 12px 28px rgba(32, 35, 33, 0.11);
+}
+
+.about-kicker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.about-kicker {
+  font-family: var(--font-sans-en);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--terra);
+}
+
+.about-kicker-span {
+  font-family: var(--font-sans-en);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+}
+
+.about-display-name {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-size: clamp(36px, 4.2vw, 48px);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.about-display-role {
+  margin: 0 0 18px;
+  font-family: var(--font-sans-en);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.about-bio-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.about-bio-lead {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.72;
+  color: var(--ink);
+}
+
+.about-bio-p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.85;
+  color: var(--ink-body);
+}
+
+.about-profile-hero .about-tag-row {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* --- Growth 导语栏 + 排序切换 --- */
+.about-growth-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+  padding-bottom: 16px;
+  border-bottom: 1.5px solid var(--bronze-soft);
+}
+
+.about-growth-kicker {
+  display: block;
+  font-family: var(--font-sans-en);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--terra);
+  margin-bottom: 4px;
+}
+
+.about-growth-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--ink);
+  background: none !important;
+  padding: 0 !important;
+}
+
+.about-growth-count {
+  font-family: var(--font-sans-en);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  margin-left: 4px;
+}
+
+.about-sort-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--border-warm);
+  background: var(--ivory);
+}
+
+.about-sort-btn {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: background 0.18s var(--ease-soft), color 0.18s var(--ease-soft);
+}
+
+.about-sort-btn.is-active {
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(32, 35, 33, 0.08);
+}
+
+/* --- D3 五章不对称双栏年谱（112px 左侧年代栏 + 右侧叙事） --- */
+.about-eras-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 52px;
+}
+
+.about-era {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr);
+  column-gap: 28px;
+  align-items: start;
+}
+
+.about-era-rail {
+  position: sticky;
+  top: 20px;
+  padding-top: 2px;
+}
+
+.about-era-num {
+  display: block;
+  font-family: var(--font-sans-en);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--bronze);
+  margin-bottom: 4px;
+}
+
+.about-era-range {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  line-height: 1.15;
+  color: var(--terra);
+  margin-bottom: 6px;
+}
+
+.about-era-code {
+  font-family: var(--font-sans-en);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  line-height: 1.45;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+}
+
+.about-era-line {
+  width: 1px;
+  height: 36px;
+  margin-top: 14px;
+  background: linear-gradient(180deg, var(--bronze) 0%, transparent 100%);
+}
+
+.about-era-header {
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.about-era-title {
+  margin: 0 0 4px;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.about-era-summary {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--ink-muted);
+}
+
+.about-entry-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.about-entry {
+  position: relative;
+  padding: 18px 0;
+  border-bottom: 1px solid rgba(32, 35, 33, 0.08);
+}
+
+.about-entry:last-child {
+  border-bottom: 0;
+}
+
+/* 主里程碑：每章 1 条，自然提权（暖赤陶实心圆点 + 极浅纸色底 + 左侧细赤陶线） */
+.about-entry.is-milestone {
+  margin: 8px -16px;
+  padding: 20px 18px 20px 20px;
+  background: rgba(242, 240, 235, 0.72);
+  border-left: 2.5px solid var(--terra);
+  border-bottom: 0;
+  border-radius: 0 6px 6px 0;
+}
+
+.about-entry-head {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+}
+
+.about-entry-dot {
+  width: 7px;
+  height: 7px;
+  margin-top: 6px;
+  border-radius: 50%;
+  border: 1.5px solid var(--bronze);
+  background: var(--paper);
+}
+
+.about-entry.is-milestone .about-entry-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--terra);
+  border-color: var(--terra);
+}
+
+.about-entry-date {
+  display: inline-block;
+  font-family: var(--font-sans-en);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--terra);
+  margin-bottom: 4px;
+}
+
+.about-entry-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.about-entry.is-milestone .about-entry-title {
+  font-size: 17px;
+}
+
+.about-entry-toggle {
+  display: none;
+  font-family: var(--font-sans-en);
+  font-size: 16px;
+  line-height: 1;
+  color: var(--ink-muted);
+  padding: 2px 4px;
+}
+
+.about-entry-body {
+  padding: 9px 0 0 26px;
+}
+
+.about-entry-body p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.85;
+  color: var(--ink-body);
+}
+
+/* --- D1 专属模块（D3 默认隐藏） --- */
+.about-d1-era-bar,
+.about-d1-focus-bar {
+  display: none;
+}
+
+/* --- 极简出版物尾注（Colophon） --- */
+.about-colophon {
+  margin-top: 52px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border-warm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.about-colophon-label {
+  font-family: var(--font-sans-en);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+}
+
+.about-colophon-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.about-colophon-btn,
+.about-colophon-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border-warm);
+  background: var(--ivory);
+  font-size: 12.5px;
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.18s var(--ease-soft), border-color 0.18s var(--ease-soft), color 0.18s var(--ease-soft);
+}
+
+.about-colophon-btn:hover,
+.about-colophon-link:hover {
+  border-color: var(--terra);
+  color: var(--terra);
+  background: var(--paper);
+}
+
+/* ==================== D1 侧边视角阅读（560px 展厅伴读 · 紧凑精炼） ==================== */
+.reader-overlay.is-about-mode[data-layout="d1"] .about-profile-hero {
+  grid-template-columns: 1fr;
+  gap: 0;
+  padding-bottom: 18px;
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+
+/* D1 左侧 3D 房间已可见巨幅肖像，侧边栏不重复占位 */
+.reader-overlay.is-about-mode[data-layout="d1"] .about-profile-portrait {
+  display: none;
+}
+
+.reader-overlay.is-about-mode[data-layout="d1"] .about-display-name {
+  font-size: 32px;
+}
+
+.reader-overlay.is-about-mode[data-layout="d1"] .about-display-role {
+  margin-bottom: 12px;
+}
+
+.reader-overlay.is-about-mode[data-layout="d1"] .about-bio-lead {
+  font-size: 14.5px;
+}
+
+.reader-overlay.is-about-mode[data-layout="d1"] .about-bio-p {
+  font-size: 13.5px;
+  line-height: 1.74;
+}
+
+.reader-overlay.is-about-mode[data-layout="d1"] .about-d1-era-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  position: sticky;
+  top: -24px;
+  z-index: 4;
+  margin: 0 -26px 18px;
+  padding: 12px 26px 10px;
+  background: rgba(248, 246, 241, 0.96);
+  backdrop-filter: blur(6px);
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.reader-overlay.is-about-mode[data-layout="d1"] .about-d1-era-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.about-d1-era-pill {
+  flex: none;
+  padding: 2px 0 6px;
+  font-family: var(--font-sans-en);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: color 0.18s var(--ease-soft), border-color 0.18s var(--ease-soft);
+}
+
+.about-d1-era-pill:hover {
+  color: var(--ink);
+}
+
+.about-d1-era-pill.is-active {
+  color: var(--terra);
+  font-weight: 600;
+  border-bottom-color: var(--terra);
+}
+
+.reader-overlay.is-about-mode[data-layout="d1"] .about-growth-head {
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+}
+
+.reader-overlay.is-about-mode[data-layout="d1"] .about-growth-title {
+  font-size: 22px;
+}
+
+.reader-overlay.is-about-mode[data-layout="d1"] .about-eras-wrap {
+  gap: 28px;
+}
+
+.reader-overlay.is-about-mode[data-layout="d1"] .about-era {
+  grid-template-columns: 1fr;
+  row-gap: 8px;
+}
+
+.reader-overlay.is-about-mode[data-layout="d1"] .about-era-rail {
+  position: static;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.reader-overlay.is-about-mode[data-layout="d1"] .about-era-range {
+  font-size: 19px;
+  margin: 0;
+}
+
+.reader-overlay.is-about-mode[data-layout="d1"] .about-era-code,
+.reader-overlay.is-about-mode[data-layout="d1"] .about-era-line,
+.reader-overlay.is-about-mode[data-layout="d1"] .about-era-summary {
+  display: none;
+}
+
+.reader-overlay.is-about-mode[data-layout="d1"] .about-era-header {
+  margin-bottom: 8px;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.reader-overlay.is-about-mode[data-layout="d1"] .about-era-title {
+  font-size: 14px;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.reader-overlay.is-about-mode[data-layout="d1"] .about-entry {
+  padding: 12px 0;
+}
+
+.reader-overlay.is-about-mode[data-layout="d1"] .about-entry.is-milestone {
+  margin: 6px -10px;
+  padding: 12px 12px 12px 14px;
+}
+
+.reader-overlay.is-about-mode[data-layout="d1"] .about-entry-head {
+  cursor: pointer;
+}
+
+.reader-overlay.is-about-mode[data-layout="d1"] .about-entry-title {
+  font-size: 14px;
+  line-height: 1.48;
+}
+
+.reader-overlay.is-about-mode[data-layout="d1"] .about-entry.is-milestone .about-entry-title {
+  font-size: 14.5px;
+}
+
+.reader-overlay.is-about-mode[data-layout="d1"] .about-entry-toggle {
+  display: inline-block;
+}
+
+.reader-overlay.is-about-mode[data-layout="d1"] .about-entry-body {
+  display: none;
+  padding: 8px 0 2px 26px;
+}
+
+.reader-overlay.is-about-mode[data-layout="d1"] .about-entry.is-expanded .about-entry-body {
+  display: block;
+}
+
+.reader-overlay.is-about-mode[data-layout="d1"] .about-entry-body p {
+  font-size: 13.5px;
+  line-height: 1.74;
+}
+
+.reader-overlay.is-about-mode[data-layout="d1"] .about-d1-focus-bar {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+.about-d1-focus-btn {
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border-warm);
+  background: var(--ivory);
+  color: var(--terra);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s var(--ease-soft), border-color 0.18s var(--ease-soft);
+}
+
+.about-d1-focus-btn:hover {
+  background: var(--paper);
+  border-color: var(--terra);
+}
+
+.reader-overlay.is-about-mode[data-layout="d1"] .about-colophon {
+  margin-top: 28px;
+  padding-top: 16px;
+}
+
+@media (max-width: 780px) {
+  .about-profile-hero {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .about-profile-portrait .article-d2-cover-wrap {
+    max-width: 160px;
+  }
+  .about-era {
+    grid-template-columns: 1fr;
+    row-gap: 12px;
+  }
+  .about-era-rail {
+    position: static;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .about-era-line {
+    display: none;
+  }
+}

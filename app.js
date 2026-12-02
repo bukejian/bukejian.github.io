@@ -668,6 +668,13 @@
           centerMeshOrigin(o);
         } else if (/Exhibit__about/i.test(nm)) {
           o.material = new T.MeshBasicMaterial({ map, side: T.DoubleSide });
+          texLoader.load('assets/rooms-v33/about-journey-poster-v35.webp?v=350', texture => {
+            texture.encoding = T.sRGBEncoding;
+            texture.flipY = false;
+            texture.anisotropy = maxAniso;
+            o.material.map = texture;
+            o.material.needsUpdate = true;
+          });
           o.userData.exhibitId = 'about-archive';
           o.userData.registerKind = 'poster';
           centerMeshOrigin(o);
@@ -757,8 +764,79 @@
       }
     }
 
-    // About 个人档案室：兼容过渡期（Phase 6 重烘 A3 About 后三段实体展板与古铜铭牌将自动直绑）
+    // About 个人档案室：在边柜正中架设 45° 斜置博物馆画册展架 + 大开本摊开成长编年册（Exhibit__about-growth）
     if (roomId === 'about') {
+      const lecternGrp = new T.Group();
+      lecternGrp.name = 'AboutGrowthLectern';
+      // AboutCredenzaTop 顶面高度 y = 0.739，位于 x = -6.54, z = -28.0
+      lecternGrp.position.set(-6.50, 0.739, -28.00);
+      lecternGrp.rotation.y = Math.PI * 0.5;
+
+      const matBronze = new T.MeshStandardMaterial({ color: 0xac8b5c, roughness: 0.42, metalness: 0.52 });
+      const matWalnut = new T.MeshStandardMaterial({ color: 0x4f3b2e, roughness: 0.68, metalness: 0.06 });
+      const matPaperEdge = new T.MeshStandardMaterial({ color: 0xe8e0d0, roughness: 0.88, metalness: 0.0 });
+      const matRibbon = new T.MeshStandardMaterial({ color: 0xa04d3e, roughness: 0.72, metalness: 0.04 });
+
+      // 底层哑光古铜托盘
+      const tray = new T.Mesh(new T.BoxGeometry(0.64, 0.014, 0.34), matBronze);
+      tray.position.set(0, 0.007, 0);
+      lecternGrp.add(tray);
+
+      // 后方胡桃木斜坡支撑架（两根精巧支腿 + 横撑）
+      for (const sx of [-0.20, 0.20]) {
+        const leg = new T.Mesh(new T.BoxGeometry(0.022, 0.20, 0.022), matWalnut);
+        leg.position.set(sx, 0.11, -0.075);
+        leg.rotation.x = 0.22;
+        lecternGrp.add(leg);
+      }
+      const crossBar = new T.Mesh(new T.BoxGeometry(0.44, 0.022, 0.022), matWalnut);
+      crossBar.position.set(0, 0.15, -0.085);
+      lecternGrp.add(crossBar);
+
+      // 47° 斜置书托与大开本摊开年谱册
+      const bookPivot = new T.Group();
+      bookPivot.position.set(0, 0.165, 0.005);
+      bookPivot.rotation.x = -0.76; // 朝向观众抬头约 46.5°
+
+      // 底部古铜挡书细边
+      const lip = new T.Mesh(new T.BoxGeometry(0.60, 0.016, 0.042), matBronze);
+      lip.position.set(0, -0.196, 0.014);
+      bookPivot.add(lip);
+
+      // 深胡桃木精装硬壳封底
+      const coverBoard = new T.Mesh(new T.BoxGeometry(0.584, 0.388, 0.012), matWalnut);
+      coverBoard.position.set(0, 0, -0.008);
+      bookPivot.add(coverBoard);
+
+      // 暖象牙棉纸书芯厚度
+      const pageBlock = new T.Mesh(new T.BoxGeometry(0.560, 0.368, 0.022), matPaperEdge);
+      pageBlock.position.set(0, 0, 0.009);
+      bookPivot.add(pageBlock);
+
+      // 中缝赤陶丝带书签
+      const ribbon = new T.Mesh(new T.BoxGeometry(0.010, 0.405, 0.004), matRibbon);
+      ribbon.position.set(0, -0.012, 0.0225);
+      bookPivot.add(ribbon);
+
+      // 摊开双页图文主面（可交互 Exhibit__about-growth）
+      const spreadMat = new T.MeshBasicMaterial({ color: 0xf9f5ed, side: T.DoubleSide });
+      texLoader.load('assets/rooms-v33/about-growth-book-spread-v35.webp?v=350', texture => {
+        texture.encoding = T.sRGBEncoding;
+        texture.anisotropy = maxAniso;
+        spreadMat.map = texture;
+        spreadMat.color.setHex(0xffffff);
+        spreadMat.needsUpdate = true;
+      });
+      const spreadMesh = new T.Mesh(new T.PlaneGeometry(0.556, 0.364), spreadMat);
+      spreadMesh.name = 'Exhibit__about-growth';
+      spreadMesh.position.set(0, 0, 0.0215);
+      spreadMesh.userData.exhibitId = 'about-growth';
+      spreadMesh.userData.registerKind = 'book';
+      bookPivot.add(spreadMesh);
+
+      lecternGrp.add(bookPivot);
+      bodyGrp.add(lecternGrp);
+
       let hasV24About = false;
       bodyGrp.traverse(o => { if (/Exhibit__about/i.test(o.name || '')) hasV24About = true; });
       if (!hasV24About) {
@@ -766,11 +844,6 @@
         storyHit.position.set(-6.40, 1.25, -26.80);
         storyHit.userData.exhibitId = 'about-story';
         bodyGrp.add(storyHit);
-
-        const craftHit = new T.Mesh(new T.BoxGeometry(0.95, 0.90, 2.25), hitMat);
-        craftHit.position.set(-6.40, 0.56, -28.45);
-        craftHit.userData.exhibitId = 'about-craft';
-        bodyGrp.add(craftHit);
       }
     }
 
@@ -1844,8 +1917,9 @@
       { id: 'desk', label: '拱窗阅读台', position: [-4.04, 1.45, -21.03], target: [-5.73, 0.90, -19.58], fov: 48, mobileFov: 58 },
     ],
     about: [
-      { id: 'overview', label: '品牌展厅总览', position: [-2.65, 1.58, -28.00], target: [-6.85, 1.66, -28.00], fov: 56, mobileFov: 66 },
-      { id: 'poster', label: 'AI 成长经历海报', position: [-4.22, 2.08, -28.00], target: [-6.98, 2.12, -28.00], fov: 44, mobileFov: 58 },
+      { id: 'overview', label: '品牌展厅总览', position: [-2.65, 1.54, -28.00], target: [-6.80, 1.56, -28.00], fov: 56, mobileFov: 66 },
+      { id: 'poster', label: '个人档案海报', position: [-4.22, 2.08, -28.00], target: [-6.98, 2.12, -28.00], fov: 44, mobileFov: 58 },
+      { id: 'growth-book', label: '成长编年册', position: [-5.18, 1.38, -28.00], target: [-6.50, 0.92, -28.00], fov: 42, mobileFov: 54 },
     ],
   };
 
@@ -3304,7 +3378,7 @@
     if (c.type === 'project') return bind.roomId === 'courtyard' ? '查看产品亮点 →' : '阅读深度案例 →';
     if (c.type === 'thought') return '阅读观点详情 →';
     if (c.type === 'essay' || c.type === 'product-note') return '阅读全文 →';
-    if (c.type === 'about') return '了解个人档案 →';
+    if (c.type === 'about') return bind.action || '侧边视角阅读 →';
     return bind.action || '打开详情 →';
   }
 
@@ -3317,11 +3391,11 @@
     const c = bind.content;
     $('#objectTagCategory').textContent = bind.category;
     $('#objectTagStatus').textContent = bind.openDrawerRoom ? '全量目录' : (c.status || '');
-    $('#objectTagTitle').textContent = bind.openDrawerRoom ? (bind.category.split('·')[1]?.trim() || c.title) : c.title;
-    // 2.8 L2 轻量识别：保持 1 行精炼定位；Lab 实验设备额外显现「研究手稿」辅助按钮，主按钮一键体验可玩 Demo
+    $('#objectTagTitle').textContent = bind.openDrawerRoom ? (bind.category.split('·')[1]?.trim() || c.title) : (exhibitId === 'about-growth' ? 'Growth · 12 年成长编年册' : c.title);
+    // 2.8 L2 轻量识别：保持 1 行精炼定位；Lab 实验设备额外显现「研究手稿」辅助按钮，About 展品显现 D1/D3 双阅读入口
     const subLine = bind.openDrawerRoom
       ? (bind.openDrawerRoom === 'notes' ? '浏览产品研究室的全部拆解与体验测评' : '浏览全部代表项目与产品工程档案')
-      : (c.subtitle || c.summary || '').trim();
+      : (exhibitId === 'about-growth' ? '2014 — 现在 · 五个时代章节 · 17 条 AI 成长记录' : (c.subtitle || c.summary || '').trim());
     const descEl = $('#objectTagDesc');
     if (descEl) {
       descEl.textContent = subLine;
@@ -3331,8 +3405,9 @@
     const secBtn = $('#objectTagSecBtn');
     if (secBtn) {
       const showLabNotes = c.type === 'experiment' && !bind.forceReader && Boolean(bind.detail?.demoUrl || c.link);
-      secBtn.hidden = !showLabNotes;
-      secBtn.textContent = '研究手稿';
+      const showAboutSec = c.type === 'about' && Boolean(bind.secAction);
+      secBtn.hidden = !(showLabNotes || showAboutSec);
+      secBtn.textContent = showAboutSec ? bind.secAction : '研究手稿';
     }
     objectTagEl.hidden = false;
 
@@ -3411,7 +3486,7 @@
     const id = hoveredExhibit;
     const obj = hoveredExhibitObj;
     hideObjectTag(true);
-    if (id) openObjectDetail(obj || id, { forceReader: true });
+    if (id) openObjectDetail(obj || id, { forceReader: true, useSecAction: true });
   });
 
   function makeDetailBtn(label, cls, onClick) {
@@ -3536,25 +3611,26 @@
       actions.append(makeDetailBtn('阅读本篇详情', 'article-link-btn', () => openReader({ contentId: c.id, fromDetail: true })));
       objectDetailBody.append(actions);
     } else if (c.type === 'about') {
-      const startIdx = clamp(bind.focusDim ?? 0, 0, Math.max(0, d.sections.length - 2));
-      const picked = d.sections.slice(startIdx, startIdx + 2);
+      const eras = Array.isArray(d.eras) ? d.eras.slice(0, 2) : [];
       objectDetailBody.innerHTML = `
         <div class="article-meta-row"><span class="article-pill">${d.role}</span></div>
         <h3 class="od-title is-serif">${c.title}</h3>
         <p class="od-sub">${c.summary}</p>
       `;
-      const grid = document.createElement('div');
-      grid.className = 'od-mini-grid';
-      for (const sec of picked) {
-        const item = document.createElement('div');
-        item.className = 'od-mini-item';
-        item.innerHTML = `<h5>${sec.heading}</h5><p>${sec.body}</p>`;
-        grid.append(item);
+      if (eras.length) {
+        const grid = document.createElement('div');
+        grid.className = 'od-mini-grid';
+        for (const era of eras) {
+          const item = document.createElement('div');
+          item.className = 'od-mini-item';
+          item.innerHTML = `<h5>${era.range} · ${era.title}</h5><p>${era.summary}</p>`;
+          grid.append(item);
+        }
+        objectDetailBody.append(grid);
       }
-      objectDetailBody.append(grid);
       const actions = document.createElement('div');
       actions.className = 'od-actions';
-      actions.append(makeDetailBtn('阅读完整关于我', 'article-link-btn', () => openReader({ contentId: c.id, fromDetail: true })));
+      actions.append(makeDetailBtn('展开 12 年成长年谱 →', 'article-link-btn', () => openReader({ contentId: c.id, layout: 'd3', entrySection: 'growth', fromDetail: true })));
       for (const ct of (d.contact || []).slice(0, 2)) {
         actions.append(makeDetailLink(ct.label, ct.href, 'article-link-btn is-secondary'));
       }
@@ -3745,7 +3821,9 @@
     collapseIsland(true);
 
     const coverUrl = STORE.resolveCover(bind.content, bind.coverOverride || '');
-    const layoutPref = bind.readerLayout || (bind.content.type === 'thought' ? 'd1' : 'd3');
+    const useSec = Boolean(opts.useSecAction && bind.secLayout);
+    const layoutPref = useSec ? bind.secLayout : (bind.readerLayout || (bind.content.type === 'thought' ? 'd1' : 'd3'));
+    const entrySection = useSec ? (bind.secSection || 'growth') : (bind.entrySection || null);
     const colId = bind.collectionId || STORE.getDefaultCollectionForContent(bind.content.id);
 
     openReader({
@@ -3753,6 +3831,7 @@
       collectionId: colId,
       entryContext: bind.roomId || colId,
       layout: layoutPref,
+      entrySection,
       sourceObj: exhibitObj,
       coverOverride: coverUrl,
       focusDim: bind.focusDim,
@@ -4364,7 +4443,159 @@
     const maxScroll = readerArticle.scrollHeight - readerArticle.clientHeight;
     const ratio = maxScroll > 4 ? clamp(readerArticle.scrollTop / maxScroll, 0, 1) : 1;
     readerProgress.style.width = `${(ratio * 100).toFixed(1)}%`;
+    if (readerOverlay.classList.contains('is-about-mode')) {
+      syncAboutScrollSpy();
+    }
   });
+
+  // 3.5 About 个人档案双模式共享状态（D1 ↔ D3 保持排序、展开状态与当前章节定位）
+  const aboutReaderState = {
+    sortOrder: 'desc', // 'desc' 最新在前 | 'asc' 最初在前
+    activeSectionId: 'about-profile',
+    expandedIds: new Set(['growth-now', 'growth-2026-09', 'growth-2026-04', 'growth-2026-01']),
+  };
+
+  function getOrderedAboutEras(detail) {
+    const src = Array.isArray(detail?.eras) ? detail.eras : [];
+    if (aboutReaderState.sortOrder === 'asc') {
+      return [...src].reverse().map(era => ({
+        ...era,
+        entries: [...(era.entries || [])].reverse(),
+      }));
+    }
+    return src;
+  }
+
+  function scrollAboutToSection(sectionId, instant = false) {
+    if (!sectionId) return;
+    const isGrowthTop = sectionId === 'growth';
+    const target = isGrowthTop
+      ? (readerArticle.querySelector('.about-growth-head') || readerArticle.querySelector('.about-era'))
+      : readerArticle.querySelector(`[data-about-section="${sectionId}"]`);
+    if (!target) return;
+    const stickyOffset = readerLayoutMode === 'd1' ? 58 : 20;
+    const top = Math.max(0, target.offsetTop - stickyOffset);
+    readerArticle.scrollTo({ top, behavior: instant || reduced ? 'auto' : 'smooth' });
+    const firstEraId = readerArticle.querySelector('.about-era')?.dataset.aboutSection;
+    aboutReaderState.activeSectionId = isGrowthTop ? (firstEraId || 'about-profile') : (target.dataset.aboutSection || sectionId);
+    syncAboutNavHighlight(aboutReaderState.activeSectionId);
+  }
+
+  function syncAboutNavHighlight(activeId) {
+    readerSidebar.querySelectorAll('.about-toc-item').forEach(btn => {
+      btn.classList.toggle('is-active', btn.dataset.aboutTarget === activeId);
+    });
+    readerArticle.querySelectorAll('.about-d1-era-pill').forEach(btn => {
+      const isAct = btn.dataset.aboutTarget === activeId;
+      btn.classList.toggle('is-active', isAct);
+      if (isAct && btn.scrollIntoView) {
+        btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+    });
+    updateAboutEraPager(activeId);
+  }
+
+  function syncAboutScrollSpy() {
+    const sections = [...readerArticle.querySelectorAll('[data-about-section]')];
+    if (!sections.length) return;
+    const threshold = readerArticle.scrollTop + (readerLayoutMode === 'd1' ? 110 : 145);
+    let current = sections[0].dataset.aboutSection;
+    for (const sec of sections) {
+      if (sec.offsetTop <= threshold) current = sec.dataset.aboutSection;
+      else break;
+    }
+    if (current && current !== aboutReaderState.activeSectionId) {
+      aboutReaderState.activeSectionId = current;
+      syncAboutNavHighlight(current);
+    }
+  }
+
+  function updateAboutEraPager(activeId) {
+    if (!readerOverlay.classList.contains('is-about-mode')) return;
+    const detail = STORE.getDetail('about-me');
+    const eras = getOrderedAboutEras(detail);
+    if (!eras.length) return;
+    const idx = eras.findIndex(e => e.id === activeId);
+    const prevEra = idx > 0 ? eras[idx - 1] : null;
+    const nextEra = idx === -1 ? eras[0] : (idx < eras.length - 1 ? eras[idx + 1] : null);
+
+    if (readerCounterEl) {
+      readerCounterEl.textContent = idx >= 0 ? `${eras[idx].num} / 05 · 17 NOTES` : '17 NOTES';
+    }
+    const prevDir = readerPrevBtn?.querySelector('.pager-dir');
+    const nextDir = readerNextBtn?.querySelector('.pager-dir');
+    if (prevDir) prevDir.textContent = '← 上一阶段';
+    if (nextDir) nextDir.textContent = '下一阶段 →';
+
+    if (readerPrevBtn && readerPrevTitle) {
+      if (prevEra) {
+        readerPrevBtn.disabled = false;
+        readerPrevTitle.textContent = `${prevEra.range} · ${prevEra.title}`;
+        readerPrevBtn.onclick = () => scrollAboutToSection(prevEra.id, false);
+      } else if (activeId !== 'about-profile') {
+        readerPrevBtn.disabled = false;
+        readerPrevTitle.textContent = '返回顶部 · 个人简介';
+        readerPrevBtn.onclick = () => scrollAboutToSection('about-profile', false);
+      } else {
+        readerPrevBtn.disabled = true;
+        readerPrevTitle.textContent = '已至开篇';
+        readerPrevBtn.onclick = null;
+      }
+    }
+    if (readerNextBtn && readerNextTitle) {
+      if (nextEra) {
+        readerNextBtn.disabled = false;
+        readerNextTitle.textContent = `${nextEra.range} · ${nextEra.title}`;
+        readerNextBtn.onclick = () => scrollAboutToSection(nextEra.id, false);
+      } else {
+        readerNextBtn.disabled = true;
+        readerNextTitle.textContent = '已至末章';
+        readerNextBtn.onclick = null;
+      }
+    }
+  }
+
+  function buildAboutSidebar(detail) {
+    readerSidebar.replaceChildren();
+    const eras = getOrderedAboutEras(detail);
+    const wrap = document.createElement('div');
+    wrap.className = 'about-toc';
+
+    const title = document.createElement('h4');
+    title.className = 'sidebar-group-title';
+    title.textContent = 'ON THIS PAGE';
+    wrap.append(title);
+
+    const list = document.createElement('div');
+    list.className = 'about-toc-list';
+
+    const profBtn = document.createElement('button');
+    profBtn.type = 'button';
+    profBtn.className = 'about-toc-item';
+    profBtn.dataset.aboutTarget = 'about-profile';
+    profBtn.innerHTML = `<span class="about-toc-num">00</span><span class="about-toc-main"><strong>个人自述</strong><small>PROFILE</small></span>`;
+    profBtn.onclick = () => scrollAboutToSection('about-profile', false);
+    list.append(profBtn);
+
+    const sep = document.createElement('div');
+    sep.className = 'about-toc-sep';
+    sep.innerHTML = `<span>GROWTH · 成长记录</span><small>17 NOTES</small>`;
+    list.append(sep);
+
+    for (const era of eras) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'about-toc-item';
+      btn.dataset.aboutTarget = era.id;
+      btn.innerHTML = `<span class="about-toc-num">${era.num}</span><span class="about-toc-main"><strong>${era.range}</strong><small>${era.title}</small></span>`;
+      btn.onclick = () => scrollAboutToSection(era.id, false);
+      list.append(btn);
+    }
+
+    wrap.append(list);
+    readerSidebar.append(wrap);
+    syncAboutNavHighlight(aboutReaderState.activeSectionId);
+  }
 
   // 2.8 统一阅读状态：严格区分 Collection / Entry Context（Garden 精炼 vs Work 深度） / 首进空间快照 / 直链访问
   let activeCollectionId = 'courtyard';
@@ -4401,12 +4632,25 @@
     readerTocToggleBtn.setAttribute('aria-expanded', String(!readerTocCollapsed));
   });
 
-  readerLayoutToggleBtn?.addEventListener('click', () => {
+  readerLayoutToggleBtn?.addEventListener('click', e => {
+    e.stopPropagation();
+    const anchorSection = readerOverlay.classList.contains('is-about-mode')
+      ? aboutReaderState.activeSectionId
+      : null;
     const next = readerLayoutMode === 'd1' ? 'd3' : 'd1';
     applyReaderLayout(next, true);
+    if (anchorSection && readerOverlay.classList.contains('is-about-mode')) {
+      requestAnimationFrame(() => {
+        scrollAboutToSection(anchorSection, true);
+      });
+    }
   });
 
   function updateReaderPager(collectionId, contentId) {
+    const prevDir = readerPrevBtn?.querySelector('.pager-dir');
+    const nextDir = readerNextBtn?.querySelector('.pager-dir');
+    if (prevDir) prevDir.textContent = '← 上一篇';
+    if (nextDir) nextDir.textContent = '下一篇 →';
     const nav = STORE.getPrevNextInCollection(collectionId, contentId);
     if (readerCounterEl) {
       readerCounterEl.textContent = nav.total > 0 ? `${nav.index + 1} / ${nav.total}` : '';
@@ -4446,6 +4690,7 @@
     contentId = null,
     collectionId = null,
     entryContext = null,
+    entrySection = null,
     scope = null,
     itemId = null,
     layout = null,
@@ -4501,7 +4746,7 @@
       readerOverlay.hidden = false;
 
       buildCollectionSidebar(activeCollectionId, targetId);
-      renderReaderItem(targetId, pushHistory, { collectionId: activeCollectionId, entryContext: activeEntryContext, coverOverride, focusDim });
+      renderReaderItem(targetId, pushHistory, { collectionId: activeCollectionId, entryContext: activeEntryContext, entrySection, coverOverride, focusDim });
       syncExploreUI();
       readerArticle.focus({ preventScroll: true });
     };
@@ -4603,9 +4848,13 @@
     const { content: c, detail: d, collection: col } = entry;
     activeReaderContentId = c.id;
     activeCollectionId = col?.id || colId;
+    const isAboutMode = c.type === 'about';
+    readerOverlay.classList.toggle('is-about-mode', isAboutMode);
     const token = ++readerRenderSeq;
-    highlightSidebar(contentId);
-    updateReaderPager(activeCollectionId, c.id);
+    if (!isAboutMode) {
+      highlightSidebar(contentId);
+      updateReaderPager(activeCollectionId, c.id);
+    }
     readerArticle.scrollTop = 0;
     readerProgress.style.width = '0%';
 
@@ -4868,69 +5117,175 @@
         </div>
       `;
     } else if (c.type === 'about') {
-      inner.innerHTML = `
-        <div class="article-d2-hero">
+      inner.classList.add('about-pub-inner');
+      const eras = getOrderedAboutEras(d);
+      const totalEntries = eras.reduce((sum, era) => sum + (era.entries?.length || 0), 0);
+
+      // 1. 开篇人物特辑 Header（D3 展示不对称肖像 + 排版；D1 自动隐藏冗余肖像、紧凑呈现）
+      const profileSec = document.createElement('section');
+      profileSec.className = 'about-profile-hero';
+      profileSec.dataset.aboutSection = 'about-profile';
+      profileSec.innerHTML = `
+        <div class="about-profile-portrait">
           <div class="article-d2-cover-wrap"><img class="article-d2-cover" src="${STORE.resolveCover(c)}" alt="${c.title}"></div>
-          <div>
-            <div class="article-meta-row"><span class="article-pill">${d.role}</span></div>
-            <h2 id="readerTitle" class="article-title">${c.title}</h2>
-            <p class="article-lead" style="margin-bottom:0;">${STORE.brand.subtitle}</p>
+        </div>
+        <div class="about-profile-copy">
+          <div class="about-kicker-row">
+            <span class="about-kicker">04 / ABOUT · PERSONAL ARCHIVE</span>
+            <span class="about-kicker-span">2014 — NOW</span>
           </div>
+          <h2 id="readerTitle" class="about-display-name">${c.title}</h2>
+          <p class="about-display-role">${d.role || c.subtitle}</p>
+          <div class="about-bio-body">
+            ${(d.paragraphs || []).map((para, idx) => `<p class="${idx === 0 ? 'about-bio-lead' : 'about-bio-p'}">${para}</p>`).join('')}
+          </div>
+          ${Array.isArray(d.tags) && d.tags.length ? `<div class="about-tag-row">${d.tags.map(tg => `<span class="about-tag-chip">${tg}</span>`).join('')}</div>` : ''}
         </div>
       `;
-      if (Array.isArray(d.paragraphs) && d.paragraphs.length) {
-        for (const para of d.paragraphs) {
-          const pEl = document.createElement('p');
-          pEl.className = 'article-p';
-          pEl.textContent = para;
-          inner.append(pEl);
-        }
-      }
-      if (Array.isArray(d.tags) && d.tags.length) {
-        const tagRow = document.createElement('div');
-        tagRow.className = 'about-tag-row';
-        for (const tg of d.tags) {
-          const sp = document.createElement('span');
-          sp.className = 'about-tag-chip';
-          sp.textContent = tg;
-          tagRow.append(sp);
-        }
-        inner.append(tagRow);
-      }
-      if (Array.isArray(d.timeline) && d.timeline.length) {
-        const tlH = document.createElement('h3');
-        tlH.className = 'article-h3';
-        tlH.textContent = '一路走来 · 职业与成长记录';
-        inner.append(tlH);
-        const tl = document.createElement('div');
-        tl.className = 'about-timeline';
-        for (const item of d.timeline) {
-          const row = document.createElement('div');
-          row.className = `about-tl-item${item.placeholder ? ' is-placeholder' : ''}`;
-          row.innerHTML = `<span class="about-tl-date">${item.date || ''}</span><h4>${item.title || ''}</h4><p>${item.desc || ''}</p>`;
-          tl.append(row);
-        }
-        inner.append(tl);
-      }
+      inner.append(profileSec);
 
-      const dimGrid = document.createElement('div');
-      dimGrid.className = 'struct-grid';
-      for (const sec of d.sections || []) {
-        const card = document.createElement('section');
-        card.className = 'struct-card';
-        card.innerHTML = `<h4>${sec.heading}</h4><p>${sec.body}</p>`;
-        dimGrid.append(card);
+      // 2. D1 侧边视角专属：吸顶 5 时代横向索引条
+      const d1Bar = document.createElement('nav');
+      d1Bar.className = 'about-d1-era-bar';
+      d1Bar.setAttribute('aria-label', '成长时代快速定位');
+      for (const era of eras) {
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = 'about-d1-era-pill';
+        pill.dataset.aboutTarget = era.id;
+        pill.textContent = era.shortRange || era.range;
+        pill.onclick = () => scrollAboutToSection(era.id, false);
+        d1Bar.append(pill);
       }
-      inner.append(dimGrid);
+      inner.append(d1Bar);
 
-      const cTitle = document.createElement('h3');
-      cTitle.className = 'article-h3';
-      cTitle.textContent = '联系方式与真实项目仓库';
-      inner.append(cTitle);
+      // 3. Growth 编年史导语栏 + 正序/倒序切换（D1/D3 共享排序状态）
+      const growthHead = document.createElement('header');
+      growthHead.className = 'about-growth-head';
+      growthHead.innerHTML = `
+        <div>
+          <span class="about-growth-kicker">GROWTH · 成长记录</span>
+          <h3 class="about-growth-title">2014 — NOW <span class="about-growth-count">· ${totalEntries} ENTRIES</span></h3>
+        </div>
+      `;
+      const sortSwitch = document.createElement('div');
+      sortSwitch.className = 'about-sort-switch';
+      sortSwitch.setAttribute('role', 'group');
+      sortSwitch.setAttribute('aria-label', '时间轴排序方式');
+      const mkSortBtn = (val, label) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `about-sort-btn${aboutReaderState.sortOrder === val ? ' is-active' : ''}`;
+        b.textContent = label;
+        b.setAttribute('aria-pressed', String(aboutReaderState.sortOrder === val));
+        b.addEventListener('click', e => {
+          e.stopPropagation();
+          if (aboutReaderState.sortOrder === val) return;
+          aboutReaderState.sortOrder = val;
+          const keepSection = aboutReaderState.activeSectionId;
+          renderReaderItem(c.id, false, { collectionId: activeCollectionId, entryContext: entryCtx, preserveSection: keepSection });
+        });
+        return b;
+      };
+      sortSwitch.append(mkSortBtn('desc', '最新在前'), mkSortBtn('asc', '最初在前'));
+      growthHead.append(sortSwitch);
+      inner.append(growthHead);
 
-      const actions = document.createElement('div');
-      actions.className = 'article-actions';
-      const copyBtn = makeDetailBtn(`复制邮箱 · ${STORE.brand.email}`, 'article-link-btn copy-email-btn', () => {
+      // 4. 五章不对称双栏编年画册（D3 完整展开，D1 支持原位点击展开/收起）
+      const erasWrap = document.createElement('div');
+      erasWrap.className = 'about-eras-wrap';
+
+      for (const era of eras) {
+        const eraEl = document.createElement('section');
+        eraEl.className = 'about-era';
+        eraEl.dataset.aboutSection = era.id;
+
+        const rail = document.createElement('div');
+        rail.className = 'about-era-rail';
+        rail.innerHTML = `
+          <span class="about-era-num">${era.num}</span>
+          <div class="about-era-range">${era.range}</div>
+          <div class="about-era-code">${era.code}</div>
+          <div class="about-era-line" aria-hidden="true"></div>
+        `;
+
+        const colMain = document.createElement('div');
+        colMain.className = 'about-era-main';
+        colMain.innerHTML = `
+          <div class="about-era-header">
+            <h4 class="about-era-title">${era.title}</h4>
+            <p class="about-era-summary">${era.summary}</p>
+          </div>
+        `;
+
+        const entryList = document.createElement('div');
+        entryList.className = 'about-entry-list';
+        for (const item of era.entries || []) {
+          const isExp = aboutReaderState.expandedIds.has(item.id);
+          const entryEl = document.createElement('article');
+          entryEl.className = `about-entry${item.milestone ? ' is-milestone' : ''}${isExp ? ' is-expanded' : ''}`;
+          entryEl.dataset.entryId = item.id;
+          entryEl.innerHTML = `
+            <div class="about-entry-head" role="button" tabindex="0" aria-expanded="${String(isExp)}">
+              <span class="about-entry-dot" aria-hidden="true"></span>
+              <div class="about-entry-meta">
+                <span class="about-entry-date">${item.date}</span>
+                <h5 class="about-entry-title">${item.title}</h5>
+              </div>
+              <span class="about-entry-toggle" aria-hidden="true">${isExp ? '−' : '+'}</span>
+            </div>
+            <div class="about-entry-body">
+              <p>${item.desc}</p>
+            </div>
+          `;
+          const headEl = entryEl.querySelector('.about-entry-head');
+          const toggleRow = () => {
+            if (readerLayoutMode !== 'd1') return;
+            const next = !entryEl.classList.contains('is-expanded');
+            entryEl.classList.toggle('is-expanded', next);
+            headEl.setAttribute('aria-expanded', String(next));
+            const icon = entryEl.querySelector('.about-entry-toggle');
+            if (icon) icon.textContent = next ? '−' : '+';
+            if (next) aboutReaderState.expandedIds.add(item.id);
+            else aboutReaderState.expandedIds.delete(item.id);
+          };
+          headEl.addEventListener('click', toggleRow);
+          headEl.addEventListener('keydown', ev => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              toggleRow();
+            }
+          });
+          entryList.append(entryEl);
+        }
+
+        colMain.append(entryList);
+        eraEl.append(rail, colMain);
+        erasWrap.append(eraEl);
+      }
+      inner.append(erasWrap);
+
+      // 5. D1 底部顺手引导：展开专注阅读
+      const d1FocusBar = document.createElement('div');
+      d1FocusBar.className = 'about-d1-focus-bar';
+      const expandFocusBtn = makeDetailBtn('展开专注阅读 · 出版物完整年谱 ↗', 'about-d1-focus-btn', () => {
+        const anchor = aboutReaderState.activeSectionId;
+        applyReaderLayout('d3', true);
+        requestAnimationFrame(() => scrollAboutToSection(anchor, true));
+      });
+      d1FocusBar.append(expandFocusBtn);
+      inner.append(d1FocusBar);
+
+      // 6. 极简出版物尾注（Colophon · 邮箱复制 + GitHub）
+      const colophon = document.createElement('footer');
+      colophon.className = 'about-colophon';
+      colophon.dataset.aboutSection = 'about-colophon';
+      const colLabel = document.createElement('span');
+      colLabel.className = 'about-colophon-label';
+      colLabel.textContent = 'COLOPHON · 交流与联系';
+      const colActions = document.createElement('div');
+      colActions.className = 'about-colophon-actions';
+      const copyBtn = makeDetailBtn(`复制邮箱 · ${STORE.brand.email}`, 'about-colophon-btn copy-email-btn', () => {
         navigator.clipboard?.writeText(STORE.brand.email).catch(() => {});
         copyBtn.textContent = `已复制 · ${STORE.brand.email}`;
         copyBtn.classList.add('is-copied');
@@ -4939,11 +5294,30 @@
           copyBtn.classList.remove('is-copied');
         }, 2000);
       });
-      actions.append(copyBtn);
+      colActions.append(copyBtn);
       for (const ct of d.contact || []) {
-        actions.append(makeDetailLink(ct.label, ct.href, 'article-link-btn is-secondary'));
+        if (ct.external && ct.href) {
+          colActions.append(makeDetailLink(ct.label, ct.href, 'about-colophon-link'));
+        }
       }
-      inner.append(actions);
+      colophon.append(colLabel, colActions);
+      inner.append(colophon);
+
+      // 构建 About 专属左侧目录与阶段翻页
+      const initialSection = opts.preserveSection
+        || (opts.entrySection === 'growth' ? (eras[0]?.id || 'about-profile') : 'about-profile');
+      aboutReaderState.activeSectionId = initialSection;
+      buildAboutSidebar(d);
+
+      requestAnimationFrame(() => {
+        if (opts.preserveSection) {
+          scrollAboutToSection(opts.preserveSection, true);
+        } else if (opts.entrySection === 'growth') {
+          scrollAboutToSection('growth', false);
+        } else {
+          syncAboutNavHighlight('about-profile');
+        }
+      });
     }
 
     readerArticle.replaceChildren(inner);
